@@ -253,7 +253,7 @@ fun QueueManagementSheet(
                 .border(1.dp, textColor.copy(alpha = 0.10f), sheetShape)
                 .clickable(onClick = {})
                 .padding(horizontal = 18.dp, vertical = 14.dp)
-                .heightIn(max = (maxHeight * 0.92f).coerceAtLeast(320.dp))
+                .heightIn(max = minOf(maxHeight * 0.78f, 620.dp))
         ) {
             Box(
                 Modifier.width(36.dp).height(4.dp).clip(CircleShape)
@@ -284,7 +284,7 @@ fun QueueManagementSheet(
                         .background(primaryColor.copy(0.14f)).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TrackCoverThumb(currentTrack, RoundedCornerShape(16.dp), primaryColor, 54)
+                    TrackCoverThumb(currentTrack, RoundedCornerShape(14.dp), primaryColor, 46)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("СЕЙЧАС ИГРАЕТ", color = primaryColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -352,15 +352,15 @@ fun QueueManagementSheet(
                                     rowShape
                                 )
                                 .clickable(enabled = draggingIndex < 0) { onSelectTrack(track) }
-                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                                .padding(horizontal = 9.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TrackCoverThumb(track, RoundedCornerShape(14.dp), primaryColor, 50)
+                            TrackCoverThumb(track, RoundedCornerShape(12.dp), primaryColor, 44)
                             Spacer(Modifier.width(11.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     track.title, color = textColor, fontWeight = FontWeight.SemiBold,
-                                    fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                    fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     "${track.artist} • ${formatMillis(track.durationMs)}",

@@ -1031,7 +1031,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     LazyColumn(
                         state = lyricListState,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(top = 18.dp, bottom = 260.dp),
+                        contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(lyricsList, key = { idx, item -> "${idx}_${item.timeMs}" }) { idx, line ->
@@ -1095,10 +1095,15 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                     },
                                     label = "lyrics-motion-blur"
                                 ) { activeLine ->
-                                    val lyricBlur by transition.animateFloat(
-                                        transitionSpec = { tween(380, easing = FastOutSlowInEasing) },
+                                    val motionBlur by transition.animateFloat(
+                                        transitionSpec = { tween(320, easing = FastOutSlowInEasing) },
                                         label = "lyrics-motion-blur-radius"
-                                    ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 4.0f else 0f }
+                                    ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 7.0f else 0f }
+                                    val restingBlur by animateFloatAsState(
+                                        targetValue = if (!isCurrent && blurLyricsEnabled) (1.6f + distance.coerceAtMost(4) * 0.35f) else 0f,
+                                        animationSpec = tween(240, easing = FastOutSlowInEasing), label = "lyrics-resting-blur"
+                                    )
+                                    val totalBlur = motionBlur + restingBlur
 
                                     if (activeLine && line.words.isNotEmpty()) {
                                         val wordAnnotated = buildAnnotatedString {
@@ -1116,7 +1121,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             text = wordAnnotated,
                                             fontSize = 22.sp,
                                             lineHeight = 30.sp,
-                                            modifier = Modifier.fillMaxWidth().blur(lyricBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                                            modifier = Modifier.fillMaxWidth().blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
                                     } else {
                                         Text(
@@ -1125,7 +1130,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             fontSize = 22.sp,
                                             fontWeight = if (activeLine || isInSelectedLoop) FontWeight.Black else FontWeight.Bold,
                                             lineHeight = 30.sp,
-                                            modifier = Modifier.fillMaxWidth().blur(lyricBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                                            modifier = Modifier.fillMaxWidth().blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
                                     }
                                 }

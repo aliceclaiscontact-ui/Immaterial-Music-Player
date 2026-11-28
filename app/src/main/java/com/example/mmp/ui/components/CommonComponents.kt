@@ -329,125 +329,65 @@ fun TrackListItem(
 
 @Composable
 fun AddToPlaylistSheet(
-    tracks: List<Track>,
-    allTracks: List<Track>,
-    playlists: List<PlaylistItem>,
-    cardShape: Shape,
-    expressiveShape: Shape,
-    primaryColor: Color,
-    textColor: Color,
-    surfaceColor: Color,
-    onDismiss: () -> Unit,
-    onSelectPlaylist: (PlaylistItem) -> Unit,
-    onCreateNewPlaylistClick: () -> Unit
+    tracks: List<Track>, allTracks: List<Track>, playlists: List<PlaylistItem>,
+    cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color,
+    onDismiss: () -> Unit, onSelectPlaylist: (PlaylistItem) -> Unit, onCreateNewPlaylistClick: () -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    val filteredPlaylists = remember(playlists, query) {
-        if (query.isBlank()) playlists else playlists.filter { it.name.contains(query, ignoreCase = true) }
-    }
+    val filteredPlaylists = remember(playlists, query) { if (query.isBlank()) playlists else playlists.filter { it.name.contains(query, true) } }
     BackHandler { onDismiss() }
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.58f)).clickable { onDismiss() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 8.dp).navigationBarsPadding()
-                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .background(surfaceColor)
-                .border(1.dp, textColor.copy(0.10f), RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .clickable(onClick = {})
-                .padding(horizontal = 18.dp, vertical = 14.dp)
-                .heightIn(max = (maxHeight * 0.92f).coerceAtLeast(300.dp)),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Box(Modifier.width(36.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
-            Spacer(Modifier.height(18.dp))
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.52f)).clickable { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
+        val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 10.dp).navigationBarsPadding()
+            .clip(shape).background(surfaceColor).border(1.dp, textColor.copy(0.10f), shape).clickable(onClick = {})
+            .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(max = minOf(maxHeight * 0.76f, 560.dp))) {
+            Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Добавить в плейлист", color = textColor, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (tracks.size == 1) tracks.first().title else "Выбрано треков: ${tracks.size}",
-                        color = textColor.copy(0.62f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
+                    Text("Добавить в плейлист", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (tracks.size == 1) tracks.first().title else "Выбрано треков: ${tracks.size}", color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor) }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth().height(68.dp).clip(RoundedCornerShape(18.dp)).background(primaryColor.copy(0.14f)).clickable { onCreateNewPlaylistClick() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(primaryColor), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Add, null, tint = Color.Black, modifier = Modifier.size(22.dp)) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Создать плейлист", color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text("Новая коллекция для выбранных треков", color = textColor.copy(0.62f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(Icons.Filled.ChevronRight, null, tint = primaryColor, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.height(14.dp))
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .background(primaryColor.copy(0.16f))
-                    .clickable { onCreateNewPlaylistClick() }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(18.dp)).background(primaryColor), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Add, null, tint = Color.Black, modifier = Modifier.size(25.dp))
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Создать плейлист", color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    Text("Новая коллекция для выбранных треков", color = textColor.copy(0.62f), fontSize = 11.sp)
-                }
-                Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
-            }
-            Spacer(Modifier.height(18.dp))
-            Text("Ваши плейлисты", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("Ваши плейлисты", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Найти плейлист") },
-                leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor) },
-                shape = RoundedCornerShape(20.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryColor,
-                    unfocusedBorderColor = textColor.copy(0.16f),
-                    focusedTextColor = textColor,
-                    unfocusedTextColor = textColor,
-                    cursorColor = primaryColor
-                )
-            )
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp, max = 56.dp),
+                singleLine = true, placeholder = { Text("Найти плейлист") }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
+                shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primaryColor, unfocusedBorderColor = textColor.copy(0.16f), focusedTextColor = textColor, unfocusedTextColor = textColor, cursorColor = primaryColor))
             Spacer(Modifier.height(8.dp))
             if (filteredPlaylists.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.LibraryMusic, null, tint = primaryColor.copy(0.8f), modifier = Modifier.size(42.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            if (playlists.isEmpty()) "Плейлистов пока нет" else "Ничего не найдено",
-                            color = textColor, fontSize = 15.sp, fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            if (playlists.isEmpty()) "Создай первый плейлист выше" else "Попробуй другое название",
-                            color = textColor.copy(0.58f), fontSize = 12.sp
-                        )
-                    }
+                Column(Modifier.fillMaxWidth().height(104.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(if (playlists.isEmpty()) "Плейлистов пока нет" else "Ничего не найдено", color = textColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (playlists.isEmpty()) "Создай первый плейлист выше" else "Попробуй другое название", color = textColor.copy(0.58f), fontSize = 11.sp)
                 }
             } else {
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+                val countVisible = filteredPlaylists.size.coerceAtMost(4)
+                LazyColumn(Modifier.fillMaxWidth().height((countVisible * 66 + 8).dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(filteredPlaylists, key = { it.name }) { playlist ->
                         val count = resolvePlaylistTracks(playlist, allTracks).size
-                        val containsAll = tracks.isNotEmpty() && tracks.all { track ->
-                            playlist.trackIds.contains(track.id) ||
-                                (track.filePath.isNotBlank() && playlist.trackFilePaths.contains(track.filePath))
-                        }
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                                .background(if (containsAll) primaryColor.copy(0.13f) else textColor.copy(0.045f))
-                                .clickable { onSelectPlaylist(playlist) }
-                                .padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            PlaylistThumb(playlist, allTracks, RoundedCornerShape(14.dp), primaryColor, 54)
-                            Spacer(Modifier.width(12.dp))
+                        val containsAll = tracks.isNotEmpty() && tracks.all { t -> playlist.trackIds.contains(t.id) || (t.filePath.isNotBlank() && playlist.trackFilePaths.contains(t.filePath)) }
+                        Row(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(16.dp)).background(if (containsAll) primaryColor.copy(0.13f) else textColor.copy(0.045f))
+                            .clickable { onSelectPlaylist(playlist) }.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PlaylistThumb(playlist, allTracks, RoundedCornerShape(11.dp), primaryColor, 46)
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(playlist.name, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(playlist.name, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("$count треков", color = textColor.copy(0.58f), fontSize = 11.sp)
                             }
-                            Box(Modifier.size(38.dp).clip(CircleShape).background(if (containsAll) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
-                                Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(20.dp))
+                            Box(Modifier.size(32.dp).clip(CircleShape).background(if (containsAll) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
+                                Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -465,88 +405,50 @@ fun PlaylistTrackPickerSheet(
 ) {
     var query by remember(playlist.name) { mutableStateOf("") }
     val selectedIds = remember(currentTracks) { currentTracks.map { it.id }.toSet() }
-    val filtered = remember(allTracks, query) {
-        if (query.isBlank()) allTracks
-        else allTracks.filter { it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) }
-    }
+    val filtered = remember(allTracks, query) { if (query.isBlank()) allTracks else allTracks.filter { it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) } }
     BackHandler { onDismiss() }
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.60f)).clickable { onDismiss() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).navigationBarsPadding()
-                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .background(surfaceColor)
-                .border(1.dp, textColor.copy(0.10f), RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .clickable(onClick = {})
-                .padding(horizontal = 18.dp, vertical = 14.dp)
-                .heightIn(max = (maxHeight * 0.94f).coerceAtLeast(320.dp))
-        ) {
-            Box(Modifier.width(36.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
-            Spacer(Modifier.height(16.dp))
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.54f)).clickable { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
+        val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 10.dp).navigationBarsPadding().clip(shape).background(surfaceColor)
+            .border(1.dp, textColor.copy(0.10f), shape).clickable(onClick = {}).padding(horizontal = 16.dp, vertical = 12.dp)
+            .heightIn(max = minOf(maxHeight * 0.84f, 680.dp))) {
+            Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Добавить треки", color = textColor, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("Добавить треки", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("В плейлист «${playlist.name}»", color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor) }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
             }
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Найти трек или исполнителя") },
-                leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor) },
-                shape = RoundedCornerShape(22.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryColor,
-                    unfocusedBorderColor = textColor.copy(0.16f),
-                    focusedTextColor = textColor,
-                    unfocusedTextColor = textColor,
-                    cursorColor = primaryColor
-                )
-            )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp, max = 56.dp),
+                singleLine = true, placeholder = { Text("Найти трек или исполнителя") }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
+                shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primaryColor, unfocusedBorderColor = textColor.copy(0.16f), focusedTextColor = textColor, unfocusedTextColor = textColor, cursorColor = primaryColor))
+            Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Медиатека", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("Медиатека", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 Text("${selectedIds.size} добавлено", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
-            Spacer(Modifier.height(8.dp))
-            if (filtered.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(42.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text("Треки не найдены", color = textColor, fontWeight = FontWeight.SemiBold)
-                        Text("Измени поисковый запрос", color = textColor.copy(0.60f), fontSize = 12.sp)
-                    }
-                }
-            } else {
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
-                    items(filtered, key = { trackStableKey(it) }) { track ->
+            Spacer(Modifier.height(6.dp))
+            if (filtered.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text("Треки не найдены", color = textColor, fontWeight = FontWeight.SemiBold) }
+            else LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+                items(filtered, key = { trackStableKey(it) }) { track ->
                     val added = selectedIds.contains(track.id)
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                            .background(if (added) primaryColor.copy(0.13f) else textColor.copy(0.035f))
-                            .clickable { onToggleTrack(track) }.padding(9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TrackCoverThumb(track, RoundedCornerShape(12.dp), primaryColor, 46)
-                        Spacer(Modifier.width(11.dp))
+                    Row(Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(15.dp)).background(if (added) primaryColor.copy(0.12f) else textColor.copy(0.035f))
+                        .clickable { onToggleTrack(track) }.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TrackCoverThumb(track, RoundedCornerShape(10.dp), primaryColor, 42)
+                        Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(track.title, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(track.title, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${track.artist} • ${formatMillis(track.durationMs)}", color = textColor.copy(0.58f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Box(Modifier.size(38.dp).clip(CircleShape).background(if (added) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
-                            Icon(if (added) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (added) Color.Black else primaryColor, modifier = Modifier.size(20.dp))
+                        Box(Modifier.size(32.dp).clip(CircleShape).background(if (added) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
+                            Icon(if (added) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (added) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
-            }
             }
         }
     }
