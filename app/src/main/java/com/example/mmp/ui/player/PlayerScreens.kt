@@ -784,6 +784,7 @@ fun SpeedPitchSheet(
     }
 }
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun FullScreenLyricsOverlayWithMiniPlayer(
     track: Track,
@@ -1097,7 +1098,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                     val lyricBlur by transition.animateFloat(
                                         transitionSpec = { tween(380, easing = FastOutSlowInEasing) },
                                         label = "lyrics-motion-blur-radius"
-                                    ) { active -> if (active) 0f else if (blurLyricsEnabled) 4.0f else 0f }
+                                    ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 4.0f else 0f }
 
                                     if (activeLine && line.words.isNotEmpty()) {
                                         val wordAnnotated = buildAnnotatedString {
@@ -1127,7 +1128,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             modifier = Modifier.fillMaxWidth().blur(lyricBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
                                     }
-                                }              }
+                                }
+                                }
                             }
                         }
                     }
@@ -1194,7 +1196,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             }
         }
     }
-}
 }
 
 @Composable
