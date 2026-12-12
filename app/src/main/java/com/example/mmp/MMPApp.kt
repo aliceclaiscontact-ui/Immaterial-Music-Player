@@ -236,6 +236,9 @@ fun MMPApp(
     var currentMetadata by remember { mutableStateOf(DetailedMetadata()) }
     var isPlaying by remember { mutableStateOf(false) }
     var isMediaPlayerPrepared by remember { mutableStateOf(false) }
+    // User intent is independent from the actual renderer state: during URL
+    // resolution and buffering isPlaying may be false while playback is requested.
+    var wantsPlayback by remember { mutableStateOf(false) }
     var currentPositionMs by remember { mutableStateOf(0L) }
     var showFullPlayerSheet by remember { mutableStateOf(false) }
     var currentTrackPlayedSeconds by remember { mutableStateOf(0) }
@@ -464,7 +467,10 @@ fun MMPApp(
     }
 
     fun playTrack(track: Track, newQueue: List<Track>? = null, startOffsetMs: Long = 0L, isRetry: Boolean = false, sourceLabel: String? = null) {
-        if (!isRetry) streamRetryCount = 0
+        if (!isRetry) {
+            streamRetryCount = 0
+            wantsPlayback = true
+        }
         if (!isRetry) {
             val resolvedSource = sourceLabel ?: when (track.folderName) {
                 "YouTube Music" -> "YouTube Music"
@@ -541,12 +547,11 @@ fun MMPApp(
 
                 val cfSec = prefs.getInt("crossfade_sec", 0)
                 exoPlayer.volume = if (cfSec > 0 && startOffsetMs == 0L) 0.15f else 1f
+                exoPlayer.playWhenReady = wantsPlayback
                 exoPlayer.prepare()
-                exoPlayer.play()
 
-                isMediaPlayerPrepared = true
-                isPlaying = true
-                syncMediaService(track, currentMetadata, true)
+                isPlaying = wantsPlayback && exoPlayer.isPlaying
+                syncMediaService(track, currentMetadata, wantsPlayback)
             } catch (e: Throwable) {
                 isPlaying = false
                 isMediaPlayerPrepared = false
@@ -641,12 +646,10 @@ fun MMPApp(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_BUFFERING) {
-                    isMediaPlayerPrepared = false
-                }
                 if (playbackState == Player.STATE_READY) {
                     isMediaPlayerPrepared = true
                     streamRetryCount = 0
+                    if (wantsPlayback) exoPlayer.play() else exoPlayer.pause()
                     applySystemEqualizer(exoPlayer.audioSessionId)
                     currentTrack?.let { trk ->
                         val realDur = exoPlayer.duration
@@ -663,6 +666,8 @@ fun MMPApp(
                 } else if (playbackState == Player.STATE_ENDED) {
                     if (stopAfterCurrentTrack) {
                         stopAfterCurrentTrack = false
+                        wantsPlayback = false
+                        wantsPlayback = false
                         isPlaying = false
                         currentPositionMs = 0L
                         syncMediaService(currentTrack, currentMetadata, false)
@@ -692,6 +697,7 @@ fun MMPApp(
                             if (idx != -1 && idx + 1 < currentQueue.size) {
                                 playTrack(currentQueue[idx + 1])
                             } else {
+                                wantsPlayback = false
                                 isPlaying = false
                                 currentPositionMs = 0L
                                 syncMediaService(currentTrack, currentMetadata, false)
@@ -731,6 +737,7 @@ fun MMPApp(
                         playTrack(cur, null, currentPositionMs, isRetry = true)
                     }
                 } else {
+                    wantsPlayback = false
                     isPlaying = false
                     Toast.makeText(context, "Поток недоступен", Toast.LENGTH_SHORT).show()
                 }
@@ -741,36 +748,46 @@ fun MMPApp(
     }
 
     fun setPlayingState(wantPlay: Boolean) {
+        wantsPlayback = wantPlay
         val cur = currentTrack
         if (cur != null) {
-            if (!isMediaPlayerPrepared || exoPlayer.playbackState == Player.STATE_IDLE) {
-                if (wantPlay) playTrack(cur, null, currentPositionMs)
-                return
-            }
             if (!wantPlay) {
+                // Pause intent is remembered even if the stream URL is still resolving.
                 isPlaying = false
-                try { exoPlayer.pause() } catch (_: Throwable) {}
+                try {
+                    if (exoPlayer.currentMediaItem != null) exoPlayer.pause()
+                } catch (_: Throwable) {}
                 StorageHelper.saveLastPlayedState(prefs, cur, currentPositionMs)
                 syncMediaService(cur, currentMetadata, false)
-            } else {
-                isPlaying = true
-                try {
-                    if (exoPlayer.playbackState == Player.STATE_ENDED) {
-                        exoPlayer.seekTo(0L)
-                        currentPositionMs = 0L
-                    }
-                    exoPlayer.volume = 1f
-                    exoPlayer.play()
-                    syncMediaService(cur, currentMetadata, true)
-                } catch (_: Throwable) {}
+                return
             }
+
+            try {
+                when {
+                    exoPlayer.currentMediaItem != null -> {
+                        if (exoPlayer.playbackState == Player.STATE_ENDED) {
+                            exoPlayer.seekTo(0L)
+                            currentPositionMs = 0L
+                        }
+                        exoPlayer.volume = 1f
+                        exoPlayer.play()
+                        syncMediaService(cur, currentMetadata, true)
+                    }
+                    activePlayJob?.isActive == true -> {
+                        // URL extraction is already in progress; its completion will
+                        // apply wantsPlayback. Do not restart the network request.
+                        isPlaying = false
+                    }
+                    else -> playTrack(cur, null, currentPositionMs)
+                }
+            } catch (_: Throwable) {}
         } else if (wantPlay && deviceTracks.isNotEmpty()) {
             playTrack(deviceTracks.first(), deviceTracks)
         }
     }
 
     fun togglePlayPause() {
-        setPlayingState(!isPlaying)
+        setPlayingState(!wantsPlayback)
     }
 
     fun setShuffleEnabled(enabled: Boolean) {
