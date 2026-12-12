@@ -645,11 +645,32 @@ fun MMPApp(
                 applySystemEqualizer(audioSessionId)
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                when (reason) {
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> {
+                        wantsPlayback = playWhenReady
+                    }
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> {
+                        // A transient focus loss is represented by playback suppression and
+                        // must retain the user's play intent so playback can resume after a call.
+                        if (exoPlayer.playbackSuppressionReason !=
+                            Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
+                        ) {
+                            wantsPlayback = playWhenReady
+                        }
+                    }
+                }
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
                     isMediaPlayerPrepared = true
                     streamRetryCount = 0
-                    if (wantsPlayback) exoPlayer.play() else exoPlayer.pause()
+                    // playWhenReady is already driven by user intent and system audio events.
+                    // Only reconcile if it genuinely differs; never force a play/pause here.
+                    if (exoPlayer.playWhenReady != wantsPlayback) {
+                        exoPlayer.playWhenReady = wantsPlayback
+                    }
                     applySystemEqualizer(exoPlayer.audioSessionId)
                     currentTrack?.let { trk ->
                         val realDur = exoPlayer.duration
