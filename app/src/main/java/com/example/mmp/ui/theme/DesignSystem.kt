@@ -45,25 +45,57 @@ fun ShapeStyle.toCardShape(): Shape = RoundedCornerShape(MMPShapeRadii.large)
 fun ShapeStyle.toExpressiveShape(): Shape = RoundedCornerShape(MMPShapeRadii.medium)
 
 @Composable
-fun FrostedDockBar(selectedTab: Int, primaryColor: Color, textColor: Color, surfaceColor: Color, isLightMode: Boolean, onTabSelected: (Int) -> Unit) {
-    val destinations = listOf(Icons.Filled.Home to "Главная", Icons.Filled.LibraryMusic to "Медиатека", Icons.Filled.CloudQueue to "Онлайн", Icons.Filled.Settings to "Настройки")
-    Surface(modifier = Modifier.fillMaxWidth(), color = surfaceColor, contentColor = textColor,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), tonalElevation = if (isLightMode) 2.dp else 0.dp, shadowElevation = 3.dp) {
-        Row(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            destinations.forEachIndexed { index, destination ->
-                val selected = selectedTab == index
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp)).clickable { onTabSelected(index) }, contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Box(Modifier.width(if (selected) 50.dp else 40.dp).height(28.dp).clip(RoundedCornerShape(50))
-                            .background(if (selected) primaryColor.copy(alpha = 0.16f) else Color.Transparent), contentAlignment = Alignment.Center) {
-                            androidx.compose.material3.Icon(destination.first, destination.second,
-                                tint = if (selected) primaryColor else textColor.copy(alpha = 0.68f), modifier = Modifier.size(21.dp))
-                        }
-                        Text(destination.second, color = if (selected) primaryColor else textColor.copy(alpha = 0.68f),
-                            fontSize = 10.sp, lineHeight = 12.sp, fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1)
-                    }
-                }
-            }
+fun ExpressiveNavigationBar(
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    isLightMode: Boolean,
+    onTabSelected: (Int) -> Unit
+) {
+    val destinations = listOf(
+        Icons.Filled.Home to "Главная",
+        Icons.Filled.LibraryMusic to "Медиатека",
+        Icons.Filled.CloudQueue to "Онлайн",
+        Icons.Filled.Settings to "Настройки"
+    )
+
+    NavigationBar(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = surfaceColor,
+        contentColor = textColor,
+        tonalElevation = if (isLightMode) 2.dp else 0.dp
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            val selected = selectedTab == index
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onTabSelected(index) },
+                icon = {
+                    androidx.compose.material3.Icon(
+                        imageVector = destination.first,
+                        contentDescription = destination.second,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        text = destination.second,
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold
+                            else androidx.compose.ui.text.font.FontWeight.Medium,
+                        maxLines = 1
+                    )
+                },
+                alwaysShowLabel = true,
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = primaryColor,
+                    selectedTextColor = primaryColor,
+                    indicatorColor = primaryColor.copy(alpha = 0.18f),
+                    unselectedIconColor = textColor.copy(alpha = 0.68f),
+                    unselectedTextColor = textColor.copy(alpha = 0.68f)
+                )
+            )
         }
     }
 }

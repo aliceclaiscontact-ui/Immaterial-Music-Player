@@ -11,13 +11,24 @@ android {
         applicationId = "com.example.mmp"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.1.4"
+        versionCode = 7
+        versionName = "1.1.5"
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
+        }
+
+        release {
+            // Keep shrinking disabled until the reflection-heavy media and metadata paths
+            // have dedicated release-build coverage.
+            isMinifyEnabled = false
+            isShrinkResources = false
+
+            // Produces an installable release APK in CI. Replace with a private release
+            // keystore before publishing updates to a wider audience or to an app store.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

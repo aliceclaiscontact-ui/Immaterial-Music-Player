@@ -1386,7 +1386,14 @@ fun MMPApp(
                 }
             }
 
-            Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).windowInsetsPadding(WindowInsets.navigationBars), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .then(if (hideDock) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 MiniPlayerBar(
                     track = currentTrack,
                     metadata = currentMetadata,
@@ -1404,7 +1411,7 @@ fun MMPApp(
                 )
 
                 if (!hideDock) {
-                    FrostedDockBar(
+                    ExpressiveNavigationBar(
                         selectedTab = selectedBottomTab,
                         primaryColor = primaryColor,
                         textColor = textColor,
