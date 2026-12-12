@@ -196,7 +196,35 @@ object SoundCloudClient {
     }
 
     suspend fun resolveStreamUrl(transcodingUrl: String, forceRefresh: Boolean = false): String? =
-        NewPipeExtractorClient.resolveAudioUrl(transcodingUrl, forceRefresh)
+        withContext(Dispatchers.IO) {
+            if (!forceRefresh) {
+                resolvedUrlCache[transcodingUrl]?.let { return@withContext it }
+            }
+
+            NewPipeExtractorClient.resolveAudioUrl(transcodingUrl, forceRefresh)?.let {
+                resolvedUrlCache[transcodingUrl] = it
+                return@withContext it
+            }
+
+            // Compatibility path for tracks saved by older MMP versions, which stored
+            // SoundCloud's expiring API transcoding endpoint instead of the track page URL.
+            if (transcodingUrl.contains("api-v2.soundcloud.com")) {
+                try {
+                    val cid = getClientId()
+                    val separator = if (transcodingUrl.contains("?")) "&" else "?"
+                    val response = JSONObject(httpGet(
+                        "$transcodingUrl${separator}client_id=$cid",
+                        timeoutMs = 5000
+                    ))
+                    response.optString("url", "").takeIf { it.isNotBlank() }?.let {
+                        resolvedUrlCache[transcodingUrl] = it
+                        return@withContext it
+                    }
+                } catch (_: Exception) {
+                }
+            }
+            null
+        }
 
     private fun downloadBytes(urlStr: String): ByteArray {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
