@@ -16,7 +16,7 @@ import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
 internal object NewPipeExtractorClient {
-    private val streamCache = ConcurrentHashMap<String, String>()
+    private val streamCache = ConcurrentHashMap<String, Pair<Long, String>>()
     @Volatile private var initialized = false
 
     private val downloader = object : Downloader() {
@@ -103,7 +103,13 @@ internal object NewPipeExtractorClient {
     }
 
     suspend fun resolveAudioUrl(pageUrl: String, forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
-        if (!forceRefresh) streamCache[pageUrl]?.let { return@withContext it }
+        if (!forceRefresh) {
+            streamCache[pageUrl]?.let { cached ->
+                if (System.currentTimeMillis() - cached.first < 10 * 60 * 1000L) {
+                    return@withContext cached.second
+                }
+            }
+        }
         try {
             ensureInitialized()
             val info = StreamInfo.getInfo(pageUrl)
@@ -112,7 +118,7 @@ internal object NewPipeExtractorClient {
                 .maxByOrNull { it.averageBitrate }
                 ?: info.audioStreams.firstOrNull { it.content.isNotBlank() }
                 ?: return@withContext null
-            selected.content.also { streamCache[pageUrl] = it }
+            selected.content.also { streamCache[pageUrl] = System.currentTimeMillis() to it }
         } catch (_: Exception) { null }
     }
 
