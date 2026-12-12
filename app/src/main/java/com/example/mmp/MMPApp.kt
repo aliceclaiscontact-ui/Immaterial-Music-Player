@@ -485,6 +485,7 @@ fun MMPApp(
         if (currentTrack?.id != track.id) {
             loopPointAMs = null
             loopPointBMs = null
+            currentMetadata = DetailedMetadata()
         }
         if (newQueue != null) {
             val builtQueue = if (isShuffleEnabled) {
@@ -1025,21 +1026,36 @@ fun MMPApp(
 
     val cardShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toCardShape() }
     val expressiveShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toExpressiveShape() }
-    // Adaptive changes the light/dark surface family; the chosen accent stays stable.
-    // Album artwork no longer overrides the color selected in Appearance settings.
-    val primaryColor by animateColorAsState(
-        Color(themeConfig.primaryHex),
-        tween(300, easing = FastOutSlowInEasing),
-        label = "selected-accent"
-    )
-    val secondaryColor = Color(themeConfig.secondaryHex)
-    val isLightMode = themeConfig.themeMode == ThemeMode.LIGHT || themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
+    val isAdaptiveMode = themeConfig.themeMode == ThemeMode.ADAPTIVE ||
+        themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
+    val isLightMode = themeConfig.themeMode == ThemeMode.LIGHT ||
+        themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
     LaunchedEffect(isLightMode) { onThemeLightChanged(isLightMode) }
     val neutralBackgroundHex = when (themeConfig.themeMode) {
         ThemeMode.ADAPTIVE -> 0xFF141218
         ThemeMode.ADAPTIVE_LIGHT -> 0xFFF7F4FA
         else -> themeConfig.bgHex
     }
+    val effectivePrimaryHex = remember(
+        themeConfig.themeMode,
+        themeConfig.primaryHex,
+        currentTrack?.id,
+        currentMetadata.coverArt,
+        neutralBackgroundHex
+    ) {
+        val artworkAccent = if (isAdaptiveMode) {
+            extractDominantColor(currentMetadata.coverArt, themeConfig.primaryHex)
+        } else {
+            themeConfig.primaryHex
+        }
+        if (isAdaptiveMode) ensureAccentContrast(artworkAccent, neutralBackgroundHex) else artworkAccent
+    }
+    val primaryColor by animateColorAsState(
+        Color(effectivePrimaryHex),
+        tween(320, easing = FastOutSlowInEasing),
+        label = "adaptive-accent"
+    )
+    val secondaryColor = Color(if (isAdaptiveMode) effectivePrimaryHex else themeConfig.secondaryHex)
     val bgColor by animateColorAsState(
         if (isLightMode) Color(0xFFF7F4FA) else Color(neutralBackgroundHex),
         tween(420, easing = FastOutSlowInEasing),

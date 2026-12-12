@@ -268,6 +268,49 @@ suspend fun shareTrackCardImage(
     } catch (_: Throwable) {}
 }
 
+fun ensureAccentContrast(accentHex: Long, backgroundHex: Long, minContrast: Double = 3.0): Long {
+    val foreground = accentHex.toInt()
+    val background = backgroundHex.toInt()
+
+    fun luminance(color: Int): Double {
+        fun linear(channel: Int): Double {
+            val value = channel / 255.0
+            return if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * linear(android.graphics.Color.red(color)) +
+            0.7152 * linear(android.graphics.Color.green(color)) +
+            0.0722 * linear(android.graphics.Color.blue(color))
+    }
+
+    val backgroundLuminance = luminance(background)
+    fun contrast(color: Int): Double {
+        val foregroundLuminance = luminance(color)
+        val lighter = maxOf(foregroundLuminance, backgroundLuminance)
+        val darker = minOf(foregroundLuminance, backgroundLuminance)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    if (contrast(foreground) >= minContrast) return accentHex and 0xFFFFFFFFL
+
+    val targetChannel = if (backgroundLuminance > 0.5) 0 else 255
+    val startRed = android.graphics.Color.red(foreground)
+    val startGreen = android.graphics.Color.green(foreground)
+    val startBlue = android.graphics.Color.blue(foreground)
+
+    for (step in 1..100) {
+        val amount = step / 100.0
+        val red = (startRed + (targetChannel - startRed) * amount).toInt().coerceIn(0, 255)
+        val green = (startGreen + (targetChannel - startGreen) * amount).toInt().coerceIn(0, 255)
+        val blue = (startBlue + (targetChannel - startBlue) * amount).toInt().coerceIn(0, 255)
+        val candidate = android.graphics.Color.rgb(red, green, blue)
+        if (contrast(candidate) >= minContrast) {
+            return candidate.toLong() and 0xFFFFFFFFL
+        }
+    }
+
+    return android.graphics.Color.rgb(targetChannel, targetChannel, targetChannel).toLong() and 0xFFFFFFFFL
+}
+
 fun extractDominantColor(bitmap: Bitmap?, fallbackHex: Long): Long {
     if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return fallbackHex
     var scaled: Bitmap? = null
