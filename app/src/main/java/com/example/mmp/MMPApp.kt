@@ -688,7 +688,6 @@ fun MMPApp(
                     if (stopAfterCurrentTrack) {
                         stopAfterCurrentTrack = false
                         wantsPlayback = false
-                        wantsPlayback = false
                         isPlaying = false
                         currentPositionMs = 0L
                         syncMediaService(currentTrack, currentMetadata, false)
