@@ -1140,7 +1140,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         }
                     }
                 }
-            }
 
             val safeDur = track.durationMs.coerceAtLeast(1L)
             val progressFraction = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
