@@ -407,13 +407,14 @@ fun PlaylistTrackPickerSheet(
     val selectedIds = remember(currentTracks) { currentTracks.map { it.id }.toSet() }
     val filtered = remember(allTracks, query) { if (query.isBlank()) allTracks else allTracks.filter { it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) } }
     BackHandler { onDismiss() }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.54f)).clickable { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
-        val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-        Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 10.dp).navigationBarsPadding().clip(shape).background(surfaceColor)
-            .border(1.dp, textColor.copy(0.10f), shape).clickable(onClick = {}).padding(horizontal = 16.dp, vertical = 12.dp)
-            .heightIn(max = minOf(maxHeight * 0.84f, 680.dp))) {
-            Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
-            Spacer(Modifier.height(12.dp))
+    Box(Modifier.fillMaxSize().background(surfaceColor)) {
+        Column(
+            Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        ) {
+            Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Добавить треки", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)

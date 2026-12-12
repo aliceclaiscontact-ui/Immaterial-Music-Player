@@ -237,29 +237,14 @@ fun QueueManagementSheet(
     }
     BackHandler { onDismiss() }
 
-    BoxWithConstraints(
-        Modifier.fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.62f))
-            .clickable { onDismiss() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        val sheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    Box(Modifier.fillMaxSize().background(surfaceColor)) {
         Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth()
-                .padding(horizontal = 8.dp)
+            Modifier.fillMaxSize()
+                .statusBarsPadding()
                 .navigationBarsPadding()
-                .clip(sheetShape)
-                .background(surfaceColor)
-                .border(1.dp, textColor.copy(alpha = 0.10f), sheetShape)
-                .clickable(onClick = {})
-                .padding(horizontal = 18.dp, vertical = 14.dp)
-                .heightIn(max = minOf(maxHeight * 0.78f, 620.dp))
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            Box(
-                Modifier.width(36.dp).height(4.dp).clip(CircleShape)
-                    .background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally)
-            )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Очередь", color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -276,7 +261,7 @@ fun QueueManagementSheet(
                     Icon(Icons.Filled.Close, "Закрыть очередь", tint = textColor)
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(18.dp))
 
             if (currentTrack != null) {
                 Row(

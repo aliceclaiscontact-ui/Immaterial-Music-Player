@@ -185,6 +185,7 @@ fun SettingsAndThemeEditor(
     var activeSettingsMenu by remember { mutableStateOf("MAIN") }
     var pendingRestartNeeded by remember { mutableStateOf(false) }
     var selectedStreamState by remember(activeStreamingProvider) { mutableStateOf(activeStreamingProvider) }
+    var selectedAppearanceTab by remember { mutableIntStateOf(0) }
 
     val presets = listOf(
         "Mint" to 0xFF79D6C3,
@@ -222,7 +223,7 @@ fun SettingsAndThemeEditor(
                     }
                     item { Text("ВНЕШНИЙ ВИД", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.ColorLens, "Интерфейс и темы", "Цвета, акцент и формы", textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.ColorLens, "Интерфейс и темы", "Цвета и оформление", textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
                     }
                     item { Text("ВОСПРОИЗВЕДЕНИЕ", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
@@ -429,6 +430,35 @@ fun SettingsAndThemeEditor(
                         }
                     }
                     item {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(surfaceColor)
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            listOf("Цвет", "Тема").forEachIndexed { index, label ->
+                                val selected = selectedAppearanceTab == index
+                                Box(
+                                    Modifier.weight(1f)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) primaryColor else Color.Transparent)
+                                        .clickable { selectedAppearanceTab = index }
+                                        .padding(vertical = 11.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        label,
+                                        color = if (selected) Color.Black else textColor.copy(0.78f),
+                                        fontSize = 13.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (selectedAppearanceTab == 0) {
+                        item {
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                                 .background(surfaceColor)
@@ -527,51 +557,33 @@ fun SettingsAndThemeEditor(
                             }
                         }
                     }
-                    item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                                .background(surfaceColor)
-                                .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Форма элементов", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("Форма кнопок и поверхностей. Обложки всегда остаются квадратными.", color = textColor.copy(0.58f), fontSize = 12.sp)
-                            }
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                items(ShapeStyle.entries) { style ->
-                                    val selected = themeConfig.shapeStyle == style
-                                    val previewShape = style.toExpressiveShape()
-                                    Column(
-                                        modifier = Modifier.width(84.dp).clip(RoundedCornerShape(16.dp))
-                                            .background(if (selected) primaryColor.copy(0.14f) else textColor.copy(0.035f))
-                                            .border(if (selected) 1.5.dp else 1.dp, if (selected) primaryColor else textColor.copy(0.08f), RoundedCornerShape(16.dp))
-                                            .clickable { onThemeChange(themeConfig.copy(shapeStyle = style)) }
-                                            .padding(vertical = 9.dp, horizontal = 6.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Box(Modifier.size(40.dp).clip(previewShape).background(if (selected) primaryColor else primaryColor.copy(0.20f)), contentAlignment = Alignment.Center) {
-                                            if (selected) Icon(Icons.Filled.Check, null, tint = Color.Black, modifier = Modifier.size(19.dp))
-                                        }
-                                        Text(style.label, color = if (selected) primaryColor else textColor.copy(0.72f), fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        item {
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(surfaceColor)
+                                    .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text("Перенос темы", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "Сохрани свою цветовую палитру в файл или примени ранее сохранённую тему.",
+                                    color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 17.sp
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
+                                        Icon(Icons.Filled.FileUpload, null, tint = primaryColor)
+                                        Spacer(Modifier.width(7.dp))
+                                        Text("Экспорт", color = textColor, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
+                                        Icon(Icons.Filled.FileDownload, null, tint = primaryColor)
+                                        Spacer(Modifier.width(7.dp))
+                                        Text("Импорт", color = textColor, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
-                            }
-                        }
-                    }
-                    item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
-                                Icon(Icons.Filled.FileUpload, null, tint = primaryColor)
-                                Spacer(Modifier.width(7.dp))
-                                Text("Экспорт темы", color = textColor, fontWeight = FontWeight.SemiBold)
-                            }
-                            OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
-                                Icon(Icons.Filled.FileDownload, null, tint = primaryColor)
-                                Spacer(Modifier.width(7.dp))
-                                Text("Импорт темы", color = textColor, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

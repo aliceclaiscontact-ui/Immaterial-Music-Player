@@ -636,6 +636,7 @@ fun FullScreenPlayerOverlay(
 
         AnimatedVisibility(
             visible = showFullLyricsOverlay,
+            modifier = Modifier.fillMaxSize(),
             enter = fadeIn(tween(260)) + slideInVertically(
                 initialOffsetY = { it },
                 animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)

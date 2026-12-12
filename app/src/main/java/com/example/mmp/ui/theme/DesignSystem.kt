@@ -36,8 +36,8 @@ object Material3ExpressivePalette {
 
 object MMPShapeRadii {
     val small = 12.dp
-    val medium = 22.dp
-    val large = 30.dp
+    val medium = 16.dp
+    val large = 24.dp
 }
 
 fun ShapeStyle.toCardShape(): Shape = RoundedCornerShape(MMPShapeRadii.large)

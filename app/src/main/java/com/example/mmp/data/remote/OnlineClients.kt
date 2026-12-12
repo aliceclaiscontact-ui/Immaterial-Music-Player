@@ -545,8 +545,7 @@ object YouTubeMusicClient {
         var bestThumb: String? = null
         if (thumbs != null && thumbs.length() > 0) {
             bestThumb = thumbs.optJSONObject(thumbs.length() - 1)?.optString("url", "")
-                ?.replace("w60-h60", "w544-h544")
-                ?.replace("w120-h120", "w544-h544")
+                ?.replace(Regex("w\\d+-h\\d+"), "w544-h544")
         }
 
         return YtMusicTrack(videoId, title, artist, bestThumb, durationMs)

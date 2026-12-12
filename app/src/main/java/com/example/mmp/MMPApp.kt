@@ -496,9 +496,17 @@ fun MMPApp(
         activePlayJob?.cancel()
         activeMetaJob?.cancel()
 
+        // Clear the old source before resolving the next stream so its duration
+        // cannot remain visible or affect seeks for the incoming track.
+        isMediaPlayerPrepared = false
+        try {
+            exoPlayer.stop()
+            exoPlayer.clearMediaItems()
+        } catch (_: Throwable) {}
+
         crossfadeTriggeredForTrackId = null
         currentTrack = track
-        currentPositionMs = startOffsetMs
+        currentPositionMs = startOffsetMs.coerceAtLeast(0L)
         currentTrackPlayedSeconds = 0
         currentTrackRecorded20Sec = false
         StorageHelper.saveLastPlayedState(prefs, track, startOffsetMs)
@@ -524,8 +532,11 @@ fun MMPApp(
                     else -> track.uri
                 }
 
+                if (currentTrack?.id != track.id) return@launch
+                // Keep scrubbing responsive while the stream URL is resolving.
+                val latestStartPosition = currentPositionMs.coerceAtLeast(0L)
                 val mediaItem = MediaItem.fromUri(finalUri)
-                exoPlayer.setMediaItem(mediaItem, startOffsetMs.coerceAtLeast(0L))
+                exoPlayer.setMediaItem(mediaItem, latestStartPosition)
                 exoPlayer.playbackParameters = PlaybackParameters(playbackSpeed, playbackPitch)
 
                 val cfSec = prefs.getInt("crossfade_sec", 0)
@@ -592,22 +603,26 @@ fun MMPApp(
         val maxDur = cur.durationMs.coerceAtLeast(1L)
         val clamped = targetMs.coerceIn(0L, (maxDur - 300L).coerceAtLeast(0L))
         currentPositionMs = clamped
+        PlayerBridge.currentPositionMs = clamped
         StorageHelper.saveLastPlayedState(prefs, cur, clamped)
 
-        if (isMediaPlayerPrepared) {
-            try {
-                val st = exoPlayer.playbackState
-                if (st == Player.STATE_READY || st == Player.STATE_BUFFERING) {
-                    val playerDur = exoPlayer.duration
-                    val finalPos = if (playerDur > 0L) clamped.coerceIn(0L, (playerDur - 300L).coerceAtLeast(0L)) else clamped
-                    exoPlayer.seekTo(finalPos)
-                    syncMediaService(cur, currentMetadata, isPlaying)
-                } else if (st == Player.STATE_IDLE || st == Player.STATE_ENDED) {
-                    playTrack(cur, null, clamped)
+        try {
+            when (exoPlayer.playbackState) {
+                Player.STATE_READY, Player.STATE_BUFFERING -> {
+                    // ExoPlayer supports seeking while buffering. Do not restart URL
+                    // extraction for a seek; that adds a needless network delay.
+                    exoPlayer.seekTo(clamped)
                 }
-            } catch (_: Throwable) {}
-        } else {
-            playTrack(cur, null, clamped)
+                Player.STATE_IDLE, Player.STATE_ENDED -> {
+                    // During URL resolution, playTrack consumes the updated position
+                    // immediately before it installs the new MediaItem.
+                    if (activePlayJob?.isActive != true) playTrack(cur, null, clamped)
+                }
+                else -> exoPlayer.seekTo(clamped)
+            }
+            syncMediaService(cur, currentMetadata, isPlaying)
+        } catch (_: Throwable) {
+            if (activePlayJob?.isActive != true) playTrack(cur, null, clamped)
         }
     }
 
@@ -626,13 +641,21 @@ fun MMPApp(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_BUFFERING) {
+                    isMediaPlayerPrepared = false
+                }
                 if (playbackState == Player.STATE_READY) {
                     isMediaPlayerPrepared = true
                     streamRetryCount = 0
                     applySystemEqualizer(exoPlayer.audioSessionId)
                     currentTrack?.let { trk ->
                         val realDur = exoPlayer.duration
-                        if (realDur > 1000L && trk.durationMs <= 0L) {
+                        if (realDur > 1000L && (
+                                trk.durationMs <= 0L ||
+                                    trk.folderName == "SoundCloud" ||
+                                    trk.folderName == "YouTube Music"
+                            )
+                        ) {
                             currentTrack = trk.copy(durationMs = realDur)
                         }
                         syncMediaService(currentTrack, currentMetadata, isPlaying)
@@ -965,17 +988,14 @@ fun MMPApp(
 
     val cardShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toCardShape() }
     val expressiveShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toExpressiveShape() }
-    val isAdaptiveMode = themeConfig.themeMode == ThemeMode.ADAPTIVE || themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
-    val effectivePrimaryHex = remember(themeConfig.themeMode, themeConfig.primaryHex, currentMetadata.coverArt, currentTrack?.id) {
-        if (isAdaptiveMode) extractDominantColor(currentMetadata.coverArt, themeConfig.primaryHex)
-        else themeConfig.primaryHex
-    }
+    // Adaptive changes the light/dark surface family; the chosen accent stays stable.
+    // Album artwork no longer overrides the color selected in Appearance settings.
     val primaryColor by animateColorAsState(
-        Color(effectivePrimaryHex),
-        tween(420, easing = FastOutSlowInEasing),
-        label = "adaptive-accent"
+        Color(themeConfig.primaryHex),
+        tween(300, easing = FastOutSlowInEasing),
+        label = "selected-accent"
     )
-    val secondaryColor = Color(if (isAdaptiveMode) effectivePrimaryHex else themeConfig.secondaryHex)
+    val secondaryColor = Color(themeConfig.secondaryHex)
     val isLightMode = themeConfig.themeMode == ThemeMode.LIGHT || themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
     LaunchedEffect(isLightMode) { onThemeLightChanged(isLightMode) }
     val neutralBackgroundHex = when (themeConfig.themeMode) {
