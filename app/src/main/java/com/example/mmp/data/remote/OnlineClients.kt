@@ -122,21 +122,8 @@ object SoundCloudClient {
         return SoundCloudTrack(id, title, artist, art, dur, finalStream)
     }
 
-    suspend fun searchTracks(query: String, limit: Int = 30): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
-        val results = mutableListOf<SoundCloudTrack>()
-        val encoded = URLEncoder.encode(query, "UTF-8")
-        try {
-            val cid = getClientId()
-            val apiUrl = "https://api-v2.soundcloud.com/search/tracks?q=$encoded&client_id=$cid&limit=$limit&offset=0"
-            val json = JSONObject(httpGet(apiUrl, timeoutMs = 5000))
-            val collection = json.optJSONArray("collection") ?: return@withContext results
-            for (i in 0 until collection.length()) {
-                val item = collection.optJSONObject(i) ?: continue
-                parseTrackJson(item)?.let { results.add(it) }
-            }
-        } catch (_: Throwable) {}
-        results
-    }
+    suspend fun searchTracks(query: String, limit: Int = 30): List<SoundCloudTrack> =
+        NewPipeExtractorClient.searchSoundCloud(query, limit)
 
     suspend fun searchPlaylists(query: String, limit: Int = 20): List<SoundCloudPlaylist> = withContext(Dispatchers.IO) {
         val results = mutableListOf<SoundCloudPlaylist>()
@@ -207,23 +194,8 @@ object SoundCloudClient {
         fullTracks
     }
 
-    suspend fun resolveStreamUrl(transcodingUrl: String, forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
-        if (!forceRefresh) {
-            resolvedUrlCache[transcodingUrl]?.let { return@withContext it }
-        }
-        try {
-            val cid = getClientId()
-            val sep = if (transcodingUrl.contains("?")) "&" else "?"
-            val full = "$transcodingUrl${sep}client_id=$cid"
-            val json = JSONObject(httpGet(full, timeoutMs = 4000))
-            val direct = json.optString("url", "").takeIf { it.isNotBlank() }
-            if (direct != null) {
-                resolvedUrlCache[transcodingUrl] = direct
-                return@withContext direct
-            }
-        } catch (_: Throwable) {}
-        null
-    }
+    suspend fun resolveStreamUrl(transcodingUrl: String, forceRefresh: Boolean = false): String? =
+        NewPipeExtractorClient.resolveAudioUrl(transcodingUrl, forceRefresh)
 
     private fun downloadBytes(urlStr: String): ByteArray {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
@@ -460,37 +432,8 @@ object YouTubeMusicClient {
         return conn.inputStream.bufferedReader().use { it.readText() }
     }
 
-    suspend fun searchTracks(query: String, limit: Int = 30): List<YtMusicTrack> = withContext(Dispatchers.IO) {
-        val vd = getVisitorData()
-        try {
-            val payload = JSONObject().apply {
-                put("context", JSONObject().apply {
-                    put("client", JSONObject().apply {
-                        put("clientName", "WEB_REMIX")
-                        put("clientVersion", "1.20260101.01.00")
-                        put("visitorData", vd)
-                        put("hl", "ru")
-                        put("gl", "US")
-                    })
-                })
-                put("query", query)
-                put("params", "EgWKAQIIAWoKEAMQBBAJEAoQBQ%3D%3D")
-            }
-            val resp = httpPostJson(
-                "https://music.youtube.com/youtubei/v1/search?prettyPrint=false",
-                payload.toString(),
-                mapOf(
-                    "X-YouTube-Client-Name" to "67",
-                    "X-YouTube-Client-Version" to "1.20260101.01.00",
-                    "X-Goog-Visitor-Id" to vd
-                ),
-                timeoutMs = 5000
-            )
-            val parsed = parseInnerTubeSearch(resp)
-            if (parsed.isNotEmpty()) return@withContext parsed.take(limit)
-        } catch (_: Throwable) {}
-        emptyList()
-    }
+    suspend fun searchTracks(query: String, limit: Int = 30): List<YtMusicTrack> =
+        NewPipeExtractorClient.searchYouTubeMusic(query, limit)
 
     private fun parseInnerTubeSearch(jsonStr: String): List<YtMusicTrack> {
         val results = mutableListOf<YtMusicTrack>()
@@ -584,72 +527,10 @@ object YouTubeMusicClient {
         forceRefresh: Boolean = false,
         fallbackArtist: String = "",
         fallbackTitle: String = ""
-    ): String? = withContext(Dispatchers.IO) {
-        if (!forceRefresh) {
-            streamCache[videoId]?.let { return@withContext it }
-        }
-
-        for (cobaltUrl in cobaltInstances) {
-            try {
-                val body = JSONObject().apply {
-                    put("url", "https://music.youtube.com/watch?v=$videoId")
-                    put("downloadMode", "audio")
-                    put("audioFormat", "mp3")
-                }
-                val resp = httpPostJson(cobaltUrl, body.toString(), timeoutMs = 2400)
-                val root = JSONObject(resp)
-                val status = root.optString("status", "")
-                if (status == "tunnel" || status == "redirect") {
-                    val direct = root.optString("url", "")
-                    if (direct.isNotBlank()) {
-                        streamCache[videoId] = direct
-                        return@withContext direct
-                    }
-                }
-            } catch (_: Throwable) {}
-        }
-
-        for (instance in pipedInstances) {
-            try {
-                val resp = httpGet("$instance/streams/$videoId", timeoutMs = 2400)
-                val root = JSONObject(resp)
-                val audioStreams = root.optJSONArray("audioStreams") ?: continue
-                var bestUrl: String? = null
-                var bestBitrate = 0
-                for (i in 0 until audioStreams.length()) {
-                    val st = audioStreams.optJSONObject(i) ?: continue
-                    val url = st.optString("url", "")
-                    val bitrate = st.optInt("bitrate", 0)
-                    if (url.isNotBlank() && bitrate >= bestBitrate) {
-                        bestBitrate = bitrate
-                        bestUrl = url
-                    }
-                }
-                if (!bestUrl.isNullOrBlank()) {
-                    streamCache[videoId] = bestUrl
-                    return@withContext bestUrl
-                }
-            } catch (_: Throwable) {}
-        }
-
-        if (fallbackTitle.isNotBlank()) {
-            try {
-                val cleanTitle = fallbackTitle.replace(Regex("""\([^)]*\)"""), "").trim()
-                val query = "$fallbackArtist $cleanTitle".trim()
-                val scMatches = SoundCloudClient.searchTracks(query, limit = 5)
-                val best = scMatches.firstOrNull { it.streamProgressiveUrl != null }
-                if (best?.streamProgressiveUrl != null) {
-                    val resolvedSc = SoundCloudClient.resolveStreamUrl(best.streamProgressiveUrl, forceRefresh = false)
-                    if (!resolvedSc.isNullOrBlank()) {
-                        streamCache[videoId] = resolvedSc
-                        return@withContext resolvedSc
-                    }
-                }
-            } catch (_: Throwable) {}
-        }
-
-        null
-    }
+    ): String? = NewPipeExtractorClient.resolveAudioUrl(
+        "https://www.youtube.com/watch?v=$videoId",
+        forceRefresh
+    )
 
     suspend fun downloadTrackToDevice(
         context: Context,
