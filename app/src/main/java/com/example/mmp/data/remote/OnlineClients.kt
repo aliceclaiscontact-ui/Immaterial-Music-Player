@@ -41,6 +41,7 @@ object SoundCloudClient {
     private val resolvedUrlCache = mutableMapOf<String, String>()
 
     fun clearCache() {
+        NewPipeExtractorClient.clearCache()
         resolvedUrlCache.clear()
         cachedClientId = null
         lastClientIdTimeMs = 0L
@@ -118,7 +119,7 @@ object SoundCloudClient {
                 }
             }
         }
-        val finalStream = progUrl ?: hlsUrl
+        val finalStream = item.optString("permalink_url", "").takeIf { it.startsWith("https://soundcloud.com/") } ?: progUrl ?: hlsUrl
         return SoundCloudTrack(id, title, artist, art, dur, finalStream)
     }
 
@@ -238,7 +239,7 @@ object SoundCloudClient {
         subFolderName: String? = null
     ): File? = withContext(Dispatchers.IO) {
         try {
-            val directUrl = if (transcodingUrl.contains("api-v2.soundcloud.com")) {
+            val directUrl = if (transcodingUrl.contains("soundcloud.com/")) {
                 resolveStreamUrl(transcodingUrl, forceRefresh = true) ?: return@withContext null
             } else {
                 transcodingUrl
@@ -373,6 +374,7 @@ object YouTubeMusicClient {
     )
 
     fun clearCache() {
+        NewPipeExtractorClient.clearCache()
         streamCache.clear()
         cachedVisitorData = null
     }

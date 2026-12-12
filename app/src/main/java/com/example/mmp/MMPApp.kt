@@ -517,7 +517,7 @@ fun MMPApp(
                         )
                         if (resolved != null) Uri.parse(resolved) else track.uri
                     }
-                    rawUrl.contains("api-v2.soundcloud.com") -> {
+                    rawUrl.contains("soundcloud.com/") -> {
                         val resolved = SoundCloudClient.resolveStreamUrl(rawUrl, forceRefresh = isRetry)
                         if (resolved != null) Uri.parse(resolved) else track.uri
                     }
@@ -1291,7 +1291,7 @@ fun MMPApp(
                                 onPlaySavedScTrack = { savedTrk ->
                                     scope.launch {
                                         val metaUrl = savedTrk.filePath.ifBlank { savedTrk.uri.toString() }
-                                        val freshDirect = if (metaUrl.contains("api-v2.soundcloud.com")) SoundCloudClient.resolveStreamUrl(metaUrl) else metaUrl
+                                        val freshDirect = if (metaUrl.contains("soundcloud.com/")) SoundCloudClient.resolveStreamUrl(metaUrl) else metaUrl
                                         if (freshDirect != null) {
                                             val readyTrack = savedTrk.copy(uri = Uri.parse(freshDirect))
                                             playTrack(readyTrack, likedScTracks.ifEmpty { listOf(readyTrack) })
