@@ -211,7 +211,7 @@ fun decodeSampledBitmap(bytes: ByteArray, reqMaxSide: Int = 512): Bitmap? {
             bytes.size,
             BitmapFactory.Options().apply {
                 inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.RGB_565
+                inPreferredConfig = Bitmap.Config.ARGB_8888
             }
         )
     } catch (_: Throwable) {
@@ -221,34 +221,43 @@ fun decodeSampledBitmap(bytes: ByteArray, reqMaxSide: Int = 512): Bitmap? {
 
 suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: Int = 512): Bitmap? =
     withContext(Dispatchers.IO) {
-        try {
-            if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
-                val connection = (URL(uriStr).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6000
-                    readTimeout = 6000
-                    instanceFollowRedirects = true
-                }
-                try {
-                    if (connection.contentLengthLong > MAX_ARTWORK_BYTES) return@withContext null
-                    val bytes = connection.inputStream.use { readArtworkBytes(it) } ?: return@withContext null
-                    decodeSampledBitmap(bytes, maxSide)
+        if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
+            for (candidateUrl in youtubeArtworkUrlCandidates(uriStr)) {
+                var connection: HttpURLConnection? = null
+                val bitmap = try {
+                    connection = (URL(candidateUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 6000
+                        readTimeout = 6000
+                        instanceFollowRedirects = true
+                    }
+                    if (connection.contentLengthLong > MAX_ARTWORK_BYTES) {
+                        null
+                    } else {
+                        val bytes = connection.inputStream.use { readArtworkBytes(it) }
+                        bytes?.let { decodeSampledBitmap(it, maxSide) }
+                    }
+                } catch (_: Throwable) {
+                    null
                 } finally {
-                    connection.disconnect()
+                    connection?.disconnect()
                 }
-            } else {
+                if (bitmap != null) return@withContext bitmap
+            }
+            null
+        } else {
+            try {
                 val bytes = context.contentResolver.openInputStream(Uri.parse(uriStr))
                     ?.use { readArtworkBytes(it) } ?: return@withContext null
                 decodeSampledBitmap(bytes, maxSide)
+            } catch (_: Throwable) {
+                null
             }
-        } catch (_: Throwable) {
-            null
         }
     }
-
 suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withContext(Dispatchers.IO) {
-    CoverCache.get(track.id)?.takeIf { !it.isRecycled }?.let { return@withContext it }
+    CoverCache.get(track.id, 256)?.takeIf { !it.isRecycled }?.let { return@withContext it }
     if (track.customCoverUri != null) {
-        loadBitmapFromUriOrHttp(context, track.customCoverUri, 256)?.also { CoverCache.put(track.id, it) }?.let { return@withContext it }
+        loadBitmapFromUriOrHttp(context, track.customCoverUri, 256)?.also { CoverCache.put(track.id, 256, it) }?.let { return@withContext it }
     }
     if (track.uri.scheme?.startsWith("http") == true) return@withContext null
     val retriever = MediaMetadataRetriever()
@@ -258,7 +267,7 @@ suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withCo
         } else {
             retriever.setDataSource(context, track.uri)
         }
-        retriever.embeddedPicture?.let { decodeSampledBitmap(it, 256)?.also { bmp -> CoverCache.put(track.id, bmp) } }
+        retriever.embeddedPicture?.let { decodeSampledBitmap(it, 256)?.also { bmp -> CoverCache.put(track.id, 256, bmp) } }
     } catch (_: Throwable) { null } finally { try { retriever.release() } catch (_: Throwable) {} }
 }
 
@@ -266,9 +275,10 @@ suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetada
     val isHttpStream = track.uri.scheme?.startsWith("http") == true
     val retriever = MediaMetadataRetriever()
     try {
-        var bitmap: Bitmap? = null
-        if (track.customCoverUri != null) {
-            bitmap = loadBitmapFromUriOrHttp(context, track.customCoverUri, 600)?.also { CoverCache.put(track.id, it) }
+        var bitmap: Bitmap? = CoverCache.get(track.id, 1080)?.takeIf { !it.isRecycled }
+        if (bitmap == null && track.customCoverUri != null) {
+            bitmap = loadBitmapFromUriOrHttp(context, track.customCoverUri, 1080)
+                ?.also { CoverCache.put(track.id, 1080, it) }
         }
 
         if (!isHttpStream) {
@@ -279,7 +289,7 @@ suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetada
             }
             if (bitmap == null) {
                 val artBytes = retriever.embeddedPicture
-                bitmap = if (artBytes != null) decodeSampledBitmap(artBytes, 600)?.also { CoverCache.put(track.id, it) } else null
+                bitmap = if (artBytes != null) decodeSampledBitmap(artBytes, 1080)?.also { CoverCache.put(track.id, 1080, it) } else null
             }
         }
 

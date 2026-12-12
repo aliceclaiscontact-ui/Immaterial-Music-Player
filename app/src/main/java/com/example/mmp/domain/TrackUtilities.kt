@@ -44,12 +44,45 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object CoverCache {
-    private val cache = object : LruCache<Long, Bitmap>(50) {}
-    fun get(id: Long): Bitmap? = cache.get(id)
-    fun put(id: Long, bmp: Bitmap) {
-        if (!bmp.isRecycled) cache.put(id, bmp)
+    private val cache = object : LruCache<Pair<Long, Int>, Bitmap>(100) {}
+
+    fun get(id: Long, maxSide: Int = 256): Bitmap? = cache.get(id to maxSide)
+
+    fun put(id: Long, bmp: Bitmap) = put(id, 256, bmp)
+
+    fun put(id: Long, maxSide: Int, bmp: Bitmap) {
+        if (!bmp.isRecycled) cache.put(id to maxSide, bmp)
     }
-    fun remove(id: Long) { cache.remove(id) }
+
+    fun remove(id: Long) {
+        cache.snapshot().keys.filter { it.first == id }.forEach(cache::remove)
+    }
+}
+
+fun normalizeYouTubeArtworkUrl(url: String?): String? {
+    val value = url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val host = runCatching { Uri.parse(value).host?.lowercase() }.getOrNull().orEmpty()
+
+    return when {
+        host == "i.ytimg.com" -> value.replace(
+            Regex("""/(?:default|mqdefault|sddefault|hqdefault|maxresdefault|hq720|\d+)(\.(?:jpe?g|webp|png))(?=\?|$)"""),
+            "/hq720$1"
+        )
+        host == "ggpht.com" || host.endsWith(".ggpht.com") ||
+            host == "googleusercontent.com" || host.endsWith(".googleusercontent.com") ->
+            value.replace(Regex("""=w\d+-h\d+"""), "=w1080-h1080")
+        else -> value
+    }
+}
+
+fun youtubeArtworkUrlCandidates(url: String): List<String> {
+    val normalized = normalizeYouTubeArtworkUrl(url) ?: return emptyList()
+    val host = runCatching { Uri.parse(normalized).host?.lowercase() }.getOrNull()
+    return if (host == "i.ytimg.com" && normalized.contains("/hq720.")) {
+        listOf(normalized, normalized.replace("/hq720.", "/hqdefault.")).distinct()
+    } else {
+        listOf(normalized)
+    }
 }
 
 fun trackStableKey(track: Track): String = "${track.id}|${track.uri}|${track.filePath}"

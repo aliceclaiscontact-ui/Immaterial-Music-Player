@@ -1,5 +1,6 @@
 package com.example.mmp.data.remote
 
+import com.example.mmp.domain.normalizeYouTubeArtworkUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.NewPipe
@@ -70,7 +71,7 @@ internal object NewPipeExtractorClient {
                         id = if (rawId == 0L) 1L else kotlin.math.abs(rawId),
                         title = item.name ?: "Без названия",
                         artist = item.uploaderName?.takeIf { it.isNotBlank() } ?: "SoundCloud",
-                        artworkUrl = item.thumbnails.lastOrNull()?.url,
+                        artworkUrl = normalizeYouTubeArtworkUrl(item.thumbnails.lastOrNull()?.url),
                         durationMs = item.duration.coerceAtLeast(0L) * 1000L,
                         streamProgressiveUrl = url
                     )

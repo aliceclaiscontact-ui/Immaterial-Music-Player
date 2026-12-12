@@ -544,8 +544,9 @@ object YouTubeMusicClient {
             ?.optJSONArray("thumbnails")
         var bestThumb: String? = null
         if (thumbs != null && thumbs.length() > 0) {
-            bestThumb = thumbs.optJSONObject(thumbs.length() - 1)?.optString("url", "")
-                ?.replace(Regex("w\\d+-h\\d+"), "w544-h544")
+            bestThumb = normalizeYouTubeArtworkUrl(
+                thumbs.optJSONObject(thumbs.length() - 1)?.optString("url", "")
+            )
         }
 
         return YtMusicTrack(videoId, title, artist, bestThumb, durationMs)
@@ -631,7 +632,7 @@ object YouTubeMusicClient {
             filePath = "ytm://${ytTrack.videoId}",
             folderPath = "YouTube Music",
             folderName = "YouTube Music",
-            customCoverUri = ytTrack.artworkUrl
+            customCoverUri = normalizeYouTubeArtworkUrl(ytTrack.artworkUrl)
         )
     }
 }
