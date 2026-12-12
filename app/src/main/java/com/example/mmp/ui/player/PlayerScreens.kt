@@ -1197,6 +1197,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
                 )
                     }
+        }
                 }
             }
         }
