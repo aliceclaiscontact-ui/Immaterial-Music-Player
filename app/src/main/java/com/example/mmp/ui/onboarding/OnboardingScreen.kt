@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -151,7 +152,7 @@ fun AimpStyleOnboardingOverlay(
                         Icon(Icons.Filled.Album, null, tint = primaryColor, modifier = Modifier.size(42.dp))
                     }
                     Spacer(modifier = Modifier.height(18.dp))
-                    Text("Добро пожаловать в Imma3", color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.onboarding_welcome), color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         "Аудиоплеер с живой анимацией, эквалайзером, офлайн-текстами и стримингом без ограничений.",
@@ -169,7 +170,7 @@ fun AimpStyleOnboardingOverlay(
                         Icon(Icons.Filled.TouchApp, null, tint = primaryColor, modifier = Modifier.size(42.dp))
                     }
                     Spacer(modifier = Modifier.height(18.dp))
-                    Text("Жесты и управление", color = textColor, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.onboarding_gestures_controls), color = textColor, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                     Spacer(modifier = Modifier.height(14.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         Text("• Двойной тап слева/справа обложки: перемотка ±10 сек", color = textColor.copy(0.85f), fontSize = 13.sp)
@@ -179,9 +180,9 @@ fun AimpStyleOnboardingOverlay(
                     }
                 }
                 else -> {
-                    Text("Выбери источник стриминга", color = textColor, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.onboarding_choose_streaming), color = textColor, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Платформу всегда можно сменить в Настройках", color = textColor.copy(0.65f), fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.onboarding_change_provider_later), color = textColor.copy(0.65f), fontSize = 12.sp, textAlign = TextAlign.Center)
                     Spacer(modifier = Modifier.height(18.dp))
 
                     Row(
@@ -198,7 +199,7 @@ fun AimpStyleOnboardingOverlay(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("YouTube Music", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("Полный каталог песен и ремиксов без подписки", color = textColor.copy(0.65f), fontSize = 12.sp)
+                            Text(stringResource(R.string.onboarding_soundcloud_description), color = textColor.copy(0.65f), fontSize = 12.sp)
                         }
                         RadioButton(
                             selected = selectedProvider == StreamingProvider.YOUTUBE_MUSIC,
@@ -223,7 +224,7 @@ fun AimpStyleOnboardingOverlay(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("SoundCloud", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("Плейлисты, андеграунд и скачивание альбомов", color = textColor.copy(0.65f), fontSize = 12.sp)
+                            Text(stringResource(R.string.onboarding_youtube_music_description), color = textColor.copy(0.65f), fontSize = 12.sp)
                         }
                         RadioButton(
                             selected = selectedProvider == StreamingProvider.SOUNDCLOUD,
@@ -239,7 +240,7 @@ fun AimpStyleOnboardingOverlay(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (step > 0) {
                     TextButton(onClick = { step -= 1 }) {
-                        Text("Назад", color = textColor.copy(0.75f), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.common_back), color = textColor.copy(0.75f), fontWeight = FontWeight.Bold)
                     }
                 } else {
                     Spacer(modifier = Modifier.width(10.dp))
@@ -253,7 +254,7 @@ fun AimpStyleOnboardingOverlay(
                     colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 ) {
-                    Text(if (step < 2) "Далее" else "Начать слушать", color = Color.Black, fontWeight = FontWeight.Black)
+                    Text(if (step < 2) stringResource(R.string.common_next) else stringResource(R.string.onboarding_start_listening), color = Color.Black, fontWeight = FontWeight.Black)
                 }
             }
         }

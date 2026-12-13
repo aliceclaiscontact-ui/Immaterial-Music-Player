@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -217,28 +218,28 @@ fun SettingsAndThemeEditor(
                     contentPadding = PaddingValues(start = 0.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    item { Text("ПОДКЛЮЧЕНИЯ", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.CloudQueue, "Стриминг", "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
                     }
-                    item { Text("ВНЕШНИЙ ВИД", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.ColorLens, "Интерфейс и темы", "Цвета и оформление", textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.ColorLens, stringResource(R.string.settings_interface_themes), stringResource(R.string.settings_colors_appearance), textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
                     }
-                    item { Text("ВОСПРОИЗВЕДЕНИЕ", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_playback), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.GraphicEq, "Звук и эквалайзер", "Затухание, эквалайзер и бас", textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_sound_equalizer), stringResource(R.string.settings_fade_eq_bass), textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true)
                     }
                     item {
-                        SettingsCategoryItem(Icons.Filled.Animation, "Анимации", "Волна прогресса и фокус текста", textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.Animation, stringResource(R.string.settings_animations), stringResource(R.string.settings_wave_progress_text_focus), textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
                     }
-                    item { Text("МЕДИАТЕКА", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_library), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.FolderSpecial, "Медиатека и папки", "Музыкальные папки и фильтр аудио", textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.FolderSpecial, stringResource(R.string.settings_library_folders), stringResource(R.string.settings_music_folders_filter), textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
                     }
                     if (!isBatteryIgnored) {
                         item {
-                            SettingsCategoryItem(Icons.Filled.BatteryChargingFull, "Работа в фоне", "Стабильная работа без ограничений", textColor, primaryColor, { onRequestBatteryIgnore() }, compact = true)
+                            SettingsCategoryItem(Icons.Filled.BatteryChargingFull, stringResource(R.string.settings_background_operation), stringResource(R.string.settings_background_stability), textColor, primaryColor, { onRequestBatteryIgnore() }, compact = true)
                         }
                     }
                 }
@@ -249,7 +250,7 @@ fun SettingsAndThemeEditor(
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
-                            Text("Стриминг из интернета", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                            Text(stringResource(R.string.settings_internet_streaming), color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
                     item {
@@ -280,7 +281,7 @@ fun SettingsAndThemeEditor(
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column {
                                     Text("YouTube Music", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Text("Каталог песен и ремиксов без подписки", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_catalog_without_subscription), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                             }
                             Switch(
@@ -316,7 +317,7 @@ fun SettingsAndThemeEditor(
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column {
                                     Text("SoundCloud", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Text("Поиск треков и скачивание плейлистов", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_search_tracks_download_playlists), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                             }
                             Switch(
@@ -356,7 +357,7 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     Icon(Icons.Filled.Refresh, null, tint = Color.Black)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Перезапустить сейчас", color = Color.Black, fontWeight = FontWeight.Black)
+                                    Text(stringResource(R.string.settings_restart_now), color = Color.Black, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
@@ -369,17 +370,17 @@ fun SettingsAndThemeEditor(
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
-                            Text("Медиатека и Папки", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                            Text(stringResource(R.string.settings_library_and_folders), color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
                     item {
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Пропускать короткие аудио", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text("Исключает голосовые сообщения, рингтоны и короткие сэмплы", color = textColor.copy(0.6f), fontSize = 12.sp)
+                            Text(stringResource(R.string.settings_short_audio_filter_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                             Slider(
                                 value = minDurationSec.toFloat(),
                                 onValueChange = { onMinDurationChange(it.toInt()) },
@@ -390,7 +391,7 @@ fun SettingsAndThemeEditor(
                     }
                     item {
                         Text("Папки с музыкой на устройстве (${foldersMap.size})", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text("Отключи папки, которые не нужно показывать в плеере:", color = textColor.copy(0.6f), fontSize = 12.sp)
+                        Text(stringResource(R.string.settings_disable_folders_hint), color = textColor.copy(0.6f), fontSize = 12.sp)
                     }
                     items(foldersMap.keys.toList()) { folderPath ->
                         val list = foldersMap[folderPath] ?: emptyList()
@@ -424,8 +425,8 @@ fun SettingsAndThemeEditor(
                                 Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text("Интерфейс и темы", color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp)
-                                Text("Настрой внешний вид Immaterial", color = textColor.copy(0.58f), fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_interface_themes), color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp)
+                                Text(stringResource(R.string.settings_customize_immaterial), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                         }
                     }
@@ -437,7 +438,7 @@ fun SettingsAndThemeEditor(
                                 .padding(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            listOf("Цвет", "Тема").forEachIndexed { index, label ->
+                            listOf(stringResource(R.string.settings_color), stringResource(R.string.settings_theme)).forEachIndexed { index, label ->
                                 val selected = selectedAppearanceTab == index
                                 Box(
                                     Modifier.weight(1f)
@@ -467,13 +468,13 @@ fun SettingsAndThemeEditor(
                             verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("Цветовая схема", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("Режим оформления и акцентный цвет", color = textColor.copy(0.58f), fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_color_scheme), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_theme_mode_accent_description), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
-                            Text("Режим оформления", color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.settings_theme_mode), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             val modes = listOf(
-                                Triple("Тёмная", ThemeMode.DARK, 0xFF15191D),
-                                Triple("Светлая", ThemeMode.LIGHT, 0xFFF4F6F5),
+                                Triple(stringResource(R.string.theme_dark), ThemeMode.DARK, 0xFF15191D),
+                                Triple(stringResource(R.string.theme_light), ThemeMode.LIGHT, 0xFFF4F6F5),
                                 Triple("Adaptive", ThemeMode.ADAPTIVE, 0xFF15191D),
                                 Triple("Adaptive светлая", ThemeMode.ADAPTIVE_LIGHT, 0xFFF4F6F5)
                             )
@@ -504,7 +505,7 @@ fun SettingsAndThemeEditor(
                                 }
                             }
                             Spacer(Modifier.height(2.dp))
-                            Text("Акцентный цвет", color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.settings_accent_color), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 items(presets) { (name, hex) ->
                                     val selected = themeConfig.primaryHex == hex
@@ -535,14 +536,14 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     val previewColor = Color(customRed.toInt(), customGreen.toInt(), customBlue.toInt())
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                        Text("Свой цвет", color = textColor, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.settings_custom_color), color = textColor, fontWeight = FontWeight.Bold)
                                         Box(Modifier.size(30.dp).clip(CircleShape).background(previewColor).border(1.dp, textColor.copy(0.2f), CircleShape))
                                     }
-                                    Text("Красный", color = textColor.copy(0.65f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.color_red), color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customRed, onValueChange = { customRed = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
-                                    Text("Зелёный", color = textColor.copy(0.65f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.color_green), color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customGreen, onValueChange = { customGreen = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
-                                    Text("Синий", color = textColor.copy(0.65f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.color_blue), color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customBlue, onValueChange = { customBlue = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
                                     Button(
                                         onClick = {
@@ -552,7 +553,7 @@ fun SettingsAndThemeEditor(
                                         shape = RoundedCornerShape(16.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                                         modifier = Modifier.fillMaxWidth()
-                                    ) { Text("Применить цвет", color = Color.Black, fontWeight = FontWeight.Bold) }
+                                    ) { Text(stringResource(R.string.settings_apply_color), color = Color.Black, fontWeight = FontWeight.Bold) }
                                 }
                             }
                         }
@@ -567,21 +568,21 @@ fun SettingsAndThemeEditor(
                                     .padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Перенос темы", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_theme_transfer), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Сохрани свою цветовую палитру в файл или примени ранее сохранённую тему.",
+                                    stringResource(R.string.settings_theme_transfer_description),
                                     color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 17.sp
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                                     OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                                         Icon(Icons.Filled.FileUpload, null, tint = primaryColor)
                                         Spacer(Modifier.width(7.dp))
-                                        Text("Экспорт", color = textColor, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.settings_export), color = textColor, fontWeight = FontWeight.SemiBold)
                                     }
                                     OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                                         Icon(Icons.Filled.FileDownload, null, tint = primaryColor)
                                         Spacer(Modifier.width(7.dp))
-                                        Text("Импорт", color = textColor, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.settings_import), color = textColor, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -629,7 +630,7 @@ fun SettingsAndThemeEditor(
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }, modifier = Modifier.size(40.dp)) {
                                 Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
                             }
-                            Text("Звук и Эквалайзер", color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp, textAlign = TextAlign.Start)
+                            Text(stringResource(R.string.settings_sound_and_equalizer), color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp, textAlign = TextAlign.Start)
                         }
                     }
                     item {
@@ -638,10 +639,10 @@ fun SettingsAndThemeEditor(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("Затухание", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("Плавное появление и затухание звука", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_fade), color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(stringResource(R.string.settings_fade_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
-                                Text(if (crossfadeSec.toInt() == 0) "Выкл" else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text(if (crossfadeSec.toInt() == 0) stringResource(R.string.common_off) else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
                             Slider(
                                 value = crossfadeSec,
@@ -663,7 +664,7 @@ fun SettingsAndThemeEditor(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("5-полосный эквалайзер", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("Обработка аудиопотока в реальном времени", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_audio_processing_realtime), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
                                     checked = eqEnabled,
@@ -706,7 +707,7 @@ fun SettingsAndThemeEditor(
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Усиление баса", color = textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(stringResource(R.string.settings_bass_boost), color = textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     Text("${bassBoostLevel.toInt()}%", color = primaryColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                                 Slider(
@@ -735,15 +736,15 @@ fun SettingsAndThemeEditor(
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
-                            Text("Анимации", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                            Text(stringResource(R.string.settings_animations), color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
                     item {
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Волна прогресс-бара", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                    Text("Живая волна при воспроизведении и прямая линия на паузе", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_progress_wave), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(stringResource(R.string.settings_progress_wave_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
                                     checked = waveAnimEnabled,
@@ -756,7 +757,7 @@ fun SettingsAndThemeEditor(
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Эффект текста песни", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(stringResource(R.string.settings_lyrics_text_effect), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text("Motion Blur и плавная смена фокуса между строками, как в Apple Music", color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
