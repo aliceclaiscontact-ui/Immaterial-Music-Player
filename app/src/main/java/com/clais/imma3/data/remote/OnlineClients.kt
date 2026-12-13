@@ -123,7 +123,11 @@ object SoundCloudClient {
                 }
             }
         }
-        val finalStream = item.optString("permalink_url", "").takeIf { it.startsWith("https://soundcloud.com/") } ?: progUrl ?: hlsUrl
+        // Keep the API transcoding endpoint so resolveStreamUrl can exchange it
+        // for the signed media URL. A permalink is not an audio stream and NewPipe's
+        // SoundCloud page resolver can fail before the API fallback is reached.
+        val finalStream = progUrl ?: hlsUrl
+            ?: item.optString("permalink_url", "").takeIf { it.startsWith("https://soundcloud.com/") }
         return SoundCloudTrack(id, title, artist, art, dur, finalStream)
     }
 
