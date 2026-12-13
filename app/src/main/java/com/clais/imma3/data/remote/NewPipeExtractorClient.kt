@@ -1,7 +1,6 @@
 package com.clais.imma3.data.remote
 
 import android.os.SystemClock
-import android.util.Log
 import com.clais.imma3.domain.normalizeYouTubeArtworkUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +18,6 @@ import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
 internal object NewPipeExtractorClient {
-    private const val TAG = "NewPipeExtractorClient"
     private val streamCache = ConcurrentHashMap<String, Pair<Long, String>>()
     @Volatile private var initialized = false
 
@@ -67,7 +65,7 @@ internal object NewPipeExtractorClient {
 
     suspend fun searchSoundCloud(query: String, limit: Int): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
         val startedAt = SystemClock.elapsedRealtime()
-        Log.d(TAG, "searchSoundCloud started; query=${query.take(120)}, limit=$limit")
+        SoundCloudDiagnostics.debug("searchSoundCloud started; query=${query.take(120)}, limit=$limit")
         try {
             ensureInitialized()
             val service = ServiceList.SoundCloud
@@ -87,15 +85,13 @@ internal object NewPipeExtractorClient {
                         streamProgressiveUrl = url
                     )
                 }
-            Log.i(
-                TAG,
+            SoundCloudDiagnostics.info(
                 "searchSoundCloud completed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
                     "results=${tracks.size}, query=${query.take(120)}"
             )
             tracks
         } catch (error: Exception) {
-            Log.e(
-                TAG,
+            SoundCloudDiagnostics.error(
                 "searchSoundCloud failed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
                     "query=${query.take(120)}, exception=${error.javaClass.name}, message=${error.message}",
                 error
@@ -134,13 +130,13 @@ internal object NewPipeExtractorClient {
         if (!forceRefresh) {
             streamCache[pageUrl]?.let { cached ->
                 if (System.currentTimeMillis() - cached.first < 10 * 60 * 1000L) {
-                    Log.d(TAG, "resolveAudioUrl cache hit in ${SystemClock.elapsedRealtime() - startedAt}ms; page=$loggedPageUrl")
+                    SoundCloudDiagnostics.debug("resolveAudioUrl cache hit in ${SystemClock.elapsedRealtime() - startedAt}ms; page=$loggedPageUrl")
                     return@withContext cached.second
                 }
             }
         }
 
-        Log.d(TAG, "resolveAudioUrl started; forceRefresh=$forceRefresh, page=$loggedPageUrl")
+        SoundCloudDiagnostics.debug("resolveAudioUrl started; forceRefresh=$forceRefresh, page=$loggedPageUrl")
         try {
             ensureInitialized()
             val info = StreamInfo.getInfo(pageUrl)
@@ -151,8 +147,7 @@ internal object NewPipeExtractorClient {
                     "bitrate=${stream.averageBitrate}, manifest=${safeUrlForLog(stream.manifestUrl)}, " +
                     "content=${safeUrlForLog(stream.content)}}"
             }
-            Log.i(
-                TAG,
+            SoundCloudDiagnostics.info(
                 "resolveAudioUrl extracted in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
                     "page=$loggedPageUrl, audioStreams=${streams.size}, " +
                     "hlsUrl=${safeUrlForLog(info.hlsUrl)}, streams=${streamDiagnostics.joinToString()}"
@@ -164,8 +159,7 @@ internal object NewPipeExtractorClient {
                 ?: streams.firstOrNull { it.content.isNotBlank() }
 
             if (selected == null) {
-                Log.w(
-                    TAG,
+                SoundCloudDiagnostics.warn(
                     "resolveAudioUrl found no usable audio stream; page=$loggedPageUrl, " +
                         "audioStreams=${streams.size}, hlsAvailable=${!info.hlsUrl.isNullOrBlank()}, " +
                         "hlsUrl=${safeUrlForLog(info.hlsUrl)}"
@@ -174,8 +168,7 @@ internal object NewPipeExtractorClient {
             } else {
                 selected.content.also {
                     streamCache[pageUrl] = System.currentTimeMillis() to it
-                    Log.i(
-                        TAG,
+                    SoundCloudDiagnostics.info(
                         "resolveAudioUrl selected stream in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
                             "page=$loggedPageUrl, format=${selected.format?.name ?: "unknown"}, " +
                             "delivery=${selected.deliveryMethod}, bitrate=${selected.averageBitrate}, " +
@@ -184,8 +177,7 @@ internal object NewPipeExtractorClient {
                 }
             }
         } catch (error: Exception) {
-            Log.e(
-                TAG,
+            SoundCloudDiagnostics.error(
                 "resolveAudioUrl failed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
                     "page=$loggedPageUrl, exception=${error.javaClass.name}, message=${error.message}",
                 error

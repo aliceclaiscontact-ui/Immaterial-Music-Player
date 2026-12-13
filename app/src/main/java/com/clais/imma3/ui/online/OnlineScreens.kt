@@ -1,6 +1,7 @@
 package com.clais.imma3.ui.online
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.*
@@ -210,6 +212,7 @@ fun SoundCloudScreen(
     var openedScPlaylist by remember { mutableStateOf<SoundCloudPlaylist?>(null) }
     var isLoadingPlaylistTracks by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     if (openedScPlaylist != null) {
         val pl = openedScPlaylist!!
@@ -331,6 +334,34 @@ fun SoundCloudScreen(
             SoundCloudLogoBadge(34)
             Text("SoundCloud", fontSize = 26.sp, fontWeight = FontWeight.Black, color = textColor)
         }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(
+                onClick = {
+                    try {
+                        SoundCloudDiagnostics.shareReport(context)
+                    } catch (error: Exception) {
+                        Toast.makeText(
+                            context,
+                            "Не удалось подготовить отчёт: ${error.message ?: "ошибка"}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            ) {
+                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Отправить отчёт", fontSize = 13.sp)
+            }
+        }
+        Text(
+            "В отчёт попадут поисковые запросы и ошибки; параметры подписанных ссылок скрываются.",
+            color = textColor.copy(0.5f),
+            fontSize = 10.sp
+        )
 
         if (downloadingPlaylistTitle != null && downloadPlaylistTotal > 0) {
             Spacer(modifier = Modifier.height(10.dp))

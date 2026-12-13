@@ -7,12 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.clais.imma3.data.remote.SoundCloudDiagnostics
 import com.clais.imma3.playback.MediaPlaybackService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        SoundCloudDiagnostics.initialize(applicationContext)
         setContent {
             MMPApp(
                 onThemeLightChanged = { isLight ->
