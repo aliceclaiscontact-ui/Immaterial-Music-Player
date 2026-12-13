@@ -178,8 +178,10 @@ object SoundCloudClient {
                     val subscriptionOnly = (0 until (monetization?.length() ?: 0)).any {
                         monetization?.optString(it)?.contains("SUB_HIGH_TIER", ignoreCase = true) == true
                     }
-                    // Do not list preview-only / snippet-only items as full playable tracks.
-                    if (access == "preview" || policy == "SNIP" || subscriptionOnly) continue
+                    val hasFullDuration = item.optLong("full_duration", 0L) > 0L
+                    val previewOnlyByDuration = !hasFullDuration && item.optLong("duration", 0L) in 29_000L..31_000L
+                    // Exclude preview/snippet and the characteristic 30-second preview when no full duration is supplied.
+                    if (access == "preview" || policy == "SNIP" || subscriptionOnly || previewOnlyByDuration) continue
                     parseTrackJson(item)?.let { track ->
                         if (track.title.isNotBlank() && track.durationMs > 0L) add(track)
                     }
