@@ -220,7 +220,7 @@ fun SettingsAndThemeEditor(
                 ) {
                     item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), stringResource(R.string.settings_active_provider, selectedStreamState.title), textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
                     }
                     item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
@@ -344,7 +344,7 @@ fun SettingsAndThemeEditor(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    "Чтобы изменить систему стриминга, нужно перезапустить приложение.",
+                                    stringResource(R.string.settings_restart_provider),
                                     color = textColor,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
@@ -377,7 +377,7 @@ fun SettingsAndThemeEditor(
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                Text(stringResource(R.string.settings_shorter_than, minDurationSec), color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(stringResource(R.string.settings_short_audio_filter_description), color = textColor.copy(0.6f), fontSize = 12.sp)
@@ -390,7 +390,7 @@ fun SettingsAndThemeEditor(
                         }
                     }
                     item {
-                        Text("Папки с музыкой на устройстве (${foldersMap.size})", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(stringResource(R.string.settings_device_music_folders, foldersMap.size), color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text(stringResource(R.string.settings_disable_folders_hint), color = textColor.copy(0.6f), fontSize = 12.sp)
                     }
                     items(foldersMap.keys.toList()) { folderPath ->
