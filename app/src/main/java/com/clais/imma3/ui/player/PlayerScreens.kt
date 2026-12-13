@@ -1072,7 +1072,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 )
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Box(
-                        Modifier.offset(x = (ambientPhase - 0.5f) * 90.dp, y = (0.5f - ambientPhase) * 42.dp)
+                        Modifier.offset(x = 90.dp * (ambientPhase - 0.5f), y = 42.dp * (0.5f - ambientPhase))
                             .size(240.dp)
                             .clip(CircleShape)
                             .background(
@@ -1083,7 +1083,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             .blur(62.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                     )
                     Box(
-                        Modifier.offset(x = (0.5f - ambientPhase) * 86.dp, y = (ambientPhase - 0.5f) * 54.dp)
+                        Modifier.offset(x = 86.dp * (0.5f - ambientPhase), y = 54.dp * (ambientPhase - 0.5f))
                             .size(205.dp)
                             .clip(CircleShape)
                             .background(
