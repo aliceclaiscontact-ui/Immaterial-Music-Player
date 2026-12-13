@@ -80,8 +80,6 @@ class MainActivity : ComponentActivity() {
                 },
                 onKillAppIdle = {
                     try { stopService(Intent(this, MediaPlaybackService::class.java)) } catch (_: Throwable) {}
-                    finishAffinity()
-                    Process.killProcess(Process.myPid())
                 }
             )
         }

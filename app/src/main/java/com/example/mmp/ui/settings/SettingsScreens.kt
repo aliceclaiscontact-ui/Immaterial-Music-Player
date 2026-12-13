@@ -449,7 +449,7 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     Text(
                                         label,
-                                        color = if (selected) Color.Black else textColor.copy(0.78f),
+                                        color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor.copy(0.78f),
                                         fontSize = 13.sp,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                     )

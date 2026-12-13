@@ -130,11 +130,11 @@ fun MMPApp(
     var savedScTracks by remember { mutableStateOf<List<Track>>(StorageHelper.loadSoundCloudTracks(prefs)) }
     var likedScTracks by remember {
         val rawLiked = prefs.getString("liked_sc_tracks_v1", null)
-        val initialList: List<Track> = if (rawLiked != null) {
-            StorageHelper.loadSoundCloudTracks(prefs).filter { trk -> rawLiked.contains(trk.id.toString()) }
-        } else {
-            emptyList()
-        }
+        val likedIds = rawLiked.orEmpty().split(',')
+            .mapNotNull { it.trim().toLongOrNull() }
+            .toSet()
+        val initialList: List<Track> = StorageHelper.loadSoundCloudTracks(prefs)
+            .filter { trk -> trk.id in likedIds }
         mutableStateOf<List<Track>>(initialList)
     }
 
@@ -345,7 +345,7 @@ fun MMPApp(
 
     DisposableEffect(context, hasAudioPermission) {
         if (!hasAudioPermission) {
-            onDispose { libraryRefreshJob?.cancel() }
+            onDispose { }
         } else {
             val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {
@@ -1024,8 +1024,8 @@ fun MMPApp(
         }
     }
 
-    val cardShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toCardShape() }
-    val expressiveShape = remember(themeConfig.shapeStyle) { themeConfig.shapeStyle.toExpressiveShape() }
+    val cardShape = remember { RoundedCornerShape(MMPShapeRadii.large) }
+    val expressiveShape = remember { RoundedCornerShape(MMPShapeRadii.medium) }
     val isAdaptiveMode = themeConfig.themeMode == ThemeMode.ADAPTIVE ||
         themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
     val isLightMode = themeConfig.themeMode == ThemeMode.LIGHT ||
@@ -1065,13 +1065,38 @@ fun MMPApp(
     val surfaceColor = if (isLightMode) Color(0xFFF0ECF4) else Color(0xFF211F26)
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        uri?.let { context.contentResolver.openOutputStream(it)?.use { out -> out.write(themeConfig.toJson().toByteArray()) }; Toast.makeText(context, "Тема сохранена!", Toast.LENGTH_SHORT).show() }
+        uri?.let { selectedUri ->
+            val themeJson = themeConfig.toJson()
+            scope.launch {
+                val result = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val output = context.contentResolver.openOutputStream(selectedUri)
+                            ?: error("Не удалось открыть файл для записи")
+                        output.use { it.write(themeJson.toByteArray(Charsets.UTF_8)) }
+                    }
+                }
+                Toast.makeText(context, if (result.isSuccess) "Тема сохранена!" else "Не удалось сохранить тему", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let {
-            val content = context.contentResolver.openInputStream(it)?.bufferedReader()?.use { r -> r.readText() }
-            content?.let { jsonStr ->
-                MMPThemeConfig.fromJson(jsonStr)?.let { loaded -> themeConfig = loaded; StorageHelper.saveTheme(prefs, loaded); Toast.makeText(context, "Тема применена!", Toast.LENGTH_SHORT).show() }
+        uri?.let { selectedUri ->
+            scope.launch {
+                val result = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val input = context.contentResolver.openInputStream(selectedUri)
+                            ?: error("Не удалось открыть файл")
+                        val json = input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        MMPThemeConfig.fromJson(json) ?: error("Файл темы повреждён")
+                    }
+                }
+                result.onSuccess { loaded ->
+                    themeConfig = loaded
+                    StorageHelper.saveTheme(prefs, loaded)
+                    Toast.makeText(context, "Тема применена!", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(context, "Не удалось импортировать тему", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -1084,12 +1109,15 @@ fun MMPApp(
 
     val allMergedTracks = remember(deviceTracks, savedScTracks) { (deviceTracks + savedScTracks).distinctBy { it.filePath.ifBlank { it.id.toString() } } }
 
+    val onPrimaryColor = if (primaryColor.luminance() > 0.45f) Color.Black else Color.White
+    val onSecondaryColor = if (secondaryColor.luminance() > 0.45f) Color.Black else Color.White
+
     val appColorScheme = if (isLightMode) {
         lightColorScheme(
             primary = primaryColor,
-            onPrimary = Color(0xFF21152D),
+            onPrimary = onPrimaryColor,
             secondary = secondaryColor,
-            onSecondary = Color(0xFF21152D),
+            onSecondary = onSecondaryColor,
             tertiary = Color(0xFF6C648F),
             onTertiary = Color.White,
             background = bgColor,

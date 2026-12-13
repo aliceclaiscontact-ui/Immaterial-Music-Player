@@ -20,10 +20,6 @@ enum class TrackSortMode(val label: String) {
     DURATION("По длительности")
 }
 
-enum class ShapeStyle(val label: String) {
-    SQUIRCLE("Стандартная")
-}
-
 enum class ThemeMode(val label: String) {
     DARK("Тёмная"),
     LIGHT("Светлая"),
@@ -36,7 +32,6 @@ data class MMPThemeConfig(
     val primaryHex: Long = 0xFF6750A4,
     val secondaryHex: Long = 0xFF625B71,
     val bgHex: Long = 0xFF141218,
-    val shapeStyle: ShapeStyle = ShapeStyle.SQUIRCLE,
     val themeMode: ThemeMode = ThemeMode.DARK,
     val blurIntensity: Float = 18f
 ) {
@@ -46,7 +41,6 @@ data class MMPThemeConfig(
         json.put("primaryHex", primaryHex)
         json.put("secondaryHex", secondaryHex)
         json.put("bgHex", bgHex)
-        json.put("shapeStyle", shapeStyle.name)
         json.put("themeMode", themeMode.name)
         json.put("blurIntensity", blurIntensity.toDouble())
         return json.toString(4)
@@ -56,8 +50,6 @@ data class MMPThemeConfig(
         fun fromJson(jsonString: String): MMPThemeConfig? {
             return try {
                 val json = JSONObject(jsonString)
-                val styleName = json.optString("shapeStyle", "SQUIRCLE")
-                val style = ShapeStyle.entries.find { it.name == styleName } ?: ShapeStyle.SQUIRCLE
                 val modeName = json.optString("themeMode", "DARK")
                 val mode = ThemeMode.entries.find { it.name == modeName } ?: ThemeMode.DARK
                 MMPThemeConfig(
@@ -65,7 +57,6 @@ data class MMPThemeConfig(
                     primaryHex = json.optLong("primaryHex", 0xFF6750A4),
                     secondaryHex = json.optLong("secondaryHex", 0xFF625B71),
                     bgHex = json.optLong("bgHex", 0xFF141218),
-                    shapeStyle = style,
                     themeMode = mode,
                     blurIntensity = json.optDouble("blurIntensity", 18.0).toFloat()
                 )

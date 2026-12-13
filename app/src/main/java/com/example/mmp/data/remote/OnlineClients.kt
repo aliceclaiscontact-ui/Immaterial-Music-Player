@@ -622,7 +622,7 @@ object YouTubeMusicClient {
     fun toTrack(ytTrack: YtMusicTrack, directUrl: String): Track {
         return Track(
             id = ytTrack.videoId.hashCode().toLong(),
-            uri = Uri.parse(directUrl),
+            uri = Uri.parse("ytm://${ytTrack.videoId}"),
             title = ytTrack.title,
             artist = ytTrack.artist,
             album = "YouTube Music",

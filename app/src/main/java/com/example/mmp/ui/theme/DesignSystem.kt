@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import com.example.mmp.domain.model.ShapeStyle
 
 object Material3ExpressivePalette {
     const val Accent: Long = 0xFF6750A4L
@@ -39,10 +38,6 @@ object MMPShapeRadii {
     val medium = 16.dp
     val large = 24.dp
 }
-
-fun ShapeStyle.toCardShape(): Shape = RoundedCornerShape(MMPShapeRadii.large)
-
-fun ShapeStyle.toExpressiveShape(): Shape = RoundedCornerShape(MMPShapeRadii.medium)
 
 @Composable
 fun ExpressiveNavigationBar(
