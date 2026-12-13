@@ -205,9 +205,10 @@ object SoundCloudClient {
         val results = mutableListOf<SoundCloudPlaylist>()
         val encoded = URLEncoder.encode(query, "UTF-8")
         try {
-            val cid = getClientId()
-            val apiUrl = "https://api-v2.soundcloud.com/search/playlists?q=$encoded&client_id=$cid&limit=$limit&offset=0"
-            val json = JSONObject(httpGet(apiUrl, timeoutMs = 5000))
+            val json = JSONObject(clientIdGet(
+                { cid -> "https://api-v2.soundcloud.com/search/playlists?q=" + encoded + "&client_id=" + cid + "&limit=" + limit + "&offset=0" },
+                5000
+            ))
             val collection = json.optJSONArray("collection") ?: return@withContext results
             for (i in 0 until collection.length()) {
                 val item = collection.optJSONObject(i) ?: continue
@@ -237,8 +238,7 @@ object SoundCloudClient {
     suspend fun fetchFullPlaylist(playlistId: Long): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
         val fullTracks = mutableListOf<SoundCloudTrack>()
         try {
-            val cid = getClientId()
-            val plJson = JSONObject(httpGet("https://api-v2.soundcloud.com/playlists/$playlistId?client_id=$cid", timeoutMs = 6000))
+            val plJson = JSONObject(clientIdGet({ cid -> "https://api-v2.soundcloud.com/playlists/" + playlistId + "?client_id=" + cid }, 6000))
             val tracksArr = plJson.optJSONArray("tracks") ?: return@withContext fullTracks
             val missingIds = mutableListOf<Long>()
 
