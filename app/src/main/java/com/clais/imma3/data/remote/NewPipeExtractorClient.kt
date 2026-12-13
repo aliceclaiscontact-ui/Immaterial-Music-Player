@@ -36,9 +36,11 @@ internal object NewPipeExtractorClient {
                 requestMethod = request.httpMethod()
                 connectTimeout = 12_000
                 readTimeout = 18_000
+                request.headers().forEach { (name, values) -> values.forEach { addRequestProperty(name, it) } }
+                // Override extractor defaults last so the signed stream is fetched with
+                // exactly the same UA and language headers as the Media3 player.
                 setRequestProperty("User-Agent", YouTubeMusicClient.STREAM_USER_AGENT)
                 setRequestProperty("Accept-Language", YouTubeMusicClient.STREAM_ACCEPT_LANGUAGE)
-                request.headers().forEach { (name, values) -> values.forEach { addRequestProperty(name, it) } }
                 request.dataToSend()?.let { body ->
                     doOutput = true
                     outputStream.use { it.write(body) }
