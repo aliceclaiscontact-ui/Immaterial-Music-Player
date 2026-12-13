@@ -1,6 +1,6 @@
-package com.example.mmp.data.remote
+package com.clais.imma3.data.remote
 
-import com.example.mmp.domain.normalizeYouTubeArtworkUrl
+import com.clais.imma3.domain.normalizeYouTubeArtworkUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.NewPipe

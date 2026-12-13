@@ -1,9 +1,9 @@
-package com.example.mmp.ui.online
+package com.clais.imma3.ui.online
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.example.mmp.data.repository.OnlineLibraryRepository
-import com.example.mmp.domain.model.Track
+import com.clais.imma3.data.repository.OnlineLibraryRepository
+import com.clais.imma3.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 

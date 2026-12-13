@@ -1,13 +1,13 @@
-package com.example.mmp.ui.home
+package com.clais.imma3.ui.home
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.example.mmp.data.local.StorageHelper
-import com.example.mmp.data.repository.ListeningStatsRepository
-import com.example.mmp.data.repository.ListeningStatsSnapshot
-import com.example.mmp.domain.splitArtists
-import com.example.mmp.domain.model.DailyStatRecord
-import com.example.mmp.domain.model.Track
+import com.clais.imma3.data.local.StorageHelper
+import com.clais.imma3.data.repository.ListeningStatsRepository
+import com.clais.imma3.data.repository.ListeningStatsSnapshot
+import com.clais.imma3.domain.splitArtists
+import com.clais.imma3.domain.model.DailyStatRecord
+import com.clais.imma3.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 

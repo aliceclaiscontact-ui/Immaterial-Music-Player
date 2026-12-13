@@ -1,4 +1,4 @@
-package com.example.mmp.data.local
+package com.clais.imma3.data.local
 
 import android.content.ContentUris
 import android.content.ContentValues
@@ -19,7 +19,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.LruCache
-import com.example.mmp.domain.model.*
+import com.clais.imma3.domain.model.*
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream

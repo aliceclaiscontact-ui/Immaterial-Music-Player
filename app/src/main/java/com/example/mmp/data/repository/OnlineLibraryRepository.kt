@@ -1,9 +1,9 @@
-package com.example.mmp.data.repository
+package com.clais.imma3.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.example.mmp.data.local.StorageHelper
-import com.example.mmp.domain.model.Track
+import com.clais.imma3.data.local.StorageHelper
+import com.clais.imma3.domain.model.Track
 
 class OnlineLibraryRepository(context: Context) {
     private val preferences: SharedPreferences =

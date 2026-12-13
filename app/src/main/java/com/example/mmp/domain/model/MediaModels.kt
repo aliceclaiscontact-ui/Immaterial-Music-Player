@@ -1,4 +1,4 @@
-package com.example.mmp.domain.model
+package com.clais.imma3.domain.model
 
 import android.graphics.Bitmap
 import android.net.Uri

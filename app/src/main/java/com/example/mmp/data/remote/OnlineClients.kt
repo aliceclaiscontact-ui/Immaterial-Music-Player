@@ -1,11 +1,11 @@
-package com.example.mmp.data.remote
+package com.clais.imma3.data.remote
 
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Environment
-import com.example.mmp.domain.*
-import com.example.mmp.domain.model.*
+import com.clais.imma3.domain.*
+import com.clais.imma3.domain.model.*
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream

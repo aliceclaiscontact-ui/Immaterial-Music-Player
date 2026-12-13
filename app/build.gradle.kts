@@ -13,7 +13,7 @@ val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank()
 
 android {
-    namespace = "com.example.mmp"
+    namespace = "com.clais.imma3"
     compileSdk = 34
 
     defaultConfig {

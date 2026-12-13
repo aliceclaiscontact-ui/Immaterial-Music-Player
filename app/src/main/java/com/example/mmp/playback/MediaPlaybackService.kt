@@ -1,4 +1,4 @@
-package com.example.mmp.playback
+package com.clais.imma3.playback
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -19,8 +19,8 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionResult
 import android.graphics.Bitmap
 import android.widget.RemoteViews
-import com.example.mmp.MainActivity
-import com.example.mmp.R
+import com.clais.imma3.MainActivity
+import com.clais.imma3.R
 
 object PlayerBridge {
     var currentTitle: String = "MMP"
@@ -96,7 +96,7 @@ class MediaPlaybackService : MediaSessionService() {
         super.onCreate()
 
         val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent(com.example.mmp.data.remote.YouTubeMusicClient.STREAM_USER_AGENT)
+            .setUserAgent(com.clais.imma3.data.remote.YouTubeMusicClient.STREAM_USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(12000)
             .setReadTimeoutMs(12000)
@@ -213,9 +213,9 @@ class MediaPlaybackService : MediaSessionService() {
         const val ACTION_REPEAT = "ACTION_REPEAT"
         const val ACTION_UPDATE = "ACTION_UPDATE"
 
-        const val ACTION_REQUEST_NEXT = "com.example.mmp.ACTION_REQUEST_NEXT"
-        const val ACTION_REQUEST_PREVIOUS = "com.example.mmp.ACTION_REQUEST_PREVIOUS"
-        const val ACTION_REQUEST_SHUFFLE = "com.example.mmp.ACTION_REQUEST_SHUFFLE"
-        const val ACTION_REQUEST_REPEAT = "com.example.mmp.ACTION_REQUEST_REPEAT"
+        const val ACTION_REQUEST_NEXT = "com.clais.imma3.ACTION_REQUEST_NEXT"
+        const val ACTION_REQUEST_PREVIOUS = "com.clais.imma3.ACTION_REQUEST_PREVIOUS"
+        const val ACTION_REQUEST_SHUFFLE = "com.clais.imma3.ACTION_REQUEST_SHUFFLE"
+        const val ACTION_REQUEST_REPEAT = "com.clais.imma3.ACTION_REQUEST_REPEAT"
     }
 }
