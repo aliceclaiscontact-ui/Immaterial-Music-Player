@@ -96,7 +96,10 @@ object SoundCloudClient {
         val artist = user?.optString("username", "SoundCloud") ?: "SoundCloud"
         val rawArt = item.optString("artwork_url", "").ifBlank { user?.optString("avatar_url", "") ?: "" }
         val art = rawArt.takeIf { it.isNotBlank() && it != "null" }?.replace("-large", "-t500x500")
-        val dur = item.optLong("duration", 0L)
+        // SoundCloud search can expose a 30-second preview duration while
+        // full_duration contains the actual track length.
+        val dur = item.optLong("full_duration", 0L).takeIf { it > 0L }
+            ?: item.optLong("duration", 0L)
 
         var progUrl: String? = null
         var hlsUrl: String? = null
