@@ -785,6 +785,35 @@ fun SpeedPitchSheet(
     }
 }
 
+@Composable
+private fun LyricsEllipsis(primaryColor: Color, modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "lyrics-ellipsis")
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(3) { index ->
+            val progress by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(620, easing = FastOutSlowInEasing),
+                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+                    initialStartOffset = StartOffset(index * 170)
+                ),
+                label = "lyrics-dot-$index"
+            )
+            Text(
+                "•",
+                color = primaryColor.copy(alpha = 0.28f + 0.72f * progress),
+                fontSize = 24.sp,
+                modifier = Modifier.graphicsLayer {
+                    translationY = -7f * progress
+                    scaleX = 0.88f + 0.12f * progress
+                    scaleY = 0.88f + 0.12f * progress
+                }
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun FullScreenLyricsOverlayWithMiniPlayer(
@@ -809,9 +838,30 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
 ) {
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
-    val activeLyricIndex = remember(syncedPosMs, lyricsList) {
-        if (lyricsList.isEmpty()) -1
-        else lyricsList.indexOfLast { it.timeMs <= syncedPosMs }.coerceAtLeast(0)
+    val lyricsPositionState = rememberUpdatedState(syncedPosMs)
+    val activeLyricIndex by remember(lyricsList) {
+        derivedStateOf {
+            if (lyricsList.isEmpty()) -1
+            else lyricsList.indexOfLast { it.timeMs <= lyricsPositionState.value }
+        }
+    }
+    val showLeadingDots = activeLyricIndex < 0 && lyricsList.isNotEmpty()
+    val showPauseDots by remember(lyricsList) {
+        derivedStateOf {
+            val active = lyricsList.getOrNull(activeLyricIndex)
+            val next = lyricsList.getOrNull(activeLyricIndex + 1)
+            when {
+                active == null -> false
+                active.text.isBlank() -> true
+                next == null || next.timeMs - active.timeMs < 10_000L -> false
+                else -> {
+                    val words = active.text.trim().split(Regex("""\s+""")).count { it.isNotBlank() }
+                    val estimatedDuration = maxOf(4_000L, words * 400L)
+                    lyricsPositionState.value >= active.timeMs + estimatedDuration &&
+                        lyricsPositionState.value < next.timeMs - 650L
+                }
+            }
+        }
     }
     val lyricListState = rememberLazyListState()
     var showLyricsMenu by remember { mutableStateOf(false) }
@@ -827,9 +877,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     LaunchedEffect(activeLyricIndex) {
         if (activeLyricIndex >= 0 && lyricsList.isNotEmpty() && !isLyricLoopSelectionMode) {
             try {
-                val targetIdx = (activeLyricIndex - 1).coerceAtLeast(0)
-                lyricListState.animateScrollToItem(index = targetIdx, scrollOffset = 0)
-            } catch (error: Throwable) { android.util.Log.w("MMP", "Could not scroll lyrics to the previous line", error); Unit }
+                // Keep one preceding lyric above the active line.
+                lyricListState.animateScrollToItem(
+                    index = (activeLyricIndex - 1).coerceAtLeast(0),
+                    scrollOffset = 0
+                )
+            } catch (error: Throwable) {
+                android.util.Log.w("MMP", "Could not scroll lyrics to the previous line", error)
+            }
         }
     }
 
@@ -1032,9 +1087,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     LazyColumn(
                         state = lyricListState,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
+                        contentPadding = PaddingValues(top = 18.dp, bottom = maxHeight * 0.76f),
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        if (showLeadingDots) {
+                            item(key = "lyrics-leading-dots") {
+                                LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                            }
+                        }
                         itemsIndexed(lyricsList, key = { idx, item -> "${idx}_${item.timeMs}" }) { idx, line ->
                             val isCurrent = idx == activeLyricIndex
                             val distance = abs(idx - activeLyricIndex)
@@ -1051,6 +1111,16 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 idx == activeLyricIndex - 1 -> 0.6f
                                 else -> (0.45f - distance * 0.08f).coerceIn(0.2f, 0.45f)
                             }
+                            val animatedAlpha by animateFloatAsState(
+                                targetValue = rawAlpha,
+                                animationSpec = tween(600, easing = FastOutSlowInEasing),
+                                label = "lyrics-line-alpha"
+                            )
+                            val animatedScale by animateFloatAsState(
+                                targetValue = if (isCurrent) 1f else 0.94f,
+                                animationSpec = tween(600, easing = FastOutSlowInEasing),
+                                label = "lyrics-line-scale"
+                            )
 
                             Box(
                                 modifier = Modifier
@@ -1087,25 +1157,33 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 AnimatedContent(
                                     targetState = isCurrent && !isLyricLoopSelectionMode,
                                     transitionSpec = {
-                                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                                            slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it / 8 })
+                                        (fadeIn(tween(600, easing = FastOutSlowInEasing)) +
+                                            slideInVertically(tween(600, easing = FastOutSlowInEasing)) { it / 10 })
                                             .togetherWith(
-                                                fadeOut(tween(170)) +
-                                                    slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { -it / 10 }
+                                                fadeOut(tween(420, easing = FastOutSlowInEasing)) +
+                                                    slideOutVertically(tween(520, easing = FastOutSlowInEasing)) { -it / 12 }
                                             )
                                     },
                                     label = "lyrics-motion-blur"
                                 ) { activeLine ->
                                     val motionBlur by transition.animateFloat(
-                                        transitionSpec = { tween(320, easing = FastOutSlowInEasing) },
+                                        transitionSpec = { tween(600, easing = FastOutSlowInEasing) },
                                         label = "lyrics-motion-blur-radius"
                                     ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 7.0f else 0f }
                                     val restingBlur by animateFloatAsState(
                                         targetValue = if (!isCurrent && blurLyricsEnabled) (1.6f + distance.coerceAtMost(4) * 0.35f) else 0f,
-                                        animationSpec = tween(240, easing = FastOutSlowInEasing), label = "lyrics-resting-blur"
+                                        animationSpec = tween(600, easing = FastOutSlowInEasing), label = "lyrics-resting-blur"
                                     )
                                     val totalBlur = motionBlur + restingBlur
 
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().graphicsLayer {
+                                            alpha = animatedAlpha
+                                            scaleX = animatedScale
+                                            scaleY = animatedScale
+                                        },
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
                                     if (activeLine && line.words.isNotEmpty()) {
                                         val wordAnnotated = buildAnnotatedString {
                                             for (word in line.words) {
@@ -1133,6 +1211,30 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             lineHeight = 30.sp,
                                             modifier = Modifier.fillMaxWidth().blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
+                                    }
+                                    line.backgroundText?.takeIf { it.isNotBlank() }?.let { backingVocal ->
+                                        Text(
+                                            text = backingVocal,
+                                            color = Color.White.copy(alpha = 0.62f),
+                                            fontSize = 14.3.sp,
+                                            lineHeight = 18.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.fillMaxWidth()
+                                                .blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                                        )
+                                    }
+                                    if (idx == activeLyricIndex) {
+                                        AnimatedVisibility(
+                                            visible = showPauseDots,
+                                            enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
+                                            exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
+                                        ) {
+                                            LyricsEllipsis(
+                                                primaryColor,
+                                                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)
+                                            )
+                                        }
+                                    }
                                     }
                                 }
                                 }

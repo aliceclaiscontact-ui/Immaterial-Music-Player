@@ -18,6 +18,9 @@ import android.provider.MediaStore
 import android.util.LruCache
 import com.clais.imma3.domain.model.*
 import java.io.File
+import java.io.StringReader
+import java.util.Locale
+import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -377,54 +380,165 @@ fun extractDominantColor(bitmap: Bitmap?, fallbackHex: Long): Long {
     }
 }
 
+private fun splitLyricBackgroundVocal(text: String): Pair<String, String?> {
+    val vocalPattern = Regex("""\([^)]{1,}\)""")
+    val vocals = vocalPattern.findAll(text).map { it.value.trim() }.toList()
+    val main = text.replace(vocalPattern, "").replace(Regex("""\s{2,}"""), " ").trim()
+    return main to vocals.takeIf { it.isNotEmpty() }?.joinToString(" ")
+}
+
+private fun parseLyricTimeMs(rawValue: String, parentStartMs: Long = 0L): Long? {
+    val value = rawValue.trim()
+    if (value.isEmpty()) return null
+    val offset = Regex("""^(\d+(?:\.\d+)?)(h|m|s|ms)$""", RegexOption.IGNORE_CASE).matchEntire(value)
+    if (offset != null) {
+        val amount = offset.groupValues[1].toDoubleOrNull() ?: return null
+        val unit = offset.groupValues[2].lowercase(Locale.ROOT)
+        val millis = when (unit) {
+            "h" -> amount * 3_600_000.0
+            "m" -> amount * 60_000.0
+            "s" -> amount * 1_000.0
+            "ms" -> amount
+            else -> return null
+        }
+        return parentStartMs + millis.toLong()
+    }
+    val clock = Regex("""^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$""").matchEntire(value)
+        ?: return null
+    val hours = clock.groupValues[1].toLongOrNull() ?: 0L
+    val minutes = clock.groupValues[2].toLongOrNull() ?: 0L
+    val seconds = clock.groupValues[3].toLongOrNull() ?: return null
+    val fraction = clock.groupValues[4]
+    val millis = when (fraction.length) {
+        1 -> (fraction.toLongOrNull() ?: 0L) * 100L
+        2 -> (fraction.toLongOrNull() ?: 0L) * 10L
+        3 -> fraction.toLongOrNull() ?: 0L
+        else -> 0L
+    }
+    return hours * 3_600_000L + minutes * 60_000L + seconds * 1_000L + millis
+}
+
+/** Parses TTML paragraphs and timestamped spans. It never assigns guessed word times. */
+fun parseTtmlText(raw: String): List<LyricLine>? {
+    if (!raw.trimStart().startsWith("<") || !raw.contains("<tt", ignoreCase = true)) return null
+    return try {
+        val parser = android.util.Xml.newPullParser()
+        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
+        parser.setInput(StringReader(raw))
+        data class TimedSpan(val startMs: Long, val text: StringBuilder = StringBuilder())
+        val result = mutableListOf<LyricLine>()
+        val spanStack = mutableListOf<TimedSpan?>()
+        var inParagraph = false
+        var paragraphStartMs = 0L
+        var paragraphText = StringBuilder()
+        var paragraphWords = mutableListOf<LyricWord>()
+
+        fun attribute(localName: String): String? {
+            for (index in 0 until parser.attributeCount) {
+                if (parser.getAttributeName(index).substringAfter(':') == localName) {
+                    return parser.getAttributeValue(index)
+                }
+            }
+            return null
+        }
+
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            when (event) {
+                XmlPullParser.START_TAG -> when (parser.name.substringAfter(':')) {
+                    "p" -> {
+                        inParagraph = true
+                        paragraphStartMs = parseLyricTimeMs(attribute("begin").orEmpty()) ?: 0L
+                        paragraphText = StringBuilder()
+                        paragraphWords = mutableListOf()
+                        spanStack.clear()
+                    }
+                    "span" -> if (inParagraph) {
+                        val startMs = attribute("begin")?.let { parseLyricTimeMs(it, paragraphStartMs) }
+                        spanStack.add(startMs?.let(::TimedSpan))
+                    }
+                }
+                XmlPullParser.TEXT -> if (inParagraph) {
+                    val piece = parser.text.orEmpty()
+                    paragraphText.append(piece)
+                    spanStack.lastOrNull()?.text?.append(piece)
+                }
+                XmlPullParser.END_TAG -> when (parser.name.substringAfter(':')) {
+                    "span" -> if (inParagraph && spanStack.isNotEmpty()) {
+                        val completed = spanStack.removeAt(spanStack.lastIndex)
+                        if (completed != null && completed.text.isNotBlank()) {
+                            paragraphWords.add(LyricWord(completed.startMs, completed.text.toString()))
+                        }
+                    }
+                    "p" -> if (inParagraph) {
+                        val fullText = paragraphText.toString().replace(Regex("""\s+"""), " ").trim()
+                        val (mainText, backgroundText) = splitLyricBackgroundVocal(fullText)
+                        if (mainText.isNotBlank() || !backgroundText.isNullOrBlank()) {
+                            result.add(
+                                LyricLine(
+                                    timeMs = paragraphStartMs,
+                                    text = mainText,
+                                    words = paragraphWords.sortedBy { it.timeMs },
+                                    backgroundText = backgroundText
+                                )
+                            )
+                        }
+                        inParagraph = false
+                        spanStack.clear()
+                    }
+                }
+            }
+            event = parser.next()
+        }
+        result.takeIf { it.isNotEmpty() }?.sortedBy { it.timeMs }
+    } catch (error: Exception) {
+        android.util.Log.w("LyricsParser", "Could not parse TTML lyrics", error)
+        null
+    }
+}
+
 fun parseLrcText(raw: String): List<LyricLine> {
     if (raw.isBlank()) return emptyList()
+    parseTtmlText(raw)?.let { return it }
     val lines = mutableListOf<LyricLine>()
     val lineRegex = Regex("""\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?](.*)""")
     val wordRegex = Regex("""<(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?>([^<]*)""")
-
-    for (line in raw.lines()) {
-        val match = lineRegex.find(line.trim())
-        if (match != null) {
-            val min = match.groupValues[1].toLongOrNull() ?: 0L
-            val sec = match.groupValues[2].toLongOrNull() ?: 0L
-            val fracStr = match.groupValues[3]
-            val ms = when (fracStr.length) {
-                1 -> (fracStr.toLongOrNull() ?: 0L) * 100L
-                2 -> (fracStr.toLongOrNull() ?: 0L) * 10L
-                3 -> fracStr.toLongOrNull() ?: 0L
+    for (sourceLine in raw.lines()) {
+        val match = lineRegex.find(sourceLine.trim()) ?: continue
+        val min = match.groupValues[1].toLongOrNull() ?: 0L
+        val sec = match.groupValues[2].toLongOrNull() ?: 0L
+        val fraction = match.groupValues[3]
+        val millis = when (fraction.length) {
+            1 -> (fraction.toLongOrNull() ?: 0L) * 100L
+            2 -> (fraction.toLongOrNull() ?: 0L) * 10L
+            3 -> fraction.toLongOrNull() ?: 0L
+            else -> 0L
+        }
+        val lineTime = min * 60_000L + sec * 1_000L + millis
+        val content = match.groupValues[4].trim()
+        val words = wordRegex.findAll(content).map { wordMatch ->
+            val wordMin = wordMatch.groupValues[1].toLongOrNull() ?: 0L
+            val wordSec = wordMatch.groupValues[2].toLongOrNull() ?: 0L
+            val wordFraction = wordMatch.groupValues[3]
+            val wordMillis = when (wordFraction.length) {
+                1 -> (wordFraction.toLongOrNull() ?: 0L) * 100L
+                2 -> (wordFraction.toLongOrNull() ?: 0L) * 10L
+                3 -> wordFraction.toLongOrNull() ?: 0L
                 else -> 0L
             }
-            val content = match.groupValues[4].trim()
-            val lineTime = min * 60000L + sec * 1000L + ms
-
-            val words = mutableListOf<LyricWord>()
-            val wordMatches = wordRegex.findAll(content).toList()
-            if (wordMatches.isNotEmpty()) {
-                for (wm in wordMatches) {
-                    val wMin = wm.groupValues[1].toLongOrNull() ?: 0L
-                    val wSec = wm.groupValues[2].toLongOrNull() ?: 0L
-                    val wFrac = wm.groupValues[3]
-                    val wMs = when (wFrac.length) {
-                        1 -> (wFrac.toLongOrNull() ?: 0L) * 100L
-                        2 -> (wFrac.toLongOrNull() ?: 0L) * 10L
-                        3 -> wFrac.toLongOrNull() ?: 0L
-                        else -> 0L
-                    }
-                    val wTxt = wm.groupValues[4]
-                    words.add(LyricWord(wMin * 60000L + wSec * 1000L + wMs, wTxt))
-                }
-            }
-
-            val cleanText = if (words.isNotEmpty()) content.replace(Regex("""<[^>]+>"""), "") else content
-            if (cleanText.isNotBlank()) {
-                lines.add(LyricLine(lineTime, cleanText, words))
-            }
+            LyricWord(wordMin * 60_000L + wordSec * 1_000L + wordMillis, wordMatch.groupValues[4])
+        }.toList()
+        val cleanText = if (words.isNotEmpty()) content.replace(Regex("""<[^>]+>"""), "") else content
+        val (mainText, backgroundText) = splitLyricBackgroundVocal(cleanText)
+        // Keep empty timestamped rows: some LRC files use them to mark instrumental gaps.
+        if (mainText.isNotBlank() || !backgroundText.isNullOrBlank() || content.isBlank()) {
+            lines.add(LyricLine(lineTime, mainText, words, backgroundText))
         }
     }
     if (lines.isNotEmpty()) return lines.sortedBy { it.timeMs }
-    return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapIndexed { idx, s ->
-        LyricLine(idx * 4000L, s)
+    return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapIndexed { index, line ->
+        val (mainText, backgroundText) = splitLyricBackgroundVocal(line)
+        LyricLine(index * 4_000L, mainText, backgroundText = backgroundText)
     }
 }
 
