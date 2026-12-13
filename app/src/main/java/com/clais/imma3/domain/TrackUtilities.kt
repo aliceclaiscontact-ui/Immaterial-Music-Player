@@ -32,14 +32,17 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object CoverCache {
-    private val cache = object : LruCache<Pair<Long, Int>, Bitmap>(100) {}
+    private val cache = object : LruCache<Triple<Long, Int, String?>, Bitmap>(100) {}
 
-    fun get(id: Long, maxSide: Int = 256): Bitmap? = cache.get(id to maxSide)
+    fun get(id: Long, maxSide: Int = 256, sourceUri: String? = null): Bitmap? =
+        cache.get(Triple(id, maxSide, sourceUri))
 
-    fun put(id: Long, bmp: Bitmap) = put(id, 256, bmp)
+    fun put(id: Long, bmp: Bitmap) = put(id, 256, null, bmp)
 
-    fun put(id: Long, maxSide: Int, bmp: Bitmap) {
-        if (!bmp.isRecycled) cache.put(id to maxSide, bmp)
+    fun put(id: Long, maxSide: Int, bmp: Bitmap) = put(id, maxSide, null, bmp)
+
+    fun put(id: Long, maxSide: Int, sourceUri: String?, bmp: Bitmap) {
+        if (!bmp.isRecycled) cache.put(Triple(id, maxSide, sourceUri), bmp)
     }
 
     fun remove(id: Long) {
@@ -74,6 +77,9 @@ fun youtubeArtworkUrlCandidates(url: String): List<String> {
 }
 
 fun trackStableKey(track: Track): String = "${track.id}|${track.uri}|${track.filePath}|${track.customCoverUri.orEmpty()}"
+
+fun normalizeArtistIdentity(name: String): String =
+    name.trim().replace(Regex("""\s+"""), " ").lowercase(Locale.ROOT)
 
 fun splitArtists(rawArtist: String): List<String> {
     if (rawArtist.isBlank() || rawArtist == "<unknown>") return listOf("Неизвестный исполнитель")

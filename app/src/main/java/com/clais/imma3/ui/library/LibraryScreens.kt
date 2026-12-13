@@ -620,7 +620,7 @@ fun LibraryScreen(
     }
 
     if (openedPlaylist != null) {
-        val currentPl = playlists.find { it.name == openedPlaylist.name } ?: openedPlaylist
+        val currentPl = playlists.find { it.id == openedPlaylist.id } ?: openedPlaylist
         val plTracks = remember(currentPl, tracks) { resolvePlaylistTracks(currentPl, tracks) }
         CleanHeaderLayout(currentPl.name, if (currentPl.description.isNotBlank()) currentPl.description else "Плейлист • ${context.resources.getQuantityString(R.plurals.track_count, plTracks.size, plTracks.size)}", plTracks, currentPl.coverUri, primaryColor, textColor, surfaceColor, bgColor, expressiveShape, currentTrack, isPlaying, isShuffleEnabled, { onSetOpenedPlaylist(null) }, { onEditPlaylist(currentPl) }, onPlayContext, onTogglePlay, onToggleShuffle, onAddTrackToPlaylistClick, onAddMultipleTracksToPlaylist, { onOpenPlaylistTrackPicker(currentPl) }, { onToggleTrackInPlaylist(currentPl, it) })
         return

@@ -395,7 +395,7 @@ fun QueueManagementSheet(
                                                 dragOffset += delta.y
                                                 val layout = listState.layoutInfo
                                                 val dragged = layout.visibleItemsInfo.firstOrNull { it.index == draggingIndex }
-                                                    ?: return@detectDragGestures
+                                                    ?: return@detectDragGesturesAfterLongPress
                                                 val center = dragged.offset + dragged.size / 2 + dragOffset
                                                 val target = layout.visibleItemsInfo.minByOrNull {
                                                     kotlin.math.abs((it.offset + it.size / 2) - center)
