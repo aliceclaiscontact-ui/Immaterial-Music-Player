@@ -381,6 +381,16 @@ fun MMPApp(
             isSearchingOnlineLyrics = false
 
             if (!foundLyrics.isNullOrBlank()) {
+                val parsedForDiagnostics = parseLrcText(foundLyrics)
+                val timedWordLines = parsedForDiagnostics.count { it.words.isNotEmpty() }
+                val timedWords = parsedForDiagnostics.sumOf { it.words.size }
+                android.util.Log.i(
+                    "LyricsSync",
+                    "Lyrics loaded: provider=${if (foundTtml != null) "AMLL_TTML" else "LRCLIB"}, " +
+                        "track=${track.artist} - ${track.title}, chars=${foundLyrics.length}, " +
+                        "lines=${parsedForDiagnostics.size}, wordTimedLines=$timedWordLines, " +
+                        "wordTimestamps=$timedWords, format=${if (foundLyrics.trimStart().startsWith("<")) "TTML/XML" else "LRC/plain"}"
+                )
                 saveOfflineLyrics(context, track.artist, track.title, foundLyrics)
                 val updatedMap = tagOverrides.toMutableMap()
                 val existing = updatedMap[track.id]
