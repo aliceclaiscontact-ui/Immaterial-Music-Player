@@ -202,7 +202,10 @@ fun decodeSampledBitmap(bytes: ByteArray, reqMaxSide: Int = 512): Bitmap? {
 suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: Int = 512): Bitmap? =
     withContext(Dispatchers.IO) {
         if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
-            for (candidateUrl in youtubeArtworkUrlCandidates(uriStr)) {
+            // Try the enhanced YouTube thumbnail first, but retain the exact original URL
+            // as a fallback because signed CDN URLs may be tied to their original path.
+            val candidates = (youtubeArtworkUrlCandidates(uriStr) + uriStr).distinct()
+            for (candidateUrl in candidates) {
                 var connection: HttpURLConnection? = null
                 val bitmap = try {
                     connection = (URL(candidateUrl).openConnection() as HttpURLConnection).apply {
@@ -210,13 +213,19 @@ suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: I
                         readTimeout = 6000
                         instanceFollowRedirects = true
                     }
-                    if (connection.contentLengthLong > MAX_ARTWORK_BYTES) {
+                    val status = connection.responseCode
+                    if (status !in 200..299) {
+                        Log.w("ArtworkLoader", "HTTP $status loading artwork: ${candidateUrl.substringBefore('?')}")
+                        null
+                    } else if (connection.contentLengthLong > MAX_ARTWORK_BYTES) {
+                        Log.w("ArtworkLoader", "Artwork exceeds size limit: ${candidateUrl.substringBefore('?')}")
                         null
                     } else {
                         val bytes = connection.inputStream.use { readArtworkBytes(it) }
                         bytes?.let { decodeSampledBitmap(it, maxSide) }
                     }
-                } catch (_: Throwable) {
+                } catch (error: Throwable) {
+                    Log.w("ArtworkLoader", "Artwork request failed: ${candidateUrl.substringBefore('?')} (${error.javaClass.simpleName}: ${error.message})")
                     null
                 } finally {
                     connection?.disconnect()
@@ -235,9 +244,11 @@ suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: I
         }
     }
 suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withContext(Dispatchers.IO) {
-    CoverCache.get(track.id, 256)?.takeIf { !it.isRecycled }?.let { return@withContext it }
+    CoverCache.get(track.id, 256, track.customCoverUri)?.takeIf { !it.isRecycled }?.let { return@withContext it }
     if (track.customCoverUri != null) {
-        loadBitmapFromUriOrHttp(context, track.customCoverUri, 256)?.also { CoverCache.put(track.id, 256, it) }?.let { return@withContext it }
+        loadBitmapFromUriOrHttp(context, track.customCoverUri, 256)
+            ?.also { CoverCache.put(track.id, 256, track.customCoverUri, it) }
+            ?.let { return@withContext it }
     }
     if (track.uri.scheme?.startsWith("http") == true) return@withContext null
     val retriever = MediaMetadataRetriever()
@@ -247,7 +258,7 @@ suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withCo
         } else {
             retriever.setDataSource(context, track.uri)
         }
-        retriever.embeddedPicture?.let { decodeSampledBitmap(it, 256)?.also { bmp -> CoverCache.put(track.id, 256, bmp) } }
+        retriever.embeddedPicture?.let { decodeSampledBitmap(it, 256)?.also { bmp -> CoverCache.put(track.id, 256, track.customCoverUri, bmp) } }
     } catch (_: Throwable) { null } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release thumbnail metadata retriever", error); Unit } }
 }
 

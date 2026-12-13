@@ -2,6 +2,7 @@ package com.clais.imma3.domain.model
 
 import android.graphics.Bitmap
 import android.net.Uri
+import java.util.UUID
 import org.json.JSONObject
 
 enum class StreamingProvider(val title: String) {
@@ -72,7 +73,8 @@ data class PlaylistItem(
     val coverUri: String? = null,
     val trackIds: List<Long> = emptyList(),
     val description: String = "",
-    val trackFilePaths: List<String> = emptyList()
+    val trackFilePaths: List<String> = emptyList(),
+    val id: String = UUID.randomUUID().toString()
 )
 
 data class Track(

@@ -202,7 +202,7 @@ fun SoundCloudLogoBadge(sizeDp: Int = 44) {
 @Composable
 fun TrackCoverThumb(track: Track, shape: Shape, primaryColor: Color, sizeDp: Int = 48) {
     val context = LocalContext.current
-    var bitmap by remember(track.id, track.customCoverUri) { mutableStateOf(CoverCache.get(track.id)?.takeIf { !it.isRecycled }) }
+    var bitmap by remember(track.id, track.customCoverUri) { mutableStateOf(CoverCache.get(track.id, 256, track.customCoverUri)?.takeIf { !it.isRecycled }) }
     LaunchedEffect(track.id, track.customCoverUri) {
         bitmap = loadTrackThumbnail(context, track)
     }
@@ -217,8 +217,21 @@ fun TrackCoverThumb(track: Track, shape: Shape, primaryColor: Color, sizeDp: Int
 fun PlaylistGridCover(tracks: List<Track>, primaryColor: Color, sizeDp: Int = 54, fillBounds: Boolean = false) {
     val context = LocalContext.current
     val previewTracks = remember(tracks) { tracks.take(4) }
-    val bitmaps = remember { mutableStateListOf<Bitmap?>(null, null, null, null) }
-    LaunchedEffect(previewTracks) { previewTracks.forEachIndexed { index, track -> bitmaps[index] = loadTrackThumbnail(context, track) } }
+    val previewKeys = remember(previewTracks) { previewTracks.map(::trackStableKey) }
+    val bitmaps = remember(previewKeys) {
+        mutableStateListOf<Bitmap?>(null, null, null, null).also { cached ->
+            previewTracks.forEachIndexed { index, track ->
+                cached[index] = CoverCache.get(track.id, 256, track.customCoverUri)?.takeIf { !it.isRecycled }
+            }
+        }
+    }
+    LaunchedEffect(previewKeys) {
+        previewTracks.forEachIndexed { index, track ->
+            if (bitmaps[index] == null || bitmaps[index]?.isRecycled == true) {
+                bitmaps[index] = loadTrackThumbnail(context, track)
+            }
+        }
+    }
 
     Box(modifier = (if (fillBounds) Modifier.fillMaxSize() else Modifier.size(sizeDp.dp)).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.18f))) {
         if (previewTracks.isEmpty()) {
@@ -263,7 +276,9 @@ fun PlaylistThumb(playlist: PlaylistItem, allTracks: List<Track>, expressiveShap
     val cachedCover = remember(coverUri) { coverUri?.let { PlaylistThumbBitmapCache.get(it) } }
     var coverBmp by remember(coverUri) { mutableStateOf(cachedCover) }
     var coverLoadFinished by remember(coverUri) { mutableStateOf(coverUri == null || cachedCover != null) }
-    val resolvedTracks = remember(playlist, allTracks) { resolvePlaylistTracks(playlist, allTracks) }
+    val resolvedTracks = remember(playlist.id, playlist.trackIds, playlist.trackFilePaths, playlist.coverUri, allTracks) {
+        resolvePlaylistTracks(playlist, allTracks)
+    }
 
     LaunchedEffect(coverUri) {
         if (coverUri == null) {
@@ -319,7 +334,7 @@ fun TrackListItem(
             .fillMaxWidth()
             .clip(cardShape)
             .background(if (isSelected) primaryColor.copy(0.22f) else surfaceColor)
-            .border(if (isSelected) 1.5.dp else 1.dp, if (isSelected) primaryColor else textColor.copy(0.08f), cardShape)
+            .then(if (isSelected) Modifier.border(1.5.dp, primaryColor, cardShape) else Modifier)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
@@ -342,7 +357,28 @@ fun TrackListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(track.title, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(if (badgeText != null) "$badgeText • ${track.artist} • ${formatMillis(track.durationMs)}" else "${track.artist} • ${formatMillis(track.durationMs)}", color = if (badgeText != null) primaryColor else textColor.copy(0.6f), fontWeight = if (badgeText != null) FontWeight.SemiBold else FontWeight.Normal, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    if (badgeText != null) "$badgeText • ${track.artist}" else track.artist,
+                    modifier = Modifier.weight(1f, fill = false),
+                    color = if (badgeText != null) primaryColor else textColor.copy(0.6f),
+                    fontWeight = if (badgeText != null) FontWeight.Medium else FontWeight.Normal,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    formatMillis(track.durationMs),
+                    color = textColor.copy(0.55f),
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
         }
         Spacer(modifier = Modifier.width(8.dp))
         if (!isSelectionMode && onAddToPlaylist != null) {
@@ -364,10 +400,19 @@ fun AddToPlaylistSheet(
     val filteredPlaylists = remember(playlists, query) { if (query.isBlank()) playlists else playlists.filter { it.name.contains(query, true) } }
     BackHandler { onDismiss() }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.52f)).clickable { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
-        val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 10.dp).navigationBarsPadding()
-            .clip(shape).background(surfaceColor).border(1.dp, textColor.copy(0.10f), shape).clickable(onClick = {})
-            .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(max = minOf(maxHeight * 0.76f, 560.dp))) {
+        val shape = RoundedCornerShape(26.dp)
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .navigationBarsPadding()
+                .padding(bottom = 8.dp)
+                .clip(shape)
+                .background(surfaceColor)
+                .border(1.dp, textColor.copy(0.10f), shape)
+                .clickable(onClick = {})
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .heightIn(max = minOf(maxHeight * 0.76f, 560.dp))
+        ) {
             Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.24f)).align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -402,7 +447,7 @@ fun AddToPlaylistSheet(
             } else {
                 val countVisible = filteredPlaylists.size.coerceAtMost(4)
                 LazyColumn(Modifier.fillMaxWidth().height((countVisible * 66 + 8).dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(filteredPlaylists, key = { it.name }) { playlist ->
+                    items(filteredPlaylists, key = { it.id }) { playlist ->
                         val count = resolvePlaylistTracks(playlist, allTracks).size
                         val containsAll = tracks.isNotEmpty() && tracks.all { t -> playlist.trackIds.contains(t.id) || (t.filePath.isNotBlank() && playlist.trackFilePaths.contains(t.filePath)) }
                         Row(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(16.dp)).background(if (containsAll) primaryColor.copy(0.13f) else textColor.copy(0.045f))
@@ -430,7 +475,7 @@ fun PlaylistTrackPickerSheet(
     cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color,
     onDismiss: () -> Unit, onToggleTrack: (Track) -> Unit
 ) {
-    var query by remember(playlist.name) { mutableStateOf("") }
+    var query by remember(playlist.id) { mutableStateOf("") }
     val selectedIds = remember(currentTracks) { currentTracks.map { it.id }.toSet() }
     val filtered = remember(allTracks, query) { if (query.isBlank()) allTracks else allTracks.filter { it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) } }
     BackHandler { onDismiss() }

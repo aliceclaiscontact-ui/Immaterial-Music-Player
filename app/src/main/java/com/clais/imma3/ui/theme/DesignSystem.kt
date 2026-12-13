@@ -72,16 +72,17 @@ fun ExpressiveNavigationBar(
                     androidx.compose.material3.Icon(
                         imageVector = destination.first,
                         contentDescription = destination.second,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 },
                 label = {
                     Text(
                         text = destination.second,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold
                             else androidx.compose.ui.text.font.FontWeight.Medium,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false
                     )
                 },
                 alwaysShowLabel = true,

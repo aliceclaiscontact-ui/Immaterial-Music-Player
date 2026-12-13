@@ -390,6 +390,7 @@ object StorageHelper {
         val arr = JSONArray()
         list.forEach { item ->
             val obj = JSONObject()
+            obj.put("id", item.id)
             obj.put("name", item.name)
             if (item.coverUri != null) obj.put("coverUri", item.coverUri)
             obj.put("description", item.description)
@@ -415,7 +416,19 @@ object StorageHelper {
                 val ids = if (idsArr != null) (0 until idsArr.length()).map { idx -> idsArr.getLong(idx) } else emptyList()
                 val pathsArr = obj.optJSONArray("trackFilePaths")
                 val paths = if (pathsArr != null) (0 until pathsArr.length()).map { idx -> pathsArr.getString(idx) } else emptyList()
-                PlaylistItem(obj.optString("name", "Плейлист"), uri, ids, desc, paths)
+                PlaylistItem(
+                    name = obj.optString("name", "Плейлист"),
+                    coverUri = uri,
+                    trackIds = ids,
+                    description = desc,
+                    trackFilePaths = paths,
+                    id = obj.optString("id", "").ifBlank { java.util.UUID.randomUUID().toString() }
+                )
+            }.also { loaded ->
+                // Persist generated IDs for playlists created by an older app version.
+                if ((0 until arr.length()).any { arr.getJSONObject(it).optString("id", "").isBlank() }) {
+                    savePlaylists(prefs, loaded)
+                }
             }
         } catch (e: Exception) { emptyList() }
     }

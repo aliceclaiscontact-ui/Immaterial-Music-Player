@@ -73,7 +73,7 @@ fun youtubeArtworkUrlCandidates(url: String): List<String> {
     }
 }
 
-fun trackStableKey(track: Track): String = "${track.id}|${track.uri}|${track.filePath}"
+fun trackStableKey(track: Track): String = "${track.id}|${track.uri}|${track.filePath}|${track.customCoverUri.orEmpty()}"
 
 fun splitArtists(rawArtist: String): List<String> {
     if (rawArtist.isBlank() || rawArtist == "<unknown>") return listOf("Неизвестный исполнитель")

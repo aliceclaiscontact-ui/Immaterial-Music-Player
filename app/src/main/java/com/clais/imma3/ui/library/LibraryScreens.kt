@@ -142,16 +142,25 @@ fun CleanHeaderLayout(
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
-    var heroBitmap by remember(title, customCoverUri) { mutableStateOf<Bitmap?>(null) }
+    val artworkKey = remember(customCoverUri, tracks) {
+        customCoverUri?.let { "custom:$it" }
+            ?: tracks.joinToString("|") { trackStableKey(it) }
+    }
+    var heroBitmap by remember(artworkKey) { mutableStateOf<Bitmap?>(null) }
     val isContextActive = currentTrack != null && tracks.any { it.id == currentTrack.id }
     val isContextPlaying = isContextActive && isPlaying
 
-    LaunchedEffect(tracks, customCoverUri) {
-        heroBitmap = null
+    LaunchedEffect(artworkKey) {
         if (customCoverUri != null) {
-            heroBitmap = loadBitmapFromUriOrHttp(context, customCoverUri, 512)
+            loadBitmapFromUriOrHttp(context, customCoverUri, 512)?.let { heroBitmap = it }
         } else {
-            for (trk in tracks) { val bmp = loadTrackThumbnail(context, trk); if (bmp != null) { heroBitmap = bmp; break } }
+            for (trk in tracks) {
+                val bmp = loadTrackThumbnail(context, trk)
+                if (bmp != null) {
+                    heroBitmap = bmp
+                    break
+                }
+            }
         }
     }
 
@@ -521,8 +530,9 @@ fun LibraryScreen(
     val isSelectionMode = selectedTrackIds.isNotEmpty()
 
     if (openedArtist != null) {
-        val artistTracks = remember(tracks, openedArtist) {
-            tracks.filter { trk -> splitArtists(trk.artist).any { it.equals(openedArtist, ignoreCase = true) } }
+        val normalizedArtist = normalizeArtistIdentity(openedArtist)
+        val artistTracks = remember(tracks, normalizedArtist) {
+            tracks.filter { trk -> splitArtists(trk.artist).any { normalizeArtistIdentity(it) == normalizedArtist } }
         }
         CleanHeaderLayout(
             title = openedArtist,
@@ -623,12 +633,18 @@ fun LibraryScreen(
     }
 
     val filteredArtists = remember(tracks, searchQuery) {
-        val map = LinkedHashMap<String, MutableList<Track>>()
+        val grouped = LinkedHashMap<String, Pair<String, MutableList<Track>>>()
         for (trk in tracks) {
             for (art in splitArtists(trk.artist)) {
-                map.getOrPut(art) { mutableListOf() }.add(trk)
+                val identity = normalizeArtistIdentity(art)
+                val entry = grouped.getOrPut(identity) {
+                    art.trim().replace(Regex("\\s+"), " ") to mutableListOf()
+                }
+                entry.second.add(trk)
             }
         }
+        val map = LinkedHashMap<String, MutableList<Track>>()
+        grouped.values.forEach { (displayName, artistTracks) -> map[displayName] = artistTracks }
         val query = searchQuery.trim()
         if (query.isBlank()) map else map.filterKeys { it.contains(query, ignoreCase = true) }
     }
@@ -684,8 +700,11 @@ fun LibraryScreen(
             Spacer(modifier = Modifier.height(11.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(50.dp))
+                    .background(surfaceColor.copy(alpha = 0.72f))
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
@@ -697,18 +716,18 @@ fun LibraryScreen(
                     val selected = category == index
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) primaryColor else surfaceColor)
-                            .border(1.dp, if (selected) primaryColor.copy(0.35f) else textColor.copy(0.07f), RoundedCornerShape(16.dp))
+                            .weight(1f)
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(if (selected) primaryColor else Color.Transparent)
                             .clickable { category = index }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 2.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             label,
                             color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
-                            fontSize = 12.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -808,7 +827,7 @@ fun LibraryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(18.dp)
                             ) {
-                                items(filteredPlaylists, key = { it.name }) { pl ->
+                                items(filteredPlaylists, key = { it.id }) { pl ->
                                     val plCount = remember(pl, tracks) { resolvePlaylistTracks(pl, tracks).size }
                                     Column(
                                         modifier = Modifier
@@ -871,9 +890,8 @@ fun LibraryScreen(
                             Row(
                                 modifier = Modifier.fillMaxWidth().clip(cardShape)
                                     .background(surfaceColor)
-                                    .border(1.dp, textColor.copy(0.08f), cardShape)
                                     .clickable { onSetOpenedArtist(artist) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (artistTrackList.isNotEmpty()) {
@@ -881,7 +899,7 @@ fun LibraryScreen(
                                     Spacer(modifier = Modifier.width(14.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(artist, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(artist, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(context.resources.getQuantityString(R.plurals.track_count, artistTrackList.size, artistTrackList.size), color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
@@ -898,9 +916,8 @@ fun LibraryScreen(
                             Row(
                                 modifier = Modifier.fillMaxWidth().clip(cardShape)
                                     .background(surfaceColor)
-                                    .border(1.dp, textColor.copy(0.08f), cardShape)
                                     .clickable { onSetOpenedAlbum(album) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (albumTrackList.isNotEmpty()) {

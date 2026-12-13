@@ -1171,7 +1171,7 @@ fun MMPApp(
                             onOpenPlaylistTrackPicker = { playlistTrackPickerTarget = it },
                             onToggleTrackInPlaylist = { target, track ->
                                 val updated = playlists.map { pl ->
-                                    if (pl.name != target.name) pl else {
+                                    if (pl.id != target.id) pl else {
                                         val exists = pl.trackIds.contains(track.id) || (track.filePath.isNotBlank() && pl.trackFilePaths.contains(track.filePath))
                                         val ids = if (exists) pl.trackIds - track.id else (pl.trackIds + track.id).distinct()
                                         val paths = if (exists) pl.trackFilePaths - track.filePath else if (track.filePath.isNotBlank()) (pl.trackFilePaths + track.filePath).distinct() else pl.trackFilePaths
@@ -1560,6 +1560,7 @@ fun MMPApp(
                             val item = mutable.removeAt(from)
                             mutable.add(to, item)
                             currentQueue = mutable
+                            android.util.Log.d("QueueDrag", "queue moved from=$from to=$to")
                             StorageHelper.saveLastQueue(prefs, mutable)
                         }
                     },
@@ -1620,11 +1621,11 @@ fun MMPApp(
                     onDismiss = { playlistToEdit = null },
                     onSave = { newName, newDesc, newCover ->
                         val updated = playlists.map { pl ->
-                            if (pl.name == targetPl.name) pl.copy(name = newName, description = newDesc, coverUri = newCover) else pl
+                            if (pl.id == targetPl.id) pl.copy(name = newName, description = newDesc, coverUri = newCover) else pl
                         }
                         playlists = updated
                         StorageHelper.savePlaylists(prefs, updated)
-                        if (openedPlaylist?.name == targetPl.name) {
+                        if (openedPlaylist?.id == targetPl.id) {
                             openedPlaylist = targetPl.copy(name = newName, description = newDesc, coverUri = newCover)
                         }
                         playlistToEdit = null
@@ -1648,7 +1649,7 @@ fun MMPApp(
                         onDismiss = { playlistTrackPickerTarget = null },
                         onToggleTrack = { track ->
                             val updated = playlists.map { pl ->
-                                if (pl.name != target.name) pl else {
+                                if (pl.id != target.id) pl else {
                                     val exists = pl.trackIds.contains(track.id) || (track.filePath.isNotBlank() && pl.trackFilePaths.contains(track.filePath))
                                     val ids = if (exists) pl.trackIds - track.id else (pl.trackIds + track.id).distinct()
                                     val paths = if (exists) pl.trackFilePaths - track.filePath else if (track.filePath.isNotBlank()) (pl.trackFilePaths + track.filePath).distinct() else pl.trackFilePaths
@@ -1685,7 +1686,7 @@ fun MMPApp(
                         val newIds = selectedTracks.map { it.id }
                         val newPaths = selectedTracks.mapNotNull { it.filePath.takeIf { p -> p.isNotBlank() } }
                         val updatedList = playlists.map { pl ->
-                            if (pl.name != selectedPl.name) pl else if (alreadyContainsAll) {
+                            if (pl.id != selectedPl.id) pl else if (alreadyContainsAll) {
                                 pl.copy(
                                     trackIds = pl.trackIds.filterNot { it in newIds },
                                     trackFilePaths = pl.trackFilePaths.filterNot { it in newPaths }

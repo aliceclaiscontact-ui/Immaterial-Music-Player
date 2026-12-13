@@ -19,7 +19,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
@@ -285,7 +285,6 @@ fun QueueManagementSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Следующие треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                Text("Удерживай  ≡  для сортировки", color = textColor.copy(0.55f), fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
 
@@ -365,8 +364,9 @@ fun QueueManagementSheet(
                                 Modifier.size(40.dp).clip(CircleShape)
                                     .background(if (isDragging) primaryColor.copy(0.22f) else Color.Transparent)
                                     .pointerInput(index, trackStableKey(track)) {
-                                        detectDragGestures(
+                                        detectDragGesturesAfterLongPress(
                                             onDragStart = {
+                                                android.util.Log.d("QueueDrag", "start index=$index track=${track.id}")
                                                 draggingIndex = index
                                                 dropTargetIndex = index
                                                 dragOffset = 0f
@@ -375,6 +375,7 @@ fun QueueManagementSheet(
                                             onDragEnd = {
                                                 val from = latestUpcomingEntries.getOrNull(draggingIndex)?.first
                                                 val to = latestUpcomingEntries.getOrNull(dropTargetIndex)?.first
+                                                android.util.Log.d("QueueDrag", "end from=$from to=$to")
                                                 if (from != null && to != null && from != to) {
                                                     onMoveTrack(from, to)
                                                 }
