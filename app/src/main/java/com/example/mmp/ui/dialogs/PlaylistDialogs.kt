@@ -1,5 +1,7 @@
 package com.clais.imma3.ui.dialogs
 
+import com.clais.imma3.R
+
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.BackHandler

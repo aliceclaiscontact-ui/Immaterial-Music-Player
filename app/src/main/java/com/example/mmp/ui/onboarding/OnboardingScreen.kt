@@ -1,5 +1,7 @@
 package com.clais.imma3.ui.onboarding
 
+import com.clais.imma3.R
+
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background

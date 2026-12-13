@@ -1,5 +1,7 @@
 package com.clais.imma3.ui.settings
 
+import com.clais.imma3.R
+
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
