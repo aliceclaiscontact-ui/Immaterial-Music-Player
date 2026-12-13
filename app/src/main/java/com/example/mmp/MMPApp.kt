@@ -83,6 +83,8 @@ fun MMPApp(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
+    val listeningStatsViewModel: ListeningStatsViewModel = viewModel()
+    val listeningStats by listeningStatsViewModel.stats.collectAsState()
     val firstLaunchDate = remember { StorageHelper.getOrInitFirstLaunchDate(context, prefs) }
 
     var showOnboarding by remember { mutableStateOf(!StorageHelper.isOnboardingCompleted(prefs)) }
@@ -196,9 +198,9 @@ fun MMPApp(
     var tagOverrides by remember { mutableStateOf(StorageHelper.loadTagOverrides(prefs)) }
 
     var playlists by remember { mutableStateOf(StorageHelper.loadPlaylists(prefs)) }
-    val artistSecondsAllTime = remember { mutableStateMapOf<String, Int>().apply { putAll(StorageHelper.loadArtistSeconds(prefs)) } }
-    val trackPlaysAllTime = remember { mutableStateMapOf<Long, Int>().apply { putAll(StorageHelper.loadTrackPlayCounts(prefs)) } }
-    val dailyStats = remember { mutableStateMapOf<String, DailyStatRecord>().apply { putAll(StorageHelper.loadDailyStats(prefs)) } }
+    val artistSecondsAllTime = listeningStats.artistSecondsAllTime
+    val trackPlaysAllTime = listeningStats.trackPlaysAllTime
+    val dailyStats = listeningStats.dailyStats
     val powerManager = remember { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
     var isBatteryIgnored by remember { mutableStateOf(prefs.getBoolean("battery_opt_dismissed", false) || powerManager.isIgnoringBatteryOptimizations(context.packageName)) }
 
@@ -264,7 +266,7 @@ fun MMPApp(
     var showFullPlayerSheet by remember { mutableStateOf(false) }
     var currentTrackPlayedSeconds by remember { mutableStateOf(0) }
     var currentTrackRecorded20Sec by remember { mutableStateOf(false) }
-    var listenedSecondsTotal by remember { mutableStateOf(prefs.getInt("listened_seconds_total", 0)) }
+    val listenedSecondsTotal = listeningStats.listenedSecondsTotal
     var streamRetryCount by remember { mutableIntStateOf(0) }
 
     var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
@@ -996,32 +998,10 @@ fun MMPApp(
                 tickCounter += 1
                 if (tickCounter >= 25) {
                     tickCounter = 0
-                    listenedSecondsTotal += 1
                     currentTrackPlayedSeconds += 1
-                    val today = StorageHelper.getTodayDateString()
-                    val todayRec = dailyStats.getOrPut(today) { DailyStatRecord() }
-
-                    val artistsList = splitArtists(trk.artist)
-                    for (art in artistsList) {
-                        artistSecondsAllTime[art] = (artistSecondsAllTime[art] ?: 0) + 1
-                        todayRec.artistSeconds[art] = (todayRec.artistSeconds[art] ?: 0) + 1
-                    }
-                    dailyStats[today] = todayRec
-
-                    if (currentTrackPlayedSeconds >= 20 && !currentTrackRecorded20Sec) {
-                        currentTrackRecorded20Sec = true
-                        trackPlaysAllTime[trk.id] = (trackPlaysAllTime[trk.id] ?: 0) + 1
-                        todayRec.trackPlays[trk.id] = (todayRec.trackPlays[trk.id] ?: 0) + 1
-                        dailyStats[today] = todayRec
-                        StorageHelper.saveTrackPlayCounts(prefs, trackPlaysAllTime.toMap())
-                    }
-
-                    if (listenedSecondsTotal % 5 == 0) {
-                        prefs.edit().putInt("listened_seconds_total", listenedSecondsTotal).apply()
-                        StorageHelper.saveArtistSeconds(prefs, artistSecondsAllTime.toMap())
-                        StorageHelper.saveDailyStats(prefs, dailyStats.toMap())
-                        StorageHelper.saveLastPlayedState(prefs, trk, currentPositionMs)
-                    }
+                    val shouldRecordPlay = currentTrackPlayedSeconds >= 20 && !currentTrackRecorded20Sec
+                    if (shouldRecordPlay) currentTrackRecorded20Sec = true
+                    listeningStatsViewModel.recordListenedSecond(trk, currentPositionMs, shouldRecordPlay)
                 }
             }
         }
