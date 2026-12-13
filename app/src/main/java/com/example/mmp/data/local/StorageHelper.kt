@@ -193,7 +193,7 @@ object StorageHelper {
                     )
                 )
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         return list
     }
 
@@ -492,7 +492,7 @@ object StorageHelper {
                     )
                 )
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         return list
     }
 }

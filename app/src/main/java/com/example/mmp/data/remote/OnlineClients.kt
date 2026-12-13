@@ -82,9 +82,9 @@ object SoundCloudClient {
                         lastClientIdTimeMs = now
                         return@withContext found
                     }
-                } catch (_: Throwable) {}
+                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         "iZIs9mchVcX5lhVRyQGGAYlNPVldzAoX"
     }
 
@@ -155,7 +155,7 @@ object SoundCloudClient {
                 }
                 results.add(SoundCloudPlaylist(id, title, author, art, trackCount, tracksList))
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         results
     }
 
@@ -188,10 +188,10 @@ object SoundCloudClient {
                             val item = arr.optJSONObject(k) ?: continue
                             parseTrackJson(item)?.let { fullTracks.add(it) }
                         }
-                    } catch (_: Throwable) {}
+                    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
                 }
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         fullTracks
     }
 
@@ -220,8 +220,7 @@ object SoundCloudClient {
                         resolvedUrlCache[transcodingUrl] = it
                         return@withContext it
                     }
-                } catch (_: Exception) {
-                }
+                } catch (error: Exception) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
             }
             null
         }
@@ -422,7 +421,7 @@ object YouTubeMusicClient {
                 cachedVisitorData = match.groupValues[1]
                 return cachedVisitorData!!
             }
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         return "Cgt0VjRfX19fX19fXyjh9_65BjIKCgJVUxIEGgAgSw%3D%3D"
     }
 
@@ -471,7 +470,7 @@ object YouTubeMusicClient {
         try {
             val root = JSONObject(jsonStr)
             findMusicItemsRecursive(root, results, seenIds)
-        } catch (_: Throwable) {}
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         return results
     }
 
