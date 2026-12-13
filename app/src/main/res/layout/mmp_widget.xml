@@ -33,20 +33,15 @@
             android:scaleType="centerCrop"
             android:src="@drawable/ic_widget_cover_placeholder" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_lyrics"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_vertical"
             android:paddingStart="12dp"
             android:paddingEnd="8dp"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:text="Текст песни появится здесь"
-            android:textColor="#FFFFFFFF"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:scaleType="fitStart"
+            android:contentDescription="Текущая строка текста песни" />
 
     </LinearLayout>
 
