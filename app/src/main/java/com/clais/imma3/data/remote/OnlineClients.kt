@@ -746,6 +746,13 @@ object YouTubeMusicClient {
 
             if (!downloadCompleteAudio(stream, outFile, ytTrack.durationMs)) return@withContext null
 
+            listOf("mp3", "m4a", "webm", "opus")
+                .filter { it != stream.extension }
+                .forEach { oldExtension ->
+                    val oldCopy = File(baseDir, fileName + "." + oldExtension)
+                    if (oldCopy.isFile) oldCopy.delete()
+                }
+
             MediaScannerConnection.scanFile(
                 context,
                 arrayOf(outFile.absolutePath),

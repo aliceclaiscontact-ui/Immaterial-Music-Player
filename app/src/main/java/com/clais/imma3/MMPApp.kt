@@ -376,6 +376,7 @@ fun MMPApp(
                 val parsed = parseLrcText(offlineSaved)
                 if (currentTrack?.id == track.id) {
                     currentMetadata = currentMetadata.copy(lyrics = parsed)
+                    syncWidgetLyrics(track, currentMetadata, currentPositionMs)
                 }
                 if (showFeedback) {
                     Toast.makeText(context, "Текст загружен из памяти устройства", Toast.LENGTH_SHORT).show()
@@ -420,6 +421,7 @@ fun MMPApp(
                 if (currentTrack?.id == track.id) {
                     currentTrack = applyOverridesToTrack(track, updatedMap)
                     currentMetadata = currentMetadata.copy(lyrics = parsed)
+                    syncWidgetLyrics(track, currentMetadata, currentPositionMs)
                 }
                 if (showFeedback) {
                     val source = if (foundTtml != null) "AMLL" else "LRCLIB"
