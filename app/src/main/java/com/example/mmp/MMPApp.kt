@@ -89,47 +89,11 @@ fun MMPApp(
     var selectedProviderInUi by remember { mutableStateOf(activeStreamingProvider) }
 
     var themeConfig by remember { mutableStateOf(StorageHelper.loadTheme(prefs)) }
-    var rawDeviceTracks by remember { mutableStateOf<List<Track>>(emptyList()) }
-    var libraryRefreshJob by remember { mutableStateOf<Job?>(null) }
+    val deviceLibraryViewModel: DeviceLibraryViewModel = viewModel()
+    val rawDeviceTracks by deviceLibraryViewModel.tracks.collectAsState()
 
-    suspend fun refreshDeviceLibraryNow() {
-        val mediaStoreResult = scanDeviceMusicResult(context)
-        if (mediaStoreResult.isComplete) {
-            rawDeviceTracks = mediaStoreResult.tracks
-            val mediaStoreSnapshot = rawDeviceTracks
-            withContext(Dispatchers.IO) {
-                StorageHelper.saveDeviceLibraryCache(context, mediaStoreSnapshot)
-            }
-        } else if (mediaStoreResult.tracks.isNotEmpty()) {
-            rawDeviceTracks = (rawDeviceTracks + mediaStoreResult.tracks).distinctBy {
-                it.filePath.ifBlank { it.uri.toString() }
-            }
-        }
-
-        // This slower compatibility pass runs only after the main MediaStore list is visible.
-        val unindexedDownloads = scanUnindexedDownloadTracks(context)
-        if (unindexedDownloads.isNotEmpty()) {
-            rawDeviceTracks = (rawDeviceTracks + unindexedDownloads).distinctBy {
-                it.filePath.ifBlank { it.uri.toString() }
-            }
-            val completeSnapshot = rawDeviceTracks
-            withContext(Dispatchers.IO) {
-                StorageHelper.saveDeviceLibraryCache(context, completeSnapshot)
-            }
-        }
-    }
-
-    fun scheduleDeviceLibraryRefresh() {
-        libraryRefreshJob?.cancel()
-        libraryRefreshJob = scope.launch {
-            delay(850L)
-            try {
-                refreshDeviceLibraryNow()
-            } catch (_: Throwable) {
-                // Keep the last good cache and current in-memory library on transient failures.
-            }
-        }
-    }
+    suspend fun refreshDeviceLibraryNow() = deviceLibraryViewModel.refreshNow()
+    fun scheduleDeviceLibraryRefresh() = deviceLibraryViewModel.scheduleRefresh()
     val onlineLibraryViewModel: OnlineLibraryViewModel = viewModel()
     val savedOnlineTracks by onlineLibraryViewModel.savedTracks.collectAsState()
     val likedScTracks by onlineLibraryViewModel.likedTracks.collectAsState()
@@ -358,7 +322,6 @@ fun MMPApp(
             }
             onDispose {
                 try { context.contentResolver.unregisterContentObserver(observer) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
-                libraryRefreshJob?.cancel()
             }
         }
     }
@@ -367,12 +330,7 @@ fun MMPApp(
         val granted = ContextCompat.checkSelfPermission(context, audioPermission) == PackageManager.PERMISSION_GRANTED
         hasAudioPermission = granted
         if (granted) {
-            val cachedTracks = withContext(Dispatchers.IO) {
-                StorageHelper.loadDeviceLibraryCache(context)
-            }
-            if (cachedTracks.isNotEmpty()) {
-                rawDeviceTracks = cachedTracks
-            }
+            deviceLibraryViewModel.loadCachedTracks()
             refreshDeviceLibraryNow()
         } else {
             permissionLauncher.launch(audioPermission)
@@ -1410,7 +1368,7 @@ fun MMPApp(
                                             }
                                             playlists = updated
                                             StorageHelper.savePlaylists(prefs, updated)
-                                            rawDeviceTracks = (rawDeviceTracks + newTrk).distinctBy { it.filePath.ifBlank { it.id.toString() } }
+                                            deviceLibraryViewModel.addTrack(newTrk)
                                         }
                                         downloadingPlaylistTitle = null
                                         Toast.makeText(context, "Плейлист сохранён: $count треков в Медиатеке!", Toast.LENGTH_LONG).show()
