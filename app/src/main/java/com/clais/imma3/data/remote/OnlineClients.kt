@@ -617,10 +617,12 @@ object YouTubeMusicClient {
         videoId: String,
         forceRefresh: Boolean = false,
         fallbackArtist: String = "",
-        fallbackTitle: String = ""
+        fallbackTitle: String = "",
+        streamPreference: String = "best"
     ): String? = NewPipeExtractorClient.resolveAudioUrl(
         "https://www.youtube.com/watch?v=$videoId",
-        forceRefresh
+        forceRefresh,
+        streamPreference
     )
 
     private fun downloadCompleteAudio(

@@ -163,11 +163,12 @@ internal object NewPipeExtractorClient {
         }
     }
 
-    suspend fun resolveAudioUrl(pageUrl: String, forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
+    suspend fun resolveAudioUrl(pageUrl: String, forceRefresh: Boolean = false, streamPreference: String = "best"): String? = withContext(Dispatchers.IO) {
         val startedAt = SystemClock.elapsedRealtime()
         val loggedPageUrl = safeUrlForLog(pageUrl)
+        val cacheKey = "$pageUrl|$streamPreference"
         if (!forceRefresh) {
-            streamCache[pageUrl]?.let { cached ->
+            streamCache[cacheKey]?.let { cached ->
                 if (System.currentTimeMillis() - cached.first < 10 * 60 * 1000L) {
                     SoundCloudDiagnostics.debug("resolveAudioUrl cache hit in ${SystemClock.elapsedRealtime() - startedAt}ms; page=$loggedPageUrl")
                     return@withContext cached.second
@@ -192,12 +193,18 @@ internal object NewPipeExtractorClient {
                     "hlsUrl=${safeUrlForLog(info.hlsUrl)}, streams=${streamDiagnostics.joinToString()}"
             )
 
-            val selected: AudioStream? = streams
-                .filter { it.isUrl && it.content.isNotBlank() }
-                .maxByOrNull { it.averageBitrate }
-                ?: streams.firstOrNull { it.content.isNotBlank() }
+            val usableStreams = streams.filter { it.isUrl && it.content.isNotBlank() }
+            val selected: AudioStream? = when (streamPreference.lowercase()) {
+                "m4a" -> usableStreams.filter {
+                    val name = it.format?.name.orEmpty()
+                    name.contains("m4a", true) || name.contains("mp4", true)
+                }.maxByOrNull { it.averageBitrate }
+                "hls" -> null
+                else -> usableStreams.maxByOrNull { it.averageBitrate }
+            } ?: if (streamPreference == "hls") null else usableStreams.firstOrNull()
 
-            if (selected == null) {
+            val selectedUrl = if (streamPreference == "hls") info.hlsUrl?.takeIf { it.isNotBlank() } else selected?.content
+            if (selectedUrl.isNullOrBlank()) {
                 SoundCloudDiagnostics.warn(
                     "resolveAudioUrl found no usable audio stream; page=$loggedPageUrl, " +
                         "audioStreams=${streams.size}, hlsAvailable=${!info.hlsUrl.isNullOrBlank()}, " +
@@ -205,13 +212,14 @@ internal object NewPipeExtractorClient {
                 )
                 null
             } else {
-                selected.content.also {
-                    streamCache[pageUrl] = System.currentTimeMillis() to it
+                selectedUrl.also {
+                    streamCache[cacheKey] = System.currentTimeMillis() to it
                     SoundCloudDiagnostics.info(
                         "resolveAudioUrl selected stream in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
-                            "page=$loggedPageUrl, format=${selected.format?.name ?: "unknown"}, " +
-                            "delivery=${selected.deliveryMethod}, bitrate=${selected.averageBitrate}, " +
-                            "content=${safeUrlForLog(selected.content)}"
+                            "page=$loggedPageUrl, preference=$streamPreference, " +
+                            "format=${selected?.format?.name ?: if (streamPreference == "hls") "HLS" else "unknown"}, " +
+                            "delivery=${selected?.deliveryMethod ?: "HLS"}, bitrate=${selected?.averageBitrate ?: 0}, " +
+                            "content=${safeUrlForLog(it)}"
                     )
                 }
             }

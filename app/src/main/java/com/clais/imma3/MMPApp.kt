@@ -467,7 +467,7 @@ fun MMPApp(
         }
     }
 
-    fun playTrack(track: Track, newQueue: List<Track>? = null, startOffsetMs: Long = 0L, isRetry: Boolean = false, sourceLabel: String? = null) {
+    fun playTrack(track: Track, newQueue: List<Track>? = null, startOffsetMs: Long = 0L, isRetry: Boolean = false, sourceLabel: String? = null, streamPreference: String = "best") {
         if (!isRetry) {
             streamRetryCount = 0
             wantsPlayback = true
@@ -535,7 +535,8 @@ fun MMPApp(
                             rawUrl.removePrefix("ytm://"),
                             forceRefresh = isRetry,
                             fallbackArtist = track.artist,
-                            fallbackTitle = track.title
+                            fallbackTitle = track.title,
+                            streamPreference = streamPreference
                         )
                         require(!resolved.isNullOrBlank()) {
                             "YouTube Music did not return a playable audio URL for ${track.title}"
@@ -780,25 +781,21 @@ fun MMPApp(
                     return
                 }
 
-                if (streamRetryCount < 1 && cur != null) {
+                val httpStatus = generateSequence(error as Throwable?) { it.cause }
+                    .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+                    .firstOrNull()?.responseCode
+                if (cur != null && cur.filePath.startsWith("ytm://") && httpStatus == 403 && streamRetryCount < 2) {
+                    streamRetryCount += 1
+                    YouTubeMusicClient.clearCache()
+                    val nextPreference = if (streamRetryCount == 1) "m4a" else "hls"
+                    PlaybackDiagnostics.log("ytm-http-403 retry=$streamRetryCount preference=$nextPreference; cleared NewPipe and YouTube stream caches")
+                    playTrack(cur, null, currentPositionMs, isRetry = true, streamPreference = nextPreference)
+                    return
+                }
+                if (cur != null && !cur.filePath.startsWith("ytm://") && streamRetryCount < 1) {
                     streamRetryCount += 1
                     SoundCloudClient.clearCache()
-                    YouTubeMusicClient.clearCache()
-                    if (cur.filePath.startsWith("ytm://")) {
-                        scope.launch {
-                            val cleanTitle = cur.title.replace(Regex("\\([^)]*\\)"), "").trim()
-                            val scMatches = SoundCloudClient.searchTracks("${cur.artist} $cleanTitle".trim(), limit = 5)
-                            val best = scMatches.firstOrNull { it.streamProgressiveUrl != null }
-                            val resolved = best?.streamProgressiveUrl?.let { SoundCloudClient.resolveStreamUrl(it, forceRefresh = true) }
-                            if (resolved != null) {
-                                playTrack(cur.copy(uri = Uri.parse(resolved), filePath = resolved), null, currentPositionMs, isRetry = true)
-                            } else {
-                                playTrack(cur, null, currentPositionMs, isRetry = true)
-                            }
-                        }
-                    } else {
-                        playTrack(cur, null, currentPositionMs, isRetry = true)
-                    }
+                    playTrack(cur, null, currentPositionMs, isRetry = true)
                 } else {
                     wantsPlayback = false
                     isPlaying = false
