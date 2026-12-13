@@ -203,7 +203,14 @@ internal object NewPipeExtractorClient {
                 else -> usableStreams.maxByOrNull { it.averageBitrate }
             } ?: if (streamPreference == "hls") null else usableStreams.firstOrNull()
 
-            val selectedUrl = if (streamPreference == "hls") info.hlsUrl?.takeIf { it.isNotBlank() } else selected?.content
+            val selectedUrl = if (streamPreference == "hls") {
+                info.hlsUrl?.takeIf { it.isNotBlank() }
+                    ?: usableStreams.filter {
+                        val name = it.format?.name.orEmpty()
+                        name.contains("m4a", true) || name.contains("mp4", true)
+                    }.maxByOrNull { it.averageBitrate }?.content
+                    ?: usableStreams.maxByOrNull { it.averageBitrate }?.content
+            } else selected?.content
             if (selectedUrl.isNullOrBlank()) {
                 SoundCloudDiagnostics.warn(
                     "resolveAudioUrl found no usable audio stream; page=$loggedPageUrl, " +
