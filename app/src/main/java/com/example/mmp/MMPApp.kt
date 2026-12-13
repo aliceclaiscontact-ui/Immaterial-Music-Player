@@ -654,31 +654,6 @@ fun MMPApp(
         }
     }
 
-    DisposableEffect(context) {
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                when (intent?.action) {
-                    MediaPlaybackService.ACTION_REQUEST_NEXT -> playNextTrack()
-                    MediaPlaybackService.ACTION_REQUEST_PREVIOUS -> playPrevTrack()
-                    MediaPlaybackService.ACTION_REQUEST_SHUFFLE -> toggleShuffle()
-                    MediaPlaybackService.ACTION_REQUEST_REPEAT -> cycleRepeatMode()
-                }
-            }
-        }
-        val filter = IntentFilter().apply {
-            addAction(MediaPlaybackService.ACTION_REQUEST_NEXT)
-            addAction(MediaPlaybackService.ACTION_REQUEST_PREVIOUS)
-            addAction(MediaPlaybackService.ACTION_REQUEST_SHUFFLE)
-            addAction(MediaPlaybackService.ACTION_REQUEST_REPEAT)
-        }
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        onDispose {
-            try { context.unregisterReceiver(receiver) } catch (error: IllegalArgumentException) {
-                android.util.Log.w("MMPPlayer", "Playback command receiver already unregistered", error)
-            }
-        }
-    }
-
     DisposableEffect(exoPlayer) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
@@ -720,7 +695,7 @@ fun MMPApp(
                     if (exoPlayer.playWhenReady != wantsPlayback) {
                         exoPlayer.playWhenReady = wantsPlayback
                     }
-                    applySystemEqualizer(exoPlayer.audioSessionId)
+                    applySystemEqualizer(activeAudioSessionId)
                     currentTrack?.let { trk ->
                         val realDur = exoPlayer.duration
                         if (realDur > 1000L && (
@@ -894,6 +869,31 @@ fun MMPApp(
             RepeatMode.ONE -> RepeatMode.OFF
         }
         setRepeatMode(nextMode)
+    }
+
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                when (intent?.action) {
+                    MediaPlaybackService.ACTION_REQUEST_NEXT -> playNextTrack()
+                    MediaPlaybackService.ACTION_REQUEST_PREVIOUS -> playPrevTrack()
+                    MediaPlaybackService.ACTION_REQUEST_SHUFFLE -> toggleShuffle()
+                    MediaPlaybackService.ACTION_REQUEST_REPEAT -> cycleRepeatMode()
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(MediaPlaybackService.ACTION_REQUEST_NEXT)
+            addAction(MediaPlaybackService.ACTION_REQUEST_PREVIOUS)
+            addAction(MediaPlaybackService.ACTION_REQUEST_SHUFFLE)
+            addAction(MediaPlaybackService.ACTION_REQUEST_REPEAT)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose {
+            try { context.unregisterReceiver(receiver) } catch (error: IllegalArgumentException) {
+                android.util.Log.w("MMPPlayer", "Playback command receiver already unregistered", error)
+            }
+        }
     }
 
     fun startMyWave5050() {
