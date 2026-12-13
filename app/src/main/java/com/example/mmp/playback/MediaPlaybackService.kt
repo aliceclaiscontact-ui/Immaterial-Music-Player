@@ -21,7 +21,6 @@ import android.graphics.Bitmap
 import android.widget.RemoteViews
 import com.example.mmp.MainActivity
 import com.example.mmp.R
-import com.example.mmp.domain.model.*
 
 object PlayerBridge {
     var currentTitle: String = "MMP"
@@ -54,10 +53,10 @@ class MMPWidgetProvider : AppWidgetProvider() {
                 if (bmp != null) {
                     views.setImageViewBitmap(R.id.widget_cover, bmp)
                 } else {
-                    views.setImageViewResource(R.id.widget_cover, android.R.drawable.ic_media_play)
+                    views.setImageViewResource(R.id.widget_cover, R.drawable.ic_widget_cover_placeholder)
                 }
 
-                val playIcon = if (PlayerBridge.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+                val playIcon = if (PlayerBridge.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
                 views.setImageViewResource(R.id.widget_play_pause, playIcon)
 
                 val openAppIntent = PendingIntent.getActivity(

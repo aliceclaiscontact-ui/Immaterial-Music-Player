@@ -133,7 +133,7 @@ fun SettingsCategoryItem(
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(title, color = textColor, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = textColor.copy(0.62f), fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
             Icon(Icons.Filled.ChevronRight, null, tint = primaryColor.copy(alpha = 0.8f), modifier = Modifier.size(19.dp))
@@ -217,22 +217,22 @@ fun SettingsAndThemeEditor(
                     contentPadding = PaddingValues(start = 0.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    item { Text("ПОДКЛЮЧЕНИЯ", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text("ПОДКЛЮЧЕНИЯ", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.CloudQueue, "Стриминг", "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
                     }
-                    item { Text("ВНЕШНИЙ ВИД", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text("ВНЕШНИЙ ВИД", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.ColorLens, "Интерфейс и темы", "Цвета и оформление", textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
                     }
-                    item { Text("ВОСПРОИЗВЕДЕНИЕ", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text("ВОСПРОИЗВЕДЕНИЕ", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.GraphicEq, "Звук и эквалайзер", "Затухание, эквалайзер и бас", textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true)
                     }
                     item {
                         SettingsCategoryItem(Icons.Filled.Animation, "Анимации", "Волна прогресса и фокус текста", textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
                     }
-                    item { Text("МЕДИАТЕКА", color = textColor.copy(0.48f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text("МЕДИАТЕКА", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.FolderSpecial, "Медиатека и папки", "Музыкальные папки и фильтр аудио", textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
                     }
@@ -403,7 +403,7 @@ fun SettingsAndThemeEditor(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(folderName, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("$folderPath • ${list.size} аудио", color = textColor.copy(0.55f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("$folderPath • ${list.size} аудио", color = textColor.copy(0.55f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Switch(checked = isEnabled, onCheckedChange = { onToggleFolderExclusion(folderPath) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = primaryColor))
                         }
@@ -538,11 +538,11 @@ fun SettingsAndThemeEditor(
                                         Text("Свой цвет", color = textColor, fontWeight = FontWeight.Bold)
                                         Box(Modifier.size(30.dp).clip(CircleShape).background(previewColor).border(1.dp, textColor.copy(0.2f), CircleShape))
                                     }
-                                    Text("Красный", color = textColor.copy(0.65f), fontSize = 11.sp)
+                                    Text("Красный", color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customRed, onValueChange = { customRed = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
-                                    Text("Зелёный", color = textColor.copy(0.65f), fontSize = 11.sp)
+                                    Text("Зелёный", color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customGreen, onValueChange = { customGreen = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
-                                    Text("Синий", color = textColor.copy(0.65f), fontSize = 11.sp)
+                                    Text("Синий", color = textColor.copy(0.65f), fontSize = 12.sp)
                                     Slider(value = customBlue, onValueChange = { customBlue = it }, valueRange = 40f..255f, colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor))
                                     Button(
                                         onClick = {
@@ -639,7 +639,7 @@ fun SettingsAndThemeEditor(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("Плавное затухание", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("Переход громкости между треками", color = textColor.copy(0.6f), fontSize = 11.sp)
+                                    Text("Переход громкости между треками", color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Text(if (crossfadeSec.toInt() == 0) "Выкл" else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
@@ -663,7 +663,7 @@ fun SettingsAndThemeEditor(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("5-полосный эквалайзер", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("Обработка аудиопотока в реальном времени", color = textColor.copy(0.6f), fontSize = 11.sp)
+                                    Text("Обработка аудиопотока в реальном времени", color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
                                     checked = eqEnabled,
@@ -689,8 +689,8 @@ fun SettingsAndThemeEditor(
                                     pair.forEach { (label, value, onChange) ->
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                                Text(label, color = textColor.copy(0.8f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                                Text("${if (value >= 0) "+" else ""}${value.toInt()} дБ", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                Text(label, color = textColor.copy(0.8f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                                Text("${if (value >= 0) "+" else ""}${value.toInt()} дБ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                             Slider(
                                                 value = value,
