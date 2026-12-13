@@ -385,6 +385,7 @@ fun QueueManagementSheet(
                                                 autoScrollDirection = 0
                                             },
                                             onDragCancel = {
+                                                android.util.Log.d("QueueDrag", "cancel index=$draggingIndex target=$dropTargetIndex")
                                                 draggingIndex = -1
                                                 dropTargetIndex = -1
                                                 dragOffset = 0f
@@ -401,12 +402,23 @@ fun QueueManagementSheet(
                                                     kotlin.math.abs((it.offset + it.size / 2) - center)
                                                 }
                                                 if (target != null) {
-                                                    dropTargetIndex = target.index.coerceIn(0, latestUpcomingEntries.lastIndex.coerceAtLeast(0))
+                                                    val nextDropTarget = target.index.coerceIn(0, latestUpcomingEntries.lastIndex.coerceAtLeast(0))
+                                                    if (nextDropTarget != dropTargetIndex) {
+                                                        android.util.Log.v(
+                                                            "QueueDrag",
+                                                            "drag target changed: from=$draggingIndex to=$nextDropTarget visible=${layout.visibleItemsInfo.size}"
+                                                        )
+                                                        dropTargetIndex = nextDropTarget
+                                                    }
                                                 }
-                                                autoScrollDirection = when {
+                                                val nextAutoScrollDirection = when {
                                                     center < layout.viewportStartOffset + edge -> -1
                                                     center > layout.viewportEndOffset - edge -> 1
                                                     else -> 0
+                                                }
+                                                if (nextAutoScrollDirection != autoScrollDirection) {
+                                                    android.util.Log.v("QueueDrag", "auto-scroll direction=$nextAutoScrollDirection")
+                                                    autoScrollDirection = nextAutoScrollDirection
                                                 }
                                             }
                                         )
