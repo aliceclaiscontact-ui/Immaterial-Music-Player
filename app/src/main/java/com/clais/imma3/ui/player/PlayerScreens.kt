@@ -61,6 +61,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -1058,12 +1059,13 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                 val ambientMotion = rememberInfiniteTransition(label = "lyrics-ambient-accent")
+                val ambientDensity = LocalDensity.current
                 val ambientPhase by ambientMotion.animateFloat(
                     initialValue = 0f,
                     targetValue = 1f,
                     animationSpec = infiniteRepeatable(
                         animation = tween(12000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse
+                        repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
                     ),
                     label = "lyrics-ambient-phase"
                 )
@@ -1071,8 +1073,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            translationX = (ambientPhase - 0.5f) * 90.dp.toPx()
-                            translationY = (0.5f - ambientPhase) * 55.dp.toPx()
+                            translationX = (ambientPhase - 0.5f) * with(ambientDensity) { 90.dp.toPx() }
+                            translationY = (0.5f - ambientPhase) * with(ambientDensity) { 55.dp.toPx() }
                         }
                         .background(
                             Brush.radialGradient(
