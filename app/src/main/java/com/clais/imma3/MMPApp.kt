@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.widget.Toast
@@ -490,6 +491,7 @@ fun MMPApp(
 
         activePlayJob = scope.launch {
             try {
+                val streamResolveStartedAt = SystemClock.elapsedRealtime()
                 val rawUrl = track.filePath.ifBlank { track.uri.toString() }
                 val finalUri = when {
                     rawUrl.startsWith("ytm://") -> {
@@ -510,6 +512,16 @@ fun MMPApp(
                     }
                     else -> track.uri
                 }
+                val sourceKind = when {
+                    rawUrl.startsWith("ytm://") -> "YouTube Music"
+                    rawUrl.contains("soundcloud.com/") -> "SoundCloud"
+                    else -> "local/direct"
+                }
+                android.util.Log.i(
+                    "PlaybackTiming",
+                    "URL ready; trackId=${track.id}, source=$sourceKind, " +
+                        "elapsed=${SystemClock.elapsedRealtime() - streamResolveStartedAt}ms"
+                )
 
                 if (currentTrack?.id != track.id) return@launch
                 // Keep scrubbing responsive while the stream URL is resolving.

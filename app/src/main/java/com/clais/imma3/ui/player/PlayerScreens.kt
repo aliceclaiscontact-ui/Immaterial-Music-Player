@@ -852,7 +852,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             val next = lyricsList.getOrNull(activeLyricIndex + 1)
             when {
                 active == null -> false
-                active.text.isBlank() -> true
+                active.text.isBlank() -> next == null || lyricsPositionState.value < next.timeMs - 650L
                 next == null || next.timeMs - active.timeMs < 10_000L -> false
                 else -> {
                     val words = active.text.trim().split(Regex("""\s+""")).count { it.isNotBlank() }
@@ -1093,7 +1093,13 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     ) {
                         if (showLeadingDots) {
                             item(key = "lyrics-leading-dots") {
-                                LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                                AnimatedVisibility(
+                                    visible = showLeadingDots,
+                                    enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
+                                    exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
+                                ) {
+                                    LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                                }
                             }
                         }
                         itemsIndexed(lyricsList, key = { idx, item -> "${idx}_${item.timeMs}" }) { idx, line ->

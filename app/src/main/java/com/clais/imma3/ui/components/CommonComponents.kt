@@ -255,6 +255,48 @@ fun PlaylistGridCover(tracks: List<Track>, primaryColor: Color, sizeDp: Int = 54
     }
 }
 
+@Composable
+fun ArtistArtworkThumb(
+    artistName: String,
+    artistTracks: List<Track>,
+    primaryColor: Color,
+    sizeDp: Int = 46
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
+    val prefKey = remember(artistName) { "artist_photo:${normalizeArtistIdentity(artistName)}" }
+    var userPhotoUri by remember(artistName) { mutableStateOf(prefs.getString(prefKey, null)) }
+
+    DisposableEffect(prefs, prefKey) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == prefKey) userPhotoUri = prefs.getString(prefKey, null)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    val artistTrackKeys = remember(artistTracks) { artistTracks.map(::trackStableKey) }
+    var bitmap by remember(artistName, userPhotoUri, artistTrackKeys) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(artistName, userPhotoUri, artistTrackKeys) {
+        bitmap = loadArtistArtwork(context, artistName, artistTracks, userPhotoUri)
+    }
+
+    Box(
+        modifier = Modifier.size(sizeDp.dp)
+            .clip(RoundedCornerShape(MMPShapeRadii.small))
+            .background(primaryColor.copy(alpha = 0.18f)),
+        contentAlignment = Alignment.Center
+    ) {
+        val validBitmap = bitmap?.takeUnless { it.isRecycled }
+        if (validBitmap != null) {
+            Image(validBitmap.asImageBitmap(), contentDescription = "$artistName — фото исполнителя", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Icon(Icons.Filled.Person, null, tint = primaryColor, modifier = Modifier.size((sizeDp * 0.54f).dp))
+        }
+    }
+}
+
+
 private object PlaylistThumbBitmapCache {
     private val cache = LinkedHashMap<String, Bitmap>(24, 0.75f, true)
 

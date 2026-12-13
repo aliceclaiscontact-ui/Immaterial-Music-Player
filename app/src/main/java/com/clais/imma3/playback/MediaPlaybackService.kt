@@ -99,6 +99,7 @@ class MediaPlaybackService : MediaSessionService() {
     private lateinit var player: ExoPlayer
     private lateinit var mediaSession: MediaSession
     private lateinit var mediaCache: SimpleCache
+    private var bufferingStartedAtMs: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -173,7 +174,25 @@ class MediaPlaybackService : MediaSessionService() {
 
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
-            override fun onPlaybackStateChanged(playbackState: Int) = updateWidgetState()
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                when (playbackState) {
+                    Player.STATE_BUFFERING -> {
+                        if (bufferingStartedAtMs == 0L) {
+                            bufferingStartedAtMs = android.os.SystemClock.elapsedRealtime()
+                            android.util.Log.d("PlaybackTiming", "Buffering started")
+                        }
+                    }
+                    Player.STATE_READY -> {
+                        if (bufferingStartedAtMs != 0L) {
+                            val elapsed = android.os.SystemClock.elapsedRealtime() - bufferingStartedAtMs
+                            android.util.Log.i("PlaybackTiming", "Buffering completed in ${elapsed}ms")
+                            bufferingStartedAtMs = 0L
+                        }
+                    }
+                    Player.STATE_IDLE, Player.STATE_ENDED -> bufferingStartedAtMs = 0L
+                }
+                updateWidgetState()
+            }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = updateWidgetState()
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = updateWidgetState()
             override fun onRepeatModeChanged(repeatMode: Int) = updateWidgetState()

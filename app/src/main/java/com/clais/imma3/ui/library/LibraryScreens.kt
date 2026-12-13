@@ -695,7 +695,7 @@ fun LibraryScreen(
     val filteredArtists = remember(tracks, searchQuery) {
         val grouped = LinkedHashMap<String, Pair<String, MutableList<Track>>>()
         for (trk in tracks) {
-            for (art in splitArtists(trk.artist)) {
+            for (art in splitArtists(trk.artist).distinctBy(::normalizeArtistIdentity)) {
                 val identity = normalizeArtistIdentity(art)
                 val entry = grouped.getOrPut(identity) {
                     art.trim().replace(Regex("\\s+"), " ") to mutableListOf()
@@ -955,7 +955,7 @@ fun LibraryScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (artistTrackList.isNotEmpty()) {
-                                    TrackCoverThumb(selectArtistCoverTrack(artistTrackList) ?: artistTrackList.first(), expressiveShape, primaryColor, 46)
+                                    ArtistArtworkThumb(artist, artistTrackList, primaryColor, 46)
                                     Spacer(modifier = Modifier.width(14.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {

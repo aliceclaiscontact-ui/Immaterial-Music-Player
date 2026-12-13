@@ -474,11 +474,15 @@ fun parseTtmlText(raw: String): List<LyricLine>? {
                         val fullText = paragraphText.toString().replace(Regex("""\s+"""), " ").trim()
                         val (mainText, backgroundText) = splitLyricBackgroundVocal(fullText)
                         if (mainText.isNotBlank() || !backgroundText.isNullOrBlank()) {
+                            val mainWords = paragraphWords.mapNotNull { word ->
+                                val (mainWord, _) = splitLyricBackgroundVocal(word.text)
+                                mainWord.takeIf { it.isNotBlank() }?.let { word.copy(text = it) }
+                            }.sortedBy { it.timeMs }
                             result.add(
                                 LyricLine(
                                     timeMs = paragraphStartMs,
                                     text = mainText,
-                                    words = paragraphWords.sortedBy { it.timeMs },
+                                    words = mainWords,
                                     backgroundText = backgroundText
                                 )
                             )
@@ -532,7 +536,11 @@ fun parseLrcText(raw: String): List<LyricLine> {
         val (mainText, backgroundText) = splitLyricBackgroundVocal(cleanText)
         // Keep empty timestamped rows: some LRC files use them to mark instrumental gaps.
         if (mainText.isNotBlank() || !backgroundText.isNullOrBlank() || content.isBlank()) {
-            lines.add(LyricLine(lineTime, mainText, words, backgroundText))
+            val mainWords = words.mapNotNull { word ->
+                val (mainWord, _) = splitLyricBackgroundVocal(word.text)
+                mainWord.takeIf { it.isNotBlank() }?.let { word.copy(text = it) }
+            }
+            lines.add(LyricLine(lineTime, mainText, mainWords, backgroundText))
         }
     }
     if (lines.isNotEmpty()) return lines.sortedBy { it.timeMs }
