@@ -181,7 +181,7 @@ fun EditTrackTagsDialog(
                 item {
                     Box(modifier = Modifier.size(96.dp).clip(expressiveShape).background(primaryColor.copy(0.2f)).border(1.dp, primaryColor, expressiveShape).clickable { onPickCoverClick() }, contentAlignment = Alignment.Center) {
                         if (coverBitmap != null) Image(coverBitmap.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor); Text("Обложка", color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                        else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor); Text("Обложка", color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
                 item { OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Название трека") }, singleLine = true, shape = cardShape, modifier = Modifier.fillMaxWidth()) }
@@ -273,7 +273,7 @@ fun QueueManagementSheet(
                     TrackCoverThumb(currentTrack, RoundedCornerShape(14.dp), primaryColor, 46)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("СЕЙЧАС ИГРАЕТ", color = primaryColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("СЕЙЧАС ИГРАЕТ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         Text(currentTrack.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(currentTrack.artist, color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -285,7 +285,7 @@ fun QueueManagementSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Следующие треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                Text("Удерживай  ≡  для сортировки", color = textColor.copy(0.55f), fontSize = 10.sp)
+                Text("Удерживай  ≡  для сортировки", color = textColor.copy(0.55f), fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
 
@@ -350,7 +350,7 @@ fun QueueManagementSheet(
                                 )
                                 Text(
                                     "${track.artist} • ${formatMillis(track.durationMs)}",
-                                    color = textColor.copy(0.60f), fontSize = 11.sp,
+                                    color = textColor.copy(0.60f), fontSize = 12.sp,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                             }

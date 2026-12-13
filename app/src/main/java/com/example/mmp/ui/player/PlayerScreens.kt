@@ -285,7 +285,7 @@ fun FullScreenPlayerOverlay(
                     }
                     if (sleepTimerRemainingSec > 0 || stopAfterCurrentTrack) {
                         val timerText = if (stopAfterCurrentTrack) "Таймер: до конца трека" else "Сон: ${sleepTimerRemainingSec / 60}м ${sleepTimerRemainingSec % 60}с"
-                        Text(timerText, color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(timerText, color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Box {
@@ -878,7 +878,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         Icon(Icons.Filled.MusicNote, null, tint = primaryColor, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("ТЕКСТ ПЕСНИ", color = Color.White.copy(alpha = 0.62f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                            Text("ТЕКСТ ПЕСНИ", color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                             Text(track.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         IconButton(onClick = onClose, modifier = Modifier.size(34.dp)) {
@@ -902,7 +902,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(track.artist, color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text("Открывается…", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Открывается…", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             } else {

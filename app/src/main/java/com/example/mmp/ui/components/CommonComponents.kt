@@ -383,7 +383,7 @@ fun AddToPlaylistSheet(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Создать плейлист", color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    Text("Новая коллекция для выбранных треков", color = textColor.copy(0.62f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Новая коллекция для выбранных треков", color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor, modifier = Modifier.size(20.dp))
             }
@@ -397,7 +397,7 @@ fun AddToPlaylistSheet(
             if (filteredPlaylists.isEmpty()) {
                 Column(Modifier.fillMaxWidth().height(104.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(if (playlists.isEmpty()) "Плейлистов пока нет" else "Ничего не найдено", color = textColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(if (playlists.isEmpty()) "Создай первый плейлист выше" else "Попробуй другое название", color = textColor.copy(0.58f), fontSize = 11.sp)
+                    Text(if (playlists.isEmpty()) "Создай первый плейлист выше" else "Попробуй другое название", color = textColor.copy(0.58f), fontSize = 12.sp)
                 }
             } else {
                 val countVisible = filteredPlaylists.size.coerceAtMost(4)
@@ -411,7 +411,7 @@ fun AddToPlaylistSheet(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(playlist.name, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(context.resources.getQuantityString(R.plurals.track_count, count, count), color = textColor.copy(0.58f), fontSize = 11.sp)
+                                Text(context.resources.getQuantityString(R.plurals.track_count, count, count), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                             Box(Modifier.size(32.dp).clip(CircleShape).background(if (containsAll) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
                                 Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
@@ -470,7 +470,7 @@ fun PlaylistTrackPickerSheet(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(track.title, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${track.artist} • ${formatMillis(track.durationMs)}", color = textColor.copy(0.58f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${track.artist} • ${formatMillis(track.durationMs)}", color = textColor.copy(0.58f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Box(Modifier.size(32.dp).clip(CircleShape).background(if (added) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
                             Icon(if (added) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (added) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
@@ -513,7 +513,7 @@ fun CreatePlaylistDetailsDialog(cardShape: Shape, expressiveShape: Shape, primar
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Box(modifier = Modifier.size(110.dp).clip(expressiveShape).background(primaryColor.copy(0.2f)).border(1.dp, primaryColor, expressiveShape).clickable { onPickCoverClick() }, contentAlignment = Alignment.Center) {
                     if (coverBitmap != null) Image(coverBitmap.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor, modifier = Modifier.size(32.dp)); Spacer(modifier = Modifier.height(4.dp)); Text("Обложка", color = textColor.copy(0.8f), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                    else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor, modifier = Modifier.size(32.dp)); Spacer(modifier = Modifier.height(4.dp)); Text("Обложка", color = textColor.copy(0.8f), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(value = name, onValueChange = { name = it }, placeholder = { Text("Название плейлиста", color = textColor.copy(0.45f)) }, singleLine = true, shape = cardShape)

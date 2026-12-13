@@ -770,7 +770,7 @@ fun LibraryScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Новый плейлист", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                Text("Своя музыка, свой порядок", color = textColor.copy(0.62f), fontSize = 11.sp)
+                                Text("Своя музыка, свой порядок", color = textColor.copy(0.62f), fontSize = 12.sp)
                             }
                             Icon(Icons.Filled.ArrowForward, null, tint = primaryColor)
                         }
@@ -783,7 +783,7 @@ fun LibraryScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text("ТВОЯ КОЛЛЕКЦИЯ", color = primaryColor, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                                Text("ТВОЯ КОЛЛЕКЦИЯ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
                                 Text("${filteredPlaylists.size} плейлистов", color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                             Icon(Icons.Filled.GridView, null, tint = textColor.copy(0.5f), modifier = Modifier.size(20.dp))
@@ -848,7 +848,7 @@ fun LibraryScreen(
                                             "$plCount треков",
                                             modifier = Modifier.fillMaxWidth(),
                                             color = textColor.copy(0.68f),
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             maxLines = 1,
                                             softWrap = false,
                                             overflow = TextOverflow.Clip

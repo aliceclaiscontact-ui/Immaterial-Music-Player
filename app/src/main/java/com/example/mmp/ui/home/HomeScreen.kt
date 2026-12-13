@@ -229,7 +229,7 @@ fun HomeScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(14.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text("СВЕДЕНИЯ О ПРОСЛУШИВАНИИ", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
+                                            Text("СВЕДЕНИЯ О ПРОСЛУШИВАНИИ", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
                                         }
                                         Spacer(modifier = Modifier.height(8.dp))
                                         if (topArtistEntry != null && totalArtistSec > 0) {
