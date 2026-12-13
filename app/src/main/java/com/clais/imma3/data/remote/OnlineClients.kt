@@ -64,32 +64,60 @@ object SoundCloudClient {
         return conn.inputStream.bufferedReader().use { it.readText() }
     }
 
-    suspend fun getClientId(): String = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        cachedClientId?.let {
-            if (now - lastClientIdTimeMs < 7200_000L) return@withContext it
-        }
-        try {
-            val mainHtml = httpGet("https://soundcloud.com", timeoutMs = 4000)
-            val scriptRegex = Regex("""src="(https://a-v2\.sndcdn\.com/assets/[^"]+\.js)"""")
-            val scripts = scriptRegex.findAll(mainHtml).map { it.groupValues[1] }.toList().reversed()
-            val idRegex = Regex("""client_id\s*:\s*"([a-zA-Z0-9]{32})"""")
-            for (scriptUrl in scripts.take(2)) {
-                try {
-                    val js = httpGet(scriptUrl, timeoutMs = 3500)
-                    val match = idRegex.find(js)
-                    if (match != null) {
-                        val found = match.groupValues[1]
-                        cachedClientId = found
-                        lastClientIdTimeMs = now
-                        return@withContext found
-                    }
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Could not inspect SoundCloud script for client ID", error); Unit }
-            }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not retrieve SoundCloud client ID; using fallback", error); Unit }
-        "iZIs9mchVcX5lhVRyQGGAYlNPVldzAoX"
+    private fun invalidateClientId(reason: String) {
+        cachedClientId = null
+        lastClientIdTimeMs = 0L
+        SoundCloudDiagnostics.warn("client-id cache cleared; reason=$reason")
     }
 
+    private fun httpStatusFrom(error: Throwable): Int? =
+        Regex("""SC_HTTP_(\d{3})""").find(error.message.orEmpty())?.groupValues?.getOrNull(1)?.toIntOrNull()
+
+    private suspend fun clientIdGet(urlForId: (String) -> String, timeoutMs: Int): String {
+        var id = getClientId()
+        return try {
+            httpGet(urlForId(id), timeoutMs)
+        } catch (error: Throwable) {
+            val status = httpStatusFrom(error)
+            if (status != 401 && status != 403) throw error
+            invalidateClientId("http-$status")
+            id = getClientId(forceRefresh = true)
+            httpGet(urlForId(id), timeoutMs)
+        }
+    }
+
+    suspend fun getClientId(forceRefresh: Boolean = false): String = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        if (!forceRefresh) {
+            cachedClientId?.let {
+                if (now - lastClientIdTimeMs < 7200_000L) {
+                    SoundCloudDiagnostics.debug("client-id source=memory-cache")
+                    return@withContext it
+                }
+            }
+        }
+        val mainHtml = httpGet("https://soundcloud.com", timeoutMs = 7000)
+        val scriptRegex = Regex("""(?:src|href)=["\x27](https?://a-v2\.sndcdn\.com/assets/[^"\x27]+\.js)["\x27]""")
+        val scripts = scriptRegex.findAll(mainHtml).map { it.groupValues[1] }.distinct().toList().asReversed()
+        val idRegex = Regex("""client_id\s*[:=]\s*["\x27]([a-zA-Z0-9]{32})["\x27]""")
+        var lastFailure: Throwable? = null
+        for ((index, scriptUrl) in scripts.withIndex()) {
+            try {
+                val js = httpGet(scriptUrl, timeoutMs = 7000)
+                val match = idRegex.find(js) ?: continue
+                val found = match.groupValues[1]
+                cachedClientId = found
+                lastClientIdTimeMs = System.currentTimeMillis()
+                SoundCloudDiagnostics.info("client-id source=asset-script index=$index scripts=${scripts.size} http=200")
+                return@withContext found
+            } catch (error: Throwable) {
+                lastFailure = error
+                SoundCloudDiagnostics.warn("client-id asset-script index=$index failed status=${httpStatusFrom(error) ?: "n/a"} type=${error.javaClass.simpleName}")
+            }
+        }
+        SoundCloudDiagnostics.error("client-id extraction failed; scripts=${scripts.size}, main-page=http-200")
+        throw IllegalStateException("SC_CLIENT_ID_NOT_FOUND", lastFailure)
+    }
     private fun parseTrackJson(item: JSONObject): SoundCloudTrack? {
         val id = item.optLong("id", 0L)
         if (id == 0L) return null
