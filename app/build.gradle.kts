@@ -3,6 +3,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
+val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.example.mmp"
     compileSdk = 34
@@ -11,8 +20,19 @@ android {
         applicationId = "com.example.mmp"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.1.5"
+        versionCode = 8
+        versionName = "1.1.6"
+    }
+
+    signingConfigs {
+        create("persistentRelease") {
+            if (hasReleaseSigning) {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -26,9 +46,10 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
 
-            // Produces an installable release APK in CI. Replace with a private release
-            // keystore before publishing updates to a wider audience or to an app store.
-            signingConfig = signingConfigs.getByName("debug")
+            // Use one persistent signing identity when CI secrets are configured.
+            // The debug fallback is only for test builds until the private key is supplied.
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("persistentRelease")
+                else signingConfigs.getByName("debug")
         }
     }
 

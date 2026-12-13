@@ -358,6 +358,7 @@ fun AddToPlaylistSheet(
     cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color,
     onDismiss: () -> Unit, onSelectPlaylist: (PlaylistItem) -> Unit, onCreateNewPlaylistClick: () -> Unit
 ) {
+    val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     val filteredPlaylists = remember(playlists, query) { if (query.isBlank()) playlists else playlists.filter { it.name.contains(query, true) } }
     BackHandler { onDismiss() }
@@ -409,7 +410,7 @@ fun AddToPlaylistSheet(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(playlist.name, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("$count треков", color = textColor.copy(0.58f), fontSize = 11.sp)
+                                Text(context.resources.getQuantityString(R.plurals.track_count, count, count), color = textColor.copy(0.58f), fontSize = 11.sp)
                             }
                             Box(Modifier.size(32.dp).clip(CircleShape).background(if (containsAll) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
                                 Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(18.dp))

@@ -374,7 +374,7 @@ fun SettingsAndThemeEditor(
                     }
                     item {
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text("Пропускать короткие аудио", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                             }
@@ -384,7 +384,7 @@ fun SettingsAndThemeEditor(
                                 value = minDurationSec.toFloat(),
                                 onValueChange = { onMinDurationChange(it.toInt()) },
                                 valueRange = 5f..60f,
-                                colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor)
+                                colors = SliderDefaults.colors(thumbColor = primaryColor, activeTrackColor = primaryColor, inactiveTrackColor = textColor.copy(0.20f))
                             )
                         }
                     }
