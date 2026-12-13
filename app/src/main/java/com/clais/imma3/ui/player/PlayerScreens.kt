@@ -896,6 +896,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             .background(Color.Black.copy(alpha = 0.28f))
             .clickable(enabled = true, onClick = {})
     ) {
+        val lyricBottomPadding = maxHeight * 0.76f
         val panelWidth by animateDpAsState(
             targetValue = if (isLyricsExpanded) maxWidth else (maxWidth - 32.dp).coerceAtLeast(280.dp),
             animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
@@ -1087,7 +1088,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     LazyColumn(
                         state = lyricListState,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(top = 18.dp, bottom = maxHeight * 0.76f),
+                        contentPadding = PaddingValues(top = 18.dp, bottom = lyricBottomPadding),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         if (showLeadingDots) {

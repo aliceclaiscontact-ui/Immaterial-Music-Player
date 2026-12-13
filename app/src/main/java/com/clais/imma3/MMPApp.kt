@@ -60,6 +60,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -71,6 +72,8 @@ fun MMPApp(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val preloadedYtStreams = remember { ConcurrentHashMap<String, Pair<Long, String>>() }
+    val preloadingYtKeys = remember { ConcurrentHashMap.newKeySet<String>() }
     val prefs = remember { context.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
     val listeningStatsViewModel: ListeningStatsViewModel = viewModel()
     val listeningStats by listeningStatsViewModel.stats.collectAsState()
@@ -396,6 +399,40 @@ fun MMPApp(
         }
     }
 
+    fun preloadNextYouTubeTrack(afterTrack: Track) {
+        val currentIndex = currentQueue.indexOfFirst { it.id == afterTrack.id }
+        val nextTrack = currentQueue.getOrNull(currentIndex + 1)
+            ?: (if (repeatMode == RepeatMode.ALL) currentQueue.firstOrNull() else null)
+            ?: return
+        val rawUrl = nextTrack.filePath.ifBlank { nextTrack.uri.toString() }
+        if (!rawUrl.startsWith("ytm://")) return
+
+        val key = trackStableKey(nextTrack)
+        val cached = preloadedYtStreams[key]
+        if (cached != null && System.currentTimeMillis() - cached.first < 8 * 60 * 1000L) return
+        if (!preloadingYtKeys.add(key)) return
+
+        scope.launch(Dispatchers.IO) {
+            try {
+                val videoId = rawUrl.removePrefix("ytm://")
+                val resolved = YouTubeMusicClient.resolveAudioStreamUrl(
+                    videoId,
+                    forceRefresh = false,
+                    fallbackArtist = nextTrack.artist,
+                    fallbackTitle = nextTrack.title
+                )
+                if (!resolved.isNullOrBlank()) {
+                    preloadedYtStreams[key] = System.currentTimeMillis() to resolved
+                    android.util.Log.d("PlaybackPreload", "Next YouTube stream resolved: ${nextTrack.id}")
+                }
+            } catch (error: Exception) {
+                android.util.Log.w("PlaybackPreload", "Could not pre-resolve next YouTube stream", error)
+            } finally {
+                preloadingYtKeys.remove(key)
+            }
+        }
+    }
+
     fun playTrack(track: Track, newQueue: List<Track>? = null, startOffsetMs: Long = 0L, isRetry: Boolean = false, sourceLabel: String? = null) {
         if (!isRetry) {
             streamRetryCount = 0
@@ -433,13 +470,15 @@ fun MMPApp(
         activePlayJob?.cancel()
         activeMetaJob?.cancel()
 
-        // Clear the old source before resolving the next stream so its duration
-        // cannot remain visible or affect seeks for the incoming track.
+        // Keep the previous media item allocated while resolving the next URL.
+        // pause() prevents stale audio; setMediaItem() replaces it once the new
+        // source is ready, avoiding an unnecessary stop/clear + re-prepare cycle.
         isMediaPlayerPrepared = false
         try {
-            exoPlayer.stop()
-            exoPlayer.clearMediaItems()
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not reset player before switching tracks", error); Unit }
+            exoPlayer.pause()
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not pause the previous item before switching tracks", error)
+        }
 
         crossfadeTriggeredForTrackId = null
         currentTrack = track
@@ -447,15 +486,18 @@ fun MMPApp(
         currentTrackPlayedSeconds = 0
         currentTrackRecorded20Sec = false
         StorageHelper.saveLastPlayedState(prefs, track, startOffsetMs)
+        preloadNextYouTubeTrack(track)
 
         activePlayJob = scope.launch {
             try {
                 val rawUrl = track.filePath.ifBlank { track.uri.toString() }
                 val finalUri = when {
                     rawUrl.startsWith("ytm://") -> {
-                        val vid = rawUrl.removePrefix("ytm://")
-                        val resolved = YouTubeMusicClient.resolveAudioStreamUrl(
-                            vid,
+                        val key = trackStableKey(track)
+                        val preloaded = if (isRetry) null else preloadedYtStreams.remove(key)
+                            ?.takeIf { System.currentTimeMillis() - it.first < 8 * 60 * 1000L }
+                        val resolved = preloaded?.second ?: YouTubeMusicClient.resolveAudioStreamUrl(
+                            rawUrl.removePrefix("ytm://"),
                             forceRefresh = isRetry,
                             fallbackArtist = track.artist,
                             fallbackTitle = track.title
