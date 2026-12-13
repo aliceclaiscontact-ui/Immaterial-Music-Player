@@ -150,7 +150,7 @@ fun MiniPlayerBar(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = track?.title ?: "Выбери трек", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = track?.title ?: "Выбери трек", color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (track != null) "${track.artist} • ${metadata.formatName} • ${formatMillis(currentPosMs)}" else "Свайп вверх — плеер, влево/вправо — трек",
                 color = textColor.copy(0.65f),
@@ -271,7 +271,7 @@ fun FullScreenPlayerOverlay(
                         text = playbackSource.ifBlank { "Моя Медиатека" },
                         color = textColor,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -285,7 +285,7 @@ fun FullScreenPlayerOverlay(
                     }
                     if (sleepTimerRemainingSec > 0 || stopAfterCurrentTrack) {
                         val timerText = if (stopAfterCurrentTrack) "Таймер: до конца трека" else "Сон: ${sleepTimerRemainingSec / 60}м ${sleepTimerRemainingSec % 60}с"
-                        Text(timerText, color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(timerText, color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
                 Box {
@@ -299,12 +299,12 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier.background(surfaceColor)
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Повтор фрагмента", color = textColor, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Повтор фрагмента", color = textColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.Loop, null, tint = primaryColor) },
                             onClick = { showMoreMenu = false; showAbLooperBar = !showAbLooperBar }
                         )
                         DropdownMenuItem(
-                            text = { Text("Поделиться карточкой трека", color = textColor, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Поделиться карточкой трека", color = textColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.Share, null, tint = primaryColor) },
                             onClick = {
                                 showMoreMenu = false
@@ -312,12 +312,12 @@ fun FullScreenPlayerOverlay(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Таймер сна", color = textColor, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Таймер сна", color = textColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.Bedtime, null, tint = primaryColor) },
                             onClick = { showMoreMenu = false; onOpenSleepTimerClick() }
                         )
                         DropdownMenuItem(
-                            text = { Text("Синхронный текст", color = textColor, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Синхронный текст", color = textColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.CloudDownload, null, tint = primaryColor) },
                             onClick = {
                                 showMoreMenu = false
@@ -327,13 +327,13 @@ fun FullScreenPlayerOverlay(
                         )
                         if (isOnlineStream) {
                             DropdownMenuItem(
-                                text = { Text("Скачать трек в память", color = textColor, fontWeight = FontWeight.SemiBold) },
+                                text = { Text("Скачать трек в память", color = textColor, fontWeight = FontWeight.Medium) },
                                 leadingIcon = { Icon(Icons.Filled.Download, null, tint = primaryColor) },
                                 onClick = { showMoreMenu = false; onDownloadCurrentScTrack() }
                             )
                         } else {
                             DropdownMenuItem(
-                                text = { Text("Изменить сведения о треке", color = textColor, fontWeight = FontWeight.SemiBold) },
+                                text = { Text("Изменить сведения о треке", color = textColor, fontWeight = FontWeight.Medium) },
                                 leadingIcon = { Icon(Icons.Filled.Edit, null, tint = primaryColor) },
                                 onClick = { showMoreMenu = false; onEditTagsClick() }
                             )
@@ -421,7 +421,7 @@ fun FullScreenPlayerOverlay(
                             track.title,
                             color = textColor,
                             fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             modifier = Modifier.basicMarquee()
                         )
@@ -460,7 +460,7 @@ fun FullScreenPlayerOverlay(
                             Text(
                                 if (loopPointAMs != null) "A: ${formatMillis(loopPointAMs)}" else "Точка A",
                                 color = if (loopPointAMs != null) primaryColor else textColor,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.Medium,
                                 fontSize = 12.sp
                             )
                         }
@@ -468,7 +468,7 @@ fun FullScreenPlayerOverlay(
                             Text(
                                 if (loopPointBMs != null) "B: ${formatMillis(loopPointBMs)}" else "Точка B",
                                 color = if (loopPointBMs != null) primaryColor else textColor,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.Medium,
                                 fontSize = 12.sp
                             )
                         }
@@ -577,7 +577,7 @@ fun FullScreenPlayerOverlay(
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(speedText, color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(speedText, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -709,7 +709,7 @@ fun SpeedPitchSheet(
             ) {
                 Text("Скорость и Питч", color = textColor, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 TextButton(onClick = { onSpeedPitchChange(1.0f, 1.0f) }) {
-                    Text("Сбросить", color = primaryColor, fontWeight = FontWeight.Bold)
+                    Text("Сбросить", color = primaryColor, fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -728,7 +728,7 @@ fun SpeedPitchSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Скорость", color = textColor.copy(0.8f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Скорость", color = textColor.copy(0.8f), fontWeight = FontWeight.Medium, fontSize = 14.sp)
                     Text(String.format(Locale.US, "%.1fx", speed), color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -756,7 +756,7 @@ fun SpeedPitchSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Питч", color = textColor.copy(0.8f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Питч", color = textColor.copy(0.8f), fontWeight = FontWeight.Medium, fontSize = 14.sp)
                     Text(String.format(Locale.US, "%.1fst", pitch), color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -934,8 +934,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         Icon(Icons.Filled.MusicNote, null, tint = primaryColor, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("ТЕКСТ ПЕСНИ", color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                            Text(track.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("ТЕКСТ ПЕСНИ", color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
+                            Text(track.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         IconButton(onClick = onClose, modifier = Modifier.size(34.dp)) {
                             Icon(Icons.Filled.Close, "Закрыть", tint = Color.White.copy(alpha = 0.8f))
@@ -951,14 +951,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         color = Color.White,
                         fontSize = 21.sp,
                         lineHeight = 28.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(track.artist, color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text("Открывается…", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Открывается…", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             } else {
@@ -1007,7 +1007,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         modifier = Modifier.background(surfaceColor)
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Лупер по тексту", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Лупер по тексту", color = Color.White, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.Loop, null, tint = primaryColor) },
                             onClick = {
                                 showLyricsMenu = false
@@ -1017,7 +1017,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Обновить текст", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                            text = { Text("Обновить текст", color = Color.White, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.CloudDownload, null, tint = primaryColor) },
                             onClick = {
                                 showLyricsMenu = false
@@ -1046,7 +1046,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         loopStartLineIdx == null -> "Нажми на начальную строку фрагмента"
                         else -> "Теперь нажми на конечную строку"
                     }
-                    Text(hintText, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text(hintText, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     TextButton(
                         onClick = {
                             isLyricLoopSelectionMode = false
@@ -1066,7 +1066,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = primaryColor)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Загружаем текст...", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("Загружаем текст...", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                     }
                 } else if (lyricsList.isEmpty()) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
@@ -1081,7 +1081,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         ) {
                             Icon(Icons.Filled.CloudDownload, null, tint = Color.Black, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Найти текст", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text("Найти текст", color = Color.Black, fontWeight = FontWeight.Medium)
                         }
                     }
                 } else {
@@ -1200,7 +1200,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                                 withStyle(
                                                     SpanStyle(
                                                         color = if (isWordActive) primaryColor else Color.White.copy(alpha = 0.5f),
-                                                        fontWeight = if (isWordActive) FontWeight.Black else FontWeight.Bold
+                                                        fontWeight = if (isWordActive) FontWeight.Black else FontWeight.Medium
                                                     )
                                                 ) { append(word.text) }
                                             }
@@ -1216,7 +1216,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             text = line.text,
                                             color = if (isInSelectedLoop) primaryColor else Color.White.copy(alpha = if (activeLine) 1f else rawAlpha),
                                             fontSize = 22.sp,
-                                            fontWeight = if (activeLine || isInSelectedLoop) FontWeight.Black else FontWeight.Bold,
+                                            fontWeight = if (activeLine || isInSelectedLoop) FontWeight.Black else FontWeight.Medium,
                                             lineHeight = 30.sp,
                                             modifier = Modifier.fillMaxWidth().blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
@@ -1281,7 +1281,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(track.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(track.title, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${track.artist} • ${formatMillis(currentPosMs)}", color = Color.White.copy(0.65f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -1411,14 +1411,14 @@ fun CurvedSleepTimerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Остановить после конца трека", color = textColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Остановить после конца трека", color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Switch(checked = stopEndTrack, onCheckedChange = { stopEndTrack = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = primaryColor))
                 }
             }
         },
         confirmButton = {
             Button(onClick = { onApplyTimer(selectedMinutes, stopEndTrack) }, shape = RoundedCornerShape(50), colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
-                Text("Запустить", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text("Запустить", color = Color.Black, fontWeight = FontWeight.Medium)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = textColor.copy(0.7f)) } }

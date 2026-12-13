@@ -136,7 +136,7 @@ fun YouTubeMusicScreen(
                             TrackCoverThumb(dummyTrack, expressiveShape, primaryColor, 50)
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(ytTrack.title, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(ytTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val durStr = if (ytTrack.durationMs > 0L) " • ${formatDuration(ytTrack.durationMs)}" else ""
                                 Text("${ytTrack.artist}$durStr", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                             }
@@ -249,7 +249,7 @@ fun SoundCloudScreen(
                     ) {
                         Icon(Icons.Filled.Download, null, tint = Color.Black, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Скачать", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Скачать", color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 13.sp)
                     }
                 }
 
@@ -266,7 +266,7 @@ fun SoundCloudScreen(
                         Text(
                             "Скачано $downloadPlaylistCurrent из $downloadPlaylistTotal треков",
                             color = textColor,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 13.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -287,10 +287,10 @@ fun SoundCloudScreen(
                     TrackCoverThumb(plCoverTrack, expressiveShape, primaryColor, 72)
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text("Автор: ${pl.author}", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("Автор: ${pl.author}", color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                         Text("Треков: ${currentPlTracks.size} из ${pl.trackCount}", color = textColor.copy(0.6f), fontSize = 12.sp)
                         if (isLoadingPlaylistTracks) {
-                            Text("Загружаем все треки...", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Загружаем все треки...", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -308,7 +308,7 @@ fun SoundCloudScreen(
                     TrackCoverThumb(dummyTrack, expressiveShape, primaryColor, 48)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(scTrack.title, color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(scTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${scTrack.artist} • ${formatDuration(scTrack.durationMs)}", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                     }
                     IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(36.dp)) {
@@ -376,7 +376,7 @@ fun SoundCloudScreen(
                 Text(
                     "«$downloadingPlaylistTitle»: скачано $downloadPlaylistCurrent из $downloadPlaylistTotal треков",
                     color = textColor,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -457,7 +457,7 @@ fun SoundCloudScreen(
                                 TrackCoverThumb(plCoverTrack, expressiveShape, primaryColor, 52)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(pl.title, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(pl.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${pl.author} • ${pl.trackCount} треков", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                                 }
                                 IconButton(onClick = { onDownloadScPlaylist(pl) }, modifier = Modifier.size(38.dp)) {
@@ -492,7 +492,7 @@ fun SoundCloudScreen(
                                 TrackCoverThumb(dummyTrack, expressiveShape, primaryColor, 50)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(scTrack.title, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(scTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${scTrack.artist} • ${formatDuration(scTrack.durationMs)}", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                                 }
                                 IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(36.dp)) {

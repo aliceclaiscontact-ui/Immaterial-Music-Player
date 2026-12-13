@@ -135,7 +135,7 @@ fun SettingsCategoryItem(
                 verticalArrangement = Arrangement.spacedBy(3.dp),
                 horizontalAlignment = Alignment.Start
             ) {
-                Text(title, color = textColor, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, color = textColor, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
@@ -154,7 +154,7 @@ fun SettingsCategoryItem(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.Start) {
-                Text(title, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text(subtitle, color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Start)
             }
             Spacer(Modifier.width(6.dp))
@@ -220,22 +220,22 @@ fun SettingsAndThemeEditor(
                     contentPadding = PaddingValues(start = 0.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
                     }
-                    item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.ColorLens, stringResource(R.string.settings_interface_themes), stringResource(R.string.settings_colors_appearance), textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
                     }
-                    item { Text(stringResource(R.string.settings_section_playback), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_playback), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_sound_equalizer), stringResource(R.string.settings_fade_eq_bass), textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true)
                     }
                     item {
                         SettingsCategoryItem(Icons.Filled.Animation, stringResource(R.string.settings_animations), stringResource(R.string.settings_wave_progress_text_focus), textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
                     }
-                    item { Text(stringResource(R.string.settings_section_library), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                    item { Text(stringResource(R.string.settings_section_library), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.FolderSpecial, stringResource(R.string.settings_library_folders), stringResource(R.string.settings_music_folders_filter), textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
                     }
@@ -282,7 +282,7 @@ fun SettingsAndThemeEditor(
                                 YouTubeMusicLogoBadge(46)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column {
-                                    Text("YouTube Music", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Text("YouTube Music", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                                     Text(stringResource(R.string.settings_catalog_without_subscription), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                             }
@@ -318,7 +318,7 @@ fun SettingsAndThemeEditor(
                                 SoundCloudLogoBadge(46)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column {
-                                    Text("SoundCloud", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Text("SoundCloud", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                                     Text(stringResource(R.string.settings_search_tracks_download_playlists), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                             }
@@ -348,7 +348,7 @@ fun SettingsAndThemeEditor(
                                 Text(
                                     "Чтобы изменить систему стриминга, нужно перезапустить приложение.",
                                     color = textColor,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp
                                 )
                                 Button(
@@ -378,7 +378,7 @@ fun SettingsAndThemeEditor(
                     item {
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                 Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
@@ -392,7 +392,7 @@ fun SettingsAndThemeEditor(
                         }
                     }
                     item {
-                        Text("Папки с музыкой на устройстве (${foldersMap.size})", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("Папки с музыкой на устройстве (${foldersMap.size})", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                         Text(stringResource(R.string.settings_disable_folders_hint), color = textColor.copy(0.6f), fontSize = 12.sp)
                     }
                     items(foldersMap.keys.toList()) { folderPath ->
@@ -405,7 +405,7 @@ fun SettingsAndThemeEditor(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(folderName, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(folderName, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("$folderPath • ${list.size} аудио", color = textColor.copy(0.55f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Switch(checked = isEnabled, onCheckedChange = { onToggleFolderExclusion(folderPath) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = primaryColor))
@@ -454,7 +454,7 @@ fun SettingsAndThemeEditor(
                                         label,
                                         color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor.copy(0.78f),
                                         fontSize = 13.sp,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium
                                     )
                                 }
                             }
@@ -470,10 +470,10 @@ fun SettingsAndThemeEditor(
                             verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(stringResource(R.string.settings_color_scheme), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_color_scheme), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                                 Text(stringResource(R.string.settings_theme_mode_accent_description), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
-                            Text(stringResource(R.string.settings_theme_mode), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.settings_theme_mode), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             val modes = listOf(
                                 Triple(stringResource(R.string.theme_dark), ThemeMode.DARK, 0xFF15191D),
                                 Triple(stringResource(R.string.theme_light), ThemeMode.LIGHT, 0xFFF4F6F5),
@@ -495,7 +495,7 @@ fun SettingsAndThemeEditor(
                                             ) {
                                                 Box(Modifier.size(15.dp).clip(CircleShape).background(if (mode == ThemeMode.LIGHT || mode == ThemeMode.ADAPTIVE_LIGHT) Color(0xFFE6ECEA) else Color(0xFF222A2D)).border(1.dp, textColor.copy(0.2f), CircleShape))
                                                 Spacer(Modifier.width(8.dp))
-                                                Text(label, color = if (selected) primaryColor else textColor, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                                Text(label, color = if (selected) primaryColor else textColor, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium, maxLines = 1)
                                                 if (selected) {
                                                     Spacer(Modifier.weight(1f))
                                                     Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(20.dp))
@@ -507,7 +507,7 @@ fun SettingsAndThemeEditor(
                                 }
                             }
                             Spacer(Modifier.height(2.dp))
-                            Text(stringResource(R.string.settings_accent_color), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.settings_accent_color), color = textColor.copy(0.82f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 items(presets) { (name, hex) ->
                                     val selected = themeConfig.primaryHex == hex
@@ -538,7 +538,7 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     val previewColor = Color(customRed.toInt(), customGreen.toInt(), customBlue.toInt())
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                        Text(stringResource(R.string.settings_custom_color), color = textColor, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.settings_custom_color), color = textColor, fontWeight = FontWeight.Medium)
                                         Box(Modifier.size(30.dp).clip(CircleShape).background(previewColor).border(1.dp, textColor.copy(0.2f), CircleShape))
                                     }
                                     Text(stringResource(R.string.color_red), color = textColor.copy(0.65f), fontSize = 12.sp)
@@ -555,7 +555,7 @@ fun SettingsAndThemeEditor(
                                         shape = RoundedCornerShape(16.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                                         modifier = Modifier.fillMaxWidth()
-                                    ) { Text(stringResource(R.string.settings_apply_color), color = Color.Black, fontWeight = FontWeight.Bold) }
+                                    ) { Text(stringResource(R.string.settings_apply_color), color = Color.Black, fontWeight = FontWeight.Medium) }
                                 }
                             }
                         }
@@ -570,7 +570,7 @@ fun SettingsAndThemeEditor(
                                     .padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text(stringResource(R.string.settings_theme_transfer), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_theme_transfer), color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                                 Text(
                                     stringResource(R.string.settings_theme_transfer_description),
                                     color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 17.sp
@@ -579,12 +579,12 @@ fun SettingsAndThemeEditor(
                                     OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                                         Icon(Icons.Filled.FileUpload, null, tint = primaryColor)
                                         Spacer(Modifier.width(7.dp))
-                                        Text(stringResource(R.string.settings_export), color = textColor, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.settings_export), color = textColor, fontWeight = FontWeight.Medium)
                                     }
                                     OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                                         Icon(Icons.Filled.FileDownload, null, tint = primaryColor)
                                         Spacer(Modifier.width(7.dp))
-                                        Text(stringResource(R.string.settings_import), color = textColor, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.settings_import), color = textColor, fontWeight = FontWeight.Medium)
                                     }
                                 }
                             }
@@ -641,7 +641,7 @@ fun SettingsAndThemeEditor(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(stringResource(R.string.settings_fade), color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(stringResource(R.string.settings_fade), color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text(stringResource(R.string.settings_fade_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Text(if (crossfadeSec.toInt() == 0) stringResource(R.string.common_off) else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
@@ -665,7 +665,7 @@ fun SettingsAndThemeEditor(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("5-полосный эквалайзер", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text("5-полосный эквалайзер", color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text(stringResource(R.string.settings_audio_processing_realtime), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
@@ -692,8 +692,8 @@ fun SettingsAndThemeEditor(
                                     pair.forEach { (label, value, onChange) ->
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                                Text(label, color = textColor.copy(0.8f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                                Text("${if (value >= 0) "+" else ""}${value.toInt()} дБ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Text(label, color = textColor.copy(0.8f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                                Text("${if (value >= 0) "+" else ""}${value.toInt()} дБ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                             }
                                             Slider(
                                                 value = value,
@@ -709,8 +709,8 @@ fun SettingsAndThemeEditor(
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(stringResource(R.string.settings_bass_boost), color = textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text("${bassBoostLevel.toInt()}%", color = primaryColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_bass_boost), color = textColor, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                    Text("${bassBoostLevel.toInt()}%", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 12.sp)
                                 }
                                 Slider(
                                     value = bassBoostLevel,
@@ -745,7 +745,7 @@ fun SettingsAndThemeEditor(
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.settings_progress_wave), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(stringResource(R.string.settings_progress_wave), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                     Text(stringResource(R.string.settings_progress_wave_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(
@@ -759,7 +759,7 @@ fun SettingsAndThemeEditor(
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.settings_lyrics_text_effect), color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(stringResource(R.string.settings_lyrics_text_effect), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                     Text("Motion Blur и плавная смена фокуса между строками, как в Apple Music", color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Switch(

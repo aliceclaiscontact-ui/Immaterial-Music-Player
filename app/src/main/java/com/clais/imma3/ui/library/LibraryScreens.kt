@@ -306,7 +306,7 @@ fun CleanHeaderLayout(
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Text(title, color = textColor, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(subtitle, color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(subtitle, color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
@@ -328,7 +328,7 @@ fun CleanHeaderLayout(
                                 Text(
                                     if (isContextPlaying) "Пауза" else if (isContextActive) "Продолжить" else "Играть",
                                     color = Color.Black,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.Medium,
                                     fontSize = 16.sp
                                 )
                             }
@@ -428,7 +428,7 @@ fun AppleMusicArtistScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(artistName, color = textColor, fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Исполнитель • ${context.resources.getQuantityString(R.plurals.track_count, artistTracks.size, artistTracks.size)}", color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Исполнитель • ${context.resources.getQuantityString(R.plurals.track_count, artistTracks.size, artistTracks.size)}", color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
@@ -439,7 +439,7 @@ fun AppleMusicArtistScreen(
                         }, contentAlignment = Alignment.Center) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Icon(if (isArtistPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (isArtistPlaying) "Пауза" else "Играть", tint = Color.Black, modifier = Modifier.size(24.dp))
-                                Text(if (isArtistPlaying) "Пауза" else "Играть", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(if (isArtistPlaying) "Пауза" else "Играть", color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                             }
                         }
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable { showSearchBar = !showSearchBar }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, "Поиск треков", tint = textColor, modifier = Modifier.size(24.dp)) }
@@ -474,7 +474,7 @@ fun AppleMusicArtistScreen(
                                 selectedTrackIds.addAll(artistTracks.map { it.id })
                             }
                         }) {
-                            Text(if (selectedTrackIds.size == artistTracks.size) "Снять всё" else "Выбрать всё", color = primaryColor, fontWeight = FontWeight.Bold)
+                            Text(if (selectedTrackIds.size == artistTracks.size) "Снять всё" else "Выбрать всё", color = primaryColor, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -524,7 +524,7 @@ fun AppleMusicArtistScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Выбрано: ${selectedTrackIds.size}", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("Выбрано: ${selectedTrackIds.size}", color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { selectedTrackIds.clear() }) {
                             Text("Отмена", color = textColor.copy(0.7f))
@@ -538,7 +538,7 @@ fun AppleMusicArtistScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                             shape = RoundedCornerShape(50)
                         ) {
-                            Text("В плейлист", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text("В плейлист", color = Color.Black, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -734,7 +734,7 @@ fun LibraryScreen(
                         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, modifier = Modifier.background(surfaceColor)) {
                             TrackSortMode.entries.forEach { mode ->
                                 DropdownMenuItem(
-                                    text = { Text(mode.label, color = if (sortMode == mode) primaryColor else textColor, fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(mode.label, color = if (sortMode == mode) primaryColor else textColor, fontWeight = FontWeight.Medium) },
                                     onClick = {
                                         sortMode = mode
                                         showSortMenu = false
@@ -787,7 +787,7 @@ fun LibraryScreen(
                             label,
                             color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
                             fontSize = 13.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -851,7 +851,7 @@ fun LibraryScreen(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Новый плейлист", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text("Новый плейлист", color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                 Text("Своя музыка, свой порядок", color = textColor.copy(0.62f), fontSize = 12.sp)
                             }
                             Icon(Icons.Filled.ArrowForward, null, tint = primaryColor)
@@ -914,7 +914,7 @@ fun LibraryScreen(
                                                 pl.name,
                                                 modifier = Modifier.weight(1f),
                                                 color = textColor,
-                                                fontWeight = FontWeight.Bold,
+                                                fontWeight = FontWeight.Medium,
                                                 fontSize = 14.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
@@ -985,7 +985,7 @@ fun LibraryScreen(
                                     Spacer(modifier = Modifier.width(14.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(album, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(album, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${albumTrackList.firstOrNull()?.artist ?: ""} • ${albumTrackList.size} тр.", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
@@ -1012,7 +1012,7 @@ fun LibraryScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Выбрано: ${selectedTrackIds.size}", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("Выбрано: ${selectedTrackIds.size}", color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { selectedTrackIds.clear() }) {
                             Text("Отмена", color = textColor.copy(0.7f), fontSize = 13.sp)
@@ -1027,7 +1027,7 @@ fun LibraryScreen(
                             shape = RoundedCornerShape(50),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                         ) {
-                            Text("В плейлист", color = Color.Black, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text("В плейлист", color = Color.Black, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                 }

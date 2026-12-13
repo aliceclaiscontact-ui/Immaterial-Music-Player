@@ -138,7 +138,7 @@ fun EditPlaylistDialog(
         },
         confirmButton = {
             Button(onClick = { onSave(name.trim(), desc.trim(), effectiveCover) }, colors = ButtonDefaults.buttonColors(containerColor = primaryColor), shape = RoundedCornerShape(50)) {
-                Text("Сохранить", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text("Сохранить", color = Color.Black, fontWeight = FontWeight.Medium)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = textColor.copy(0.7f)) } }
@@ -181,7 +181,7 @@ fun EditTrackTagsDialog(
                 item {
                     Box(modifier = Modifier.size(96.dp).clip(expressiveShape).background(primaryColor.copy(0.2f)).border(1.dp, primaryColor, expressiveShape).clickable { onPickCoverClick() }, contentAlignment = Alignment.Center) {
                         if (coverBitmap != null) Image(coverBitmap.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor); Text("Обложка", color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        else Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor); Text("Обложка", color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Medium) }
                     }
                 }
                 item { OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Название трека") }, singleLine = true, shape = cardShape, modifier = Modifier.fillMaxWidth()) }
@@ -192,7 +192,7 @@ fun EditTrackTagsDialog(
         },
         confirmButton = {
             Button(onClick = { onSave(title.trim(), artist.trim(), album.trim(), effectiveCoverUri, lyrics.ifBlank { null }) }, shape = RoundedCornerShape(50), colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
-                Text("Сохранить", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text("Сохранить", color = Color.Black, fontWeight = FontWeight.Medium)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = textColor.copy(0.7f)) } }
@@ -247,7 +247,7 @@ fun QueueManagementSheet(
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Очередь", color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("Очередь", color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Medium)
                     Text(
                         when (upcomingEntries.size) {
                             0 -> "Нет следующих треков"
@@ -273,8 +273,8 @@ fun QueueManagementSheet(
                     TrackCoverThumb(currentTrack, RoundedCornerShape(14.dp), primaryColor, 46)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("СЕЙЧАС ИГРАЕТ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        Text(currentTrack.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("СЕЙЧАС ИГРАЕТ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
+                        Text(currentTrack.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(currentTrack.artist, color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.Filled.Equalizer, null, tint = primaryColor, modifier = Modifier.size(24.dp))
@@ -283,7 +283,7 @@ fun QueueManagementSheet(
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Следующие треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text("Следующие треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
@@ -293,7 +293,7 @@ fun QueueManagementSheet(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Filled.QueueMusic, null, tint = primaryColor.copy(0.86f), modifier = Modifier.size(52.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Очередь пока пуста", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Очередь пока пуста", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                         Text("Добавленные треки появятся здесь", color = textColor.copy(0.60f), fontSize = 12.sp)
                     }
                 }
@@ -344,7 +344,7 @@ fun QueueManagementSheet(
                             Spacer(Modifier.width(11.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    track.title, color = textColor, fontWeight = FontWeight.SemiBold,
+                                    track.title, color = textColor, fontWeight = FontWeight.Medium,
                                     fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
