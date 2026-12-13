@@ -615,7 +615,7 @@ object YouTubeMusicClient {
         var totalBytes = -1L
         var attempt = 0
 
-        try {
+        return try {
             while (attempt++ < 64) {
                 val requestedEnd = offset + 512L * 1024L - 1L
                 val connection = (URL(stream.url).openConnection() as HttpURLConnection).apply {
