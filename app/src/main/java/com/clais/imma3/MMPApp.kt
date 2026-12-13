@@ -611,6 +611,7 @@ fun MMPApp(
                 Player.STATE_READY, Player.STATE_BUFFERING -> {
                     // ExoPlayer supports seeking while buffering. Do not restart URL
                     // extraction for a seek; that adds a needless network delay.
+                    PlayerBridge.seekRequestedAtMs = SystemClock.elapsedRealtime()
                     exoPlayer.seekTo(clamped)
                 }
                 Player.STATE_IDLE, Player.STATE_ENDED -> {

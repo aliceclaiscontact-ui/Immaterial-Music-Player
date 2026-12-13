@@ -35,6 +35,7 @@ object PlayerBridge {
     var currentBitmap: Bitmap? = null
     var isPlaying: Boolean = false
     var currentPositionMs: Long = 0L
+    @Volatile var seekRequestedAtMs: Long = 0L
     var durationMs: Long = 0L
     var isShuffleEnabled: Boolean = false
     var repeatModeOrdinal: Int = 0
@@ -174,6 +175,24 @@ class MediaPlaybackService : MediaSessionService() {
 
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int
+            ) {
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                    val requestedAt = PlayerBridge.seekRequestedAtMs
+                    if (requestedAt > 0L) {
+                        val elapsed = android.os.SystemClock.elapsedRealtime() - requestedAt
+                        android.util.Log.i(
+                            "PlaybackTiming",
+                            "Seek completed in ${elapsed}ms; from=${oldPosition.positionMs}ms, to=${newPosition.positionMs}ms"
+                        )
+                        PlayerBridge.seekRequestedAtMs = 0L
+                    }
+                }
+                updateWidgetState()
+            }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_BUFFERING -> {
