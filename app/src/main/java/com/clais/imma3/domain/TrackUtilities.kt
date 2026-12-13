@@ -381,9 +381,20 @@ fun extractDominantColor(bitmap: Bitmap?, fallbackHex: Long): Long {
 }
 
 private fun splitLyricBackgroundVocal(text: String): Pair<String, String?> {
-    val vocalPattern = Regex("""\([^)]{1,}\)""")
-    val vocals = vocalPattern.findAll(text).map { it.value.trim() }.toList()
-    val main = text.replace(vocalPattern, "").replace(Regex("""\s{2,}"""), " ").trim()
+    val vocalPattern = Regex("""\(([^()]*)\)""")
+    val vocals = vocalPattern.findAll(text).map { it.groupValues[1].trim() }
+        .filter { it.isNotBlank() }.toList()
+    // Parenthetical backing vocals are rendered on their own line. Remove the
+    // punctuation separator left beside them as well, otherwise "(pony), boy"
+    // becomes ", boy" and can produce doubled commas after normalization.
+    val main = text.replace(vocalPattern, " ")
+        .replace(Regex("""\s+([,，])"""), "$1")
+        .replace(Regex("""([,，])\s*([,，])+"""), "$1")
+        .replace(Regex("""\s{2,}"""), " ")
+        .trim()
+        .trimStart(',', '，')
+        .replace(Regex("""\s+"""), " ")
+        .trim()
     return main to vocals.takeIf { it.isNotEmpty() }?.joinToString(" ")
 }
 
