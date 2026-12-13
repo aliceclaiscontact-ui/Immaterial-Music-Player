@@ -9,6 +9,9 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -142,16 +145,38 @@ fun CleanHeaderLayout(
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
-    val artworkKey = remember(customCoverUri, tracks) {
-        customCoverUri?.let { "custom:$it" }
-            ?: tracks.joinToString("|") { trackStableKey(it) }
+    val artistPrefs = remember { context.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
+    val artistPhotoPrefKey = remember(title) { "artist_photo:${normalizeArtistIdentity(title)}" }
+    var userArtistPhotoUri by remember(title) {
+        mutableStateOf(if (isArtistPage) artistPrefs.getString(artistPhotoPrefKey, null) else null)
     }
-    var heroBitmap by remember(artworkKey) { mutableStateOf<Bitmap?>(null) }
+    var showArtistPhotoMenu by remember { mutableStateOf(false) }
+    val artistPhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (error: Exception) {
+                android.util.Log.w("ArtistArtwork", "Could not persist artist photo permission", error)
+            }
+            userArtistPhotoUri = uri.toString()
+            artistPrefs.edit().putString(artistPhotoPrefKey, userArtistPhotoUri).apply()
+        }
+    }
+    val artworkKey = remember(customCoverUri, tracks, isArtistPage, title) {
+        when {
+            customCoverUri != null -> "custom:$customCoverUri"
+            isArtistPage -> "artist:${normalizeArtistIdentity(title)}:" + tracks.joinToString("|") { trackStableKey(it) }
+            else -> tracks.joinToString("|") { trackStableKey(it) }
+        }
+    }
+    var heroBitmap by remember(artworkKey, userArtistPhotoUri) { mutableStateOf<Bitmap?>(null) }
     val isContextActive = currentTrack != null && tracks.any { it.id == currentTrack.id }
     val isContextPlaying = isContextActive && isPlaying
 
-    LaunchedEffect(artworkKey) {
-        if (customCoverUri != null) {
+    LaunchedEffect(artworkKey, userArtistPhotoUri) {
+        if (isArtistPage) {
+            loadArtistArtwork(context, title, tracks, userArtistPhotoUri)?.let { heroBitmap = it }
+        } else if (customCoverUri != null) {
             loadBitmapFromUriOrHttp(context, customCoverUri, 512)?.let { heroBitmap = it }
         } else {
             for (trk in tracks) {
@@ -231,6 +256,41 @@ fun CleanHeaderLayout(
                             .size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
                     ) {
                         Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp))
+                    }
+                    if (isArtistPage) {
+                        Box(Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 12.dp)) {
+                            IconButton(
+                                onClick = { showArtistPhotoMenu = true },
+                                modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
+                            ) {
+                                Icon(Icons.Filled.Edit, "Изменить фото артиста", tint = primaryColor, modifier = Modifier.size(20.dp))
+                            }
+                            DropdownMenu(
+                                expanded = showArtistPhotoMenu,
+                                onDismissRequest = { showArtistPhotoMenu = false },
+                                modifier = Modifier.background(surfaceColor)
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Выбрать фото", color = textColor) },
+                                    leadingIcon = { Icon(Icons.Filled.AddPhotoAlternate, null, tint = primaryColor) },
+                                    onClick = {
+                                        showArtistPhotoMenu = false
+                                        artistPhotoPicker.launch(arrayOf("image/*"))
+                                    }
+                                )
+                                if (!userArtistPhotoUri.isNullOrBlank()) {
+                                    DropdownMenuItem(
+                                        text = { Text("Удалить своё фото", color = textColor) },
+                                        leadingIcon = { Icon(Icons.Filled.Delete, null, tint = textColor) },
+                                        onClick = {
+                                            showArtistPhotoMenu = false
+                                            userArtistPhotoUri = null
+                                            artistPrefs.edit().remove(artistPhotoPrefKey).apply()
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (onEditPlaylistClick != null) {
                         IconButton(

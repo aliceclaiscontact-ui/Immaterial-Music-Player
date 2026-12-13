@@ -262,6 +262,90 @@ suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withCo
     } catch (_: Throwable) { null } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release thumbnail metadata retriever", error); Unit } }
 }
 
+suspend fun loadArtistArtwork(
+    context: Context,
+    artistName: String,
+    artistTracks: List<Track>,
+    userPhotoUri: String? = null
+): Bitmap? = withContext(Dispatchers.IO) {
+    if (!userPhotoUri.isNullOrBlank()) {
+        loadBitmapFromUriOrHttp(context, userPhotoUri, 768)?.let { return@withContext it }
+    }
+
+    val normalizedName = normalizeArtistIdentity(artistName)
+    if (normalizedName.isBlank()) return@withContext null
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(normalizedName.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+    val cacheFile = File(context.cacheDir, "artist-artwork/$digest.jpg")
+    if (cacheFile.isFile && cacheFile.length() > 0L) {
+        try {
+            val cachedBytes = cacheFile.readBytes()
+            decodeSampledBitmap(cachedBytes, 768)?.let { return@withContext it }
+        } catch (error: Throwable) {
+            Log.w("ArtistArtwork", "Cached artist image could not be read", error)
+        }
+    }
+
+    // Deezer's public artist search is only accepted for an exact normalized name match.
+    try {
+        val query = java.net.URLEncoder.encode(artistName, "UTF-8")
+        val apiUrl = URL("https://api.deezer.com/search/artist?q=$query&limit=25")
+        val connection = (apiUrl.openConnection() as HttpURLConnection).apply {
+            connectTimeout = 6500
+            readTimeout = 6500
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Imma3/1.1 Android")
+            setRequestProperty("Accept", "application/json")
+        }
+        val response = try {
+            if (connection.responseCode in 200..299) {
+                connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } else {
+                ""
+            }
+        } finally {
+            connection.disconnect()
+        }
+        val artists = org.json.JSONObject(response).optJSONArray("data")
+        if (artists != null) {
+            val exactMatches = (0 until artists.length()).mapNotNull { index ->
+                artists.optJSONObject(index)?.takeIf {
+                    normalizeArtistIdentity(it.optString("name")) == normalizedName
+                }
+            }
+            val deezerPhoto = exactMatches
+                .sortedByDescending { it.optLong("nb_fan", 0L) }
+                .firstNotNullOfOrNull { it.optString("picture_xl").takeIf(String::isNotBlank) }
+            if (!deezerPhoto.isNullOrBlank()) {
+                val bitmap = loadBitmapFromUriOrHttp(context, deezerPhoto, 768)
+                if (bitmap != null) {
+                    try {
+                        cacheFile.parentFile?.mkdirs()
+                        cacheFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                    } catch (error: Throwable) {
+                        Log.w("ArtistArtwork", "Could not cache Deezer artist image", error)
+                    }
+                    return@withContext bitmap
+                }
+            }
+        }
+    } catch (error: Throwable) {
+        Log.w("ArtistArtwork", "Deezer artist lookup failed for exact artist name", error)
+    }
+
+    // Fallback: use artwork from the album with the most tracks by this artist.
+    val albumGroup = artistTracks
+        .filter { it.album.isNotBlank() && it.album != "<unknown>" }
+        .groupBy { normalizeArtistIdentity(it.album) }
+        .maxByOrNull { it.value.size }
+        ?.value
+    val fallbackTrack = albumGroup?.firstOrNull { !it.customCoverUri.isNullOrBlank() }
+        ?: albumGroup?.firstOrNull()
+        ?: selectArtistCoverTrack(artistTracks)
+    fallbackTrack?.let { loadTrackThumbnail(context, it) }
+}
+
 suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetadata = withContext(Dispatchers.IO) {
     val isHttpStream = track.uri.scheme?.startsWith("http") == true
     val retriever = MediaMetadataRetriever()
