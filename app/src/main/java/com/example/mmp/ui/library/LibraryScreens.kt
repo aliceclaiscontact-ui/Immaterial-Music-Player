@@ -357,7 +357,7 @@ fun AppleMusicArtistScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(artistName, color = textColor, fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Исполнитель • ${artistTracks.size} треков", color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Исполнитель • ${context.resources.getQuantityString(R.plurals.track_count, artistTracks.size, artistTracks.size)}", color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
@@ -508,6 +508,7 @@ fun LibraryScreen(
     albumRepeatEnabled: Boolean = false,
     onToggleAlbumRepeat: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     var category by remember { mutableIntStateOf(0) }
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -523,7 +524,7 @@ fun LibraryScreen(
         }
         CleanHeaderLayout(
             title = openedArtist,
-            subtitle = "Исполнитель • ${artistTracks.size} треков",
+            subtitle = "Исполнитель • ${context.resources.getQuantityString(R.plurals.track_count, artistTracks.size, artistTracks.size)}",
             tracks = artistTracks,
             customCoverUri = null,
             primaryColor = primaryColor,
@@ -549,7 +550,7 @@ fun LibraryScreen(
     if (openedPlaylist != null) {
         val currentPl = playlists.find { it.name == openedPlaylist.name } ?: openedPlaylist
         val plTracks = remember(currentPl, tracks) { resolvePlaylistTracks(currentPl, tracks) }
-        CleanHeaderLayout(currentPl.name, if (currentPl.description.isNotBlank()) currentPl.description else "Плейлист • ${plTracks.size} треков", plTracks, currentPl.coverUri, primaryColor, textColor, surfaceColor, bgColor, expressiveShape, currentTrack, isPlaying, isShuffleEnabled, { onSetOpenedPlaylist(null) }, { onEditPlaylist(currentPl) }, onPlayContext, onTogglePlay, onToggleShuffle, onAddTrackToPlaylistClick, onAddMultipleTracksToPlaylist, { onOpenPlaylistTrackPicker(currentPl) }, { onToggleTrackInPlaylist(currentPl, it) })
+        CleanHeaderLayout(currentPl.name, if (currentPl.description.isNotBlank()) currentPl.description else "Плейлист • ${context.resources.getQuantityString(R.plurals.track_count, plTracks.size, plTracks.size)}", plTracks, currentPl.coverUri, primaryColor, textColor, surfaceColor, bgColor, expressiveShape, currentTrack, isPlaying, isShuffleEnabled, { onSetOpenedPlaylist(null) }, { onEditPlaylist(currentPl) }, onPlayContext, onTogglePlay, onToggleShuffle, onAddTrackToPlaylistClick, onAddMultipleTracksToPlaylist, { onOpenPlaylistTrackPicker(currentPl) }, { onToggleTrackInPlaylist(currentPl, it) })
         return
     }
 
@@ -784,7 +785,7 @@ fun LibraryScreen(
                         ) {
                             Column {
                                 Text("ТВОЯ КОЛЛЕКЦИЯ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                                Text("${filteredPlaylists.size} плейлистов", color = textColor.copy(0.58f), fontSize = 12.sp)
+                                Text(context.resources.getQuantityString(R.plurals.playlist_count, filteredPlaylists.size, filteredPlaylists.size), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                             Icon(Icons.Filled.GridView, null, tint = textColor.copy(0.5f), modifier = Modifier.size(20.dp))
                         }
@@ -845,7 +846,7 @@ fun LibraryScreen(
                                             }
                                         }
                                         Text(
-                                            "$plCount треков",
+                                            context.resources.getQuantityString(R.plurals.track_count, plCount, plCount),
                                             modifier = Modifier.fillMaxWidth(),
                                             color = textColor.copy(0.68f),
                                             fontSize = 12.sp,
@@ -879,7 +880,7 @@ fun LibraryScreen(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(artist, color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("${artistTrackList.size} треков", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(context.resources.getQuantityString(R.plurals.track_count, artistTrackList.size, artistTrackList.size), color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
                             }

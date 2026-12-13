@@ -130,7 +130,7 @@ fun MMPApp(
             }
         }
     }
-    var savedScTracks by remember { mutableStateOf<List<Track>>(StorageHelper.loadSoundCloudTracks(prefs)) }
+    var savedOnlineTracks by remember { mutableStateOf<List<Track>>(StorageHelper.loadSoundCloudTracks(prefs)) }
     var likedScTracks by remember {
         val rawLiked = prefs.getString("liked_sc_tracks_v1", null)
         val likedIds = rawLiked.orEmpty().split(',')
@@ -1137,7 +1137,7 @@ fun MMPApp(
         try { if (!powerManager.isIgnoringBatteryOptimizations(context.packageName)) { context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply { data = Uri.parse("package:${context.packageName}") }) } } catch (_: Throwable) {}
     }
 
-    val allMergedTracks = remember(deviceTracks, savedScTracks) { (deviceTracks + savedScTracks).distinctBy { it.filePath.ifBlank { it.id.toString() } } }
+    val allMergedTracks = remember(deviceTracks, savedOnlineTracks) { (deviceTracks + savedOnlineTracks).distinctBy { it.filePath.ifBlank { it.id.toString() } } }
 
     val onPrimaryColor = if (primaryColor.luminance() > 0.45f) Color.Black else Color.White
     val onSecondaryColor = if (secondaryColor.luminance() > 0.45f) Color.Black else Color.White
@@ -1335,9 +1335,9 @@ fun MMPApp(
                                             val queueTracks = allResults.map { item ->
                                                 if (item.videoId == ytTrack.videoId) playable else YouTubeMusicClient.toTrack(item, "ytm://${item.videoId}")
                                             }
-                                            if (savedScTracks.none { trk -> trk.id == playable.id }) {
-                                                val updated = savedScTracks + playable
-                                                savedScTracks = updated
+                                            if (savedOnlineTracks.none { trk -> trk.id == playable.id }) {
+                                                val updated = savedOnlineTracks + playable
+                                                savedOnlineTracks = updated
                                                 StorageHelper.saveSoundCloudTracks(prefs, updated)
                                             }
                                             playTrack(playable, queueTracks.ifEmpty { listOf(playable) }, sourceLabel = "YouTube Music")
@@ -1364,9 +1364,9 @@ fun MMPApp(
                                 },
                                 onToggleLikeYtTrack = { ytTrack ->
                                     val trkObj = YouTubeMusicClient.toTrack(ytTrack, "ytm://${ytTrack.videoId}")
-                                    if (savedScTracks.none { trk -> trk.id == trkObj.id }) {
-                                        val upd = savedScTracks + trkObj
-                                        savedScTracks = upd
+                                    if (savedOnlineTracks.none { trk -> trk.id == trkObj.id }) {
+                                        val upd = savedOnlineTracks + trkObj
+                                        savedOnlineTracks = upd
                                         StorageHelper.saveSoundCloudTracks(prefs, upd)
                                     }
                                     val exists = likedScTracks.any { trk -> trk.id == trkObj.id }
@@ -1376,9 +1376,9 @@ fun MMPApp(
                                 },
                                 onAddYtToPlaylist = { ytTrack ->
                                     val trkObj = YouTubeMusicClient.toTrack(ytTrack, "ytm://${ytTrack.videoId}")
-                                    if (savedScTracks.none { trk -> trk.id == trkObj.id }) {
-                                        val upd = savedScTracks + trkObj
-                                        savedScTracks = upd
+                                    if (savedOnlineTracks.none { trk -> trk.id == trkObj.id }) {
+                                        val upd = savedOnlineTracks + trkObj
+                                        savedOnlineTracks = upd
                                         StorageHelper.saveSoundCloudTracks(prefs, upd)
                                     }
                                     tracksToAddToPlaylist = listOf(trkObj)
@@ -1415,9 +1415,9 @@ fun MMPApp(
                                                 val itemUrl = item.streamProgressiveUrl ?: return@mapNotNull null
                                                 if (item.id == scTrack.id) playable else SoundCloudClient.toTrack(item, itemUrl)
                                             }
-                                            if (savedScTracks.none { trk -> trk.id == playable.id }) {
-                                                val updated = savedScTracks + playable
-                                                savedScTracks = updated
+                                            if (savedOnlineTracks.none { trk -> trk.id == playable.id }) {
+                                                val updated = savedOnlineTracks + playable
+                                                savedOnlineTracks = updated
                                                 StorageHelper.saveSoundCloudTracks(prefs, updated)
                                             }
                                             playTrack(playable, queueTracks.ifEmpty { listOf(playable) })
@@ -1498,9 +1498,9 @@ fun MMPApp(
                                 onToggleLikeScTrack = { scTrack ->
                                     val progUrl = scTrack.streamProgressiveUrl ?: ""
                                     val trkObj = SoundCloudClient.toTrack(scTrack, progUrl)
-                                    if (savedScTracks.none { trk -> trk.id == trkObj.id }) {
-                                        val upd = savedScTracks + trkObj
-                                        savedScTracks = upd
+                                    if (savedOnlineTracks.none { trk -> trk.id == trkObj.id }) {
+                                        val upd = savedOnlineTracks + trkObj
+                                        savedOnlineTracks = upd
                                         StorageHelper.saveSoundCloudTracks(prefs, upd)
                                     }
                                     val exists = likedScTracks.any { trk -> trk.id == trkObj.id }
@@ -1511,9 +1511,9 @@ fun MMPApp(
                                 onAddScToPlaylist = { scTrack ->
                                     val progUrl = scTrack.streamProgressiveUrl ?: ""
                                     val trkObj = SoundCloudClient.toTrack(scTrack, progUrl)
-                                    if (savedScTracks.none { trk -> trk.id == trkObj.id }) {
-                                        val upd = savedScTracks + trkObj
-                                        savedScTracks = upd
+                                    if (savedOnlineTracks.none { trk -> trk.id == trkObj.id }) {
+                                        val upd = savedOnlineTracks + trkObj
+                                        savedOnlineTracks = upd
                                         StorageHelper.saveSoundCloudTracks(prefs, upd)
                                     }
                                     tracksToAddToPlaylist = listOf(trkObj)
@@ -1601,9 +1601,9 @@ fun MMPApp(
                         surfaceColor = surfaceColor,
                         onDismiss = { showFullPlayerSheet = false },
                         onAddToPlaylistClick = {
-                            if ((activeTrack.folderName == "SoundCloud" || activeTrack.folderName == "YouTube Music") && savedScTracks.none { trk -> trk.id == activeTrack.id }) {
-                                val upd = savedScTracks + activeTrack
-                                savedScTracks = upd
+                            if ((activeTrack.folderName == "SoundCloud" || activeTrack.folderName == "YouTube Music") && savedOnlineTracks.none { trk -> trk.id == activeTrack.id }) {
+                                val upd = savedOnlineTracks + activeTrack
+                                savedOnlineTracks = upd
                                 StorageHelper.saveSoundCloudTracks(prefs, upd)
                             }
                             tracksToAddToPlaylist = listOf(activeTrack)
@@ -1624,7 +1624,7 @@ fun MMPApp(
                                         YtMusicTrack(vid, activeTrack.title, activeTrack.artist, activeTrack.customCoverUri, activeTrack.durationMs)
                                     )
                                 } else {
-                                    val savedMatch = savedScTracks.firstOrNull { it.id == activeTrack.id || (it.title == activeTrack.title && it.artist == activeTrack.artist) }
+                                    val savedMatch = savedOnlineTracks.firstOrNull { it.id == activeTrack.id || (it.title == activeTrack.title && it.artist == activeTrack.artist) }
                                     val candidateUrl = listOf(
                                         savedMatch?.filePath,
                                         activeTrack.filePath,

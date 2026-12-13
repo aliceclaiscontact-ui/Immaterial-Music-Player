@@ -638,8 +638,8 @@ fun SettingsAndThemeEditor(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("Плавное затухание", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("Переход громкости между треками", color = textColor.copy(0.6f), fontSize = 12.sp)
+                                    Text("Затухание", color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text("Плавное появление и затухание звука", color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
                                 Text(if (crossfadeSec.toInt() == 0) "Выкл" else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
