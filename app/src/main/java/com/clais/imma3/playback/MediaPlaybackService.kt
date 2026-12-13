@@ -174,6 +174,25 @@ class MediaPlaybackService : MediaSessionService() {
             .build()
 
         player.addListener(object : Player.Listener {
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                val cause = generateSequence(error as Throwable?) { it.cause }
+                    .take(8)
+                    .joinToString(" -> ") { causeItem ->
+                        "${causeItem.javaClass.simpleName}: ${causeItem.message.orEmpty()}"
+                    }
+                android.util.Log.e(
+                    "PlaybackStream",
+                    "Playback failed: code=${error.errorCode}, name=${error.errorCodeName}, " +
+                        "message=${error.message.orEmpty()}, causes=$cause"
+                )
+            }
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                val uri = mediaItem?.localConfiguration?.uri
+                android.util.Log.i(
+                    "PlaybackStream",
+                    "Media item transition: reason=$reason, scheme=${uri?.scheme}, host=${uri?.host}"
+                )
+            }
             override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
             override fun onPositionDiscontinuity(
                 oldPosition: Player.PositionInfo,
