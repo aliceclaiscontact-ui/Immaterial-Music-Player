@@ -1,5 +1,7 @@
 package com.clais.imma3.ui.onboarding
 
+import com.clais.imma3.R
+
 import android.app.DatePickerDialog
 import android.content.Context
 import android.graphics.Bitmap
