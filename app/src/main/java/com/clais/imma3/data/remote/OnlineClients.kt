@@ -163,10 +163,11 @@ object SoundCloudClient {
     suspend fun searchTracks(query: String, limit: Int = 30): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
         val startedAt = android.os.SystemClock.elapsedRealtime()
         try {
-            val cid = getClientId()
             val encoded = URLEncoder.encode(query, "UTF-8")
-            val endpoint = "https://api-v2.soundcloud.com/search/tracks?q=$encoded&client_id=$cid&limit=${limit.coerceIn(1, 50)}&offset=0"
-            val payload = JSONObject(httpGet(endpoint, timeoutMs = 9000))
+            val payload = JSONObject(clientIdGet(
+                { cid -> "https://api-v2.soundcloud.com/search/tracks?q=" + encoded + "&client_id=" + cid + "&limit=" + limit.coerceIn(1, 50) + "&offset=0" },
+                9000
+            ))
             val collection = payload.optJSONArray("collection") ?: JSONArray()
             val tracks = buildList {
                 for (index in 0 until collection.length()) {
@@ -196,9 +197,7 @@ object SoundCloudClient {
                 "API search failed; falling back to NewPipe metadata. query=${query.take(100)}",
                 error
             )
-            NewPipeExtractorClient.searchSoundCloud(query, limit).filter {
-                it.title.isNotBlank() && it.durationMs > 0L
-            }
+            emptyList()
         }
     }
 
@@ -286,18 +285,14 @@ object SoundCloudClient {
             // as a public track page (which can fail before the API path is tried).
             if (transcodingUrl.contains("api-v2.soundcloud.com")) {
                 try {
-                    val cid = getClientId()
                     val parsed = Uri.parse(transcodingUrl)
-                    val builder = parsed.buildUpon().clearQuery()
-                    parsed.queryParameterNames
-                        .filterNot { it.equals("client_id", ignoreCase = true) }
-                        .forEach { name ->
-                            parsed.getQueryParameters(name).forEach { value ->
-                                builder.appendQueryParameter(name, value)
-                            }
+                    val response = JSONObject(clientIdGet({ cid ->
+                        val builder = parsed.buildUpon().clearQuery()
+                        parsed.queryParameterNames.filterNot { it.equals("client_id", ignoreCase = true) }.forEach { name ->
+                            parsed.getQueryParameters(name).forEach { value -> builder.appendQueryParameter(name, value) }
                         }
-                    builder.appendQueryParameter("client_id", cid)
-                    val response = JSONObject(httpGet(builder.build().toString(), timeoutMs = 6500))
+                        builder.appendQueryParameter("client_id", cid).build().toString()
+                    }, 6500))
                     response.optString("url", "").takeIf { it.isNotBlank() }?.let { mediaUrl ->
                         resolvedUrlCache[transcodingUrl] = System.currentTimeMillis() to mediaUrl
                         return@withContext mediaUrl
