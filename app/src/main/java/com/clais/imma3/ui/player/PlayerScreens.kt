@@ -1093,12 +1093,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     ) {
                         if (showLeadingDots) {
                             item(key = "lyrics-leading-dots") {
-                                AnimatedVisibility(
-                                    visible = showLeadingDots,
-                                    enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
-                                    exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
-                                ) {
-                                    LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                                Column(Modifier.fillMaxWidth()) {
+                                    AnimatedVisibility(
+                                        visible = showLeadingDots,
+                                        enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
+                                        exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
+                                    ) {
+                                        LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                                    }
                                 }
                             }
                         }
