@@ -265,6 +265,7 @@ suspend fun shareTrackCardImage(
                 context.startActivity(Intent.createChooser(shareIntent, "Поделиться карточкой трека").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
+        Unit
     } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
 }
 
