@@ -82,9 +82,9 @@ object SoundCloudClient {
                         lastClientIdTimeMs = now
                         return@withContext found
                     }
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                } catch (error: Throwable) { android.util.Log.w("MMP", "Could not inspect SoundCloud script for client ID", error); Unit }
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not retrieve SoundCloud client ID; using fallback", error); Unit }
         "iZIs9mchVcX5lhVRyQGGAYlNPVldzAoX"
     }
 
@@ -155,7 +155,7 @@ object SoundCloudClient {
                 }
                 results.add(SoundCloudPlaylist(id, title, author, art, trackCount, tracksList))
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not parse SoundCloud playlist response", error); Unit }
         results
     }
 
@@ -188,10 +188,10 @@ object SoundCloudClient {
                             val item = arr.optJSONObject(k) ?: continue
                             parseTrackJson(item)?.let { fullTracks.add(it) }
                         }
-                    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                    } catch (error: Throwable) { android.util.Log.w("MMP", "Could not parse SoundCloud playlist track list", error); Unit }
                 }
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not parse SoundCloud track response", error); Unit }
         fullTracks
     }
 
@@ -220,7 +220,7 @@ object SoundCloudClient {
                         resolvedUrlCache[transcodingUrl] = it
                         return@withContext it
                     }
-                } catch (error: Exception) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                } catch (error: Exception) { android.util.Log.w("MMP", "Could not resolve SoundCloud stream URL", error); Unit }
             }
             null
         }
@@ -421,7 +421,7 @@ object YouTubeMusicClient {
                 cachedVisitorData = match.groupValues[1]
                 return cachedVisitorData!!
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not read YouTube Music visitor data; using fallback", error); Unit }
         return "Cgt0VjRfX19fX19fXyjh9_65BjIKCgJVUxIEGgAgSw%3D%3D"
     }
 
@@ -470,7 +470,7 @@ object YouTubeMusicClient {
         try {
             val root = JSONObject(jsonStr)
             findMusicItemsRecursive(root, results, seenIds)
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not parse YouTube Music search response", error); Unit }
         return results
     }
 

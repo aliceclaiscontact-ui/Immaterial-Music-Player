@@ -119,7 +119,7 @@ fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fal
     } catch (_: Throwable) {
         // Corrupt or temporarily unreadable files are skipped without aborting the library scan.
     } finally {
-        try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release local-file metadata retriever", error); Unit }
     }
     val stableId = (file.absolutePath.hashCode().toLong() and 0x7FFFFFFFL) + 900_000_000L
     val parent = file.parentFile
@@ -266,7 +266,7 @@ suspend fun shareTrackCardImage(
             }
         }
         Unit
-    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+    } catch (error: Throwable) { android.util.Log.w("MMP", "Could not create or share track artwork card", error); Unit }
 }
 
 fun ensureAccentContrast(accentHex: Long, backgroundHex: Long, minContrast: Double = 3.0): Long {
@@ -445,7 +445,7 @@ fun saveOfflineLyrics(context: Context, artist: String, title: String, lrcText: 
     try {
         val f = getOfflineLyricsFile(context, artist, title)
         f.writeText(lrcText)
-    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+    } catch (error: Throwable) { android.util.Log.w("MMP", "Could not save offline lyrics", error); Unit }
 }
 
 fun loadOfflineLyrics(context: Context, artist: String, title: String): String? {

@@ -193,7 +193,7 @@ object StorageHelper {
                     )
                 )
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not decode saved device track", error); Unit }
         return list
     }
 
@@ -492,7 +492,7 @@ object StorageHelper {
                     )
                 )
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not decode saved online track", error); Unit }
         return list
     }
 }

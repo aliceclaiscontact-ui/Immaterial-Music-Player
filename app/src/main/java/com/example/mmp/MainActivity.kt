@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
                     Process.killProcess(Process.myPid())
                 },
                 onKillAppIdle = {
-                    try { stopService(Intent(this, MediaPlaybackService::class.java)) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                    try { stopService(Intent(this, MediaPlaybackService::class.java)) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not stop idle playback service", error); Unit }
                 }
             )
         }

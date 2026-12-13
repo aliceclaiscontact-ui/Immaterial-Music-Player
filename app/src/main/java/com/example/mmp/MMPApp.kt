@@ -120,7 +120,7 @@ fun MMPApp(
                         )
                     )
                 }
-            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            } catch (error: Throwable) { android.util.Log.w("MMP", "Could not restore cached SoundCloud search results", error); Unit }
         }
         mutableStateOf<List<SoundCloudTrack>>(list)
     }
@@ -140,7 +140,7 @@ fun MMPApp(
                 arr.put(o)
             }
             prefs.edit().putString("sc_cached_results_json", arr.toString()).apply()
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not persist SoundCloud search cache", error); Unit }
     }
 
     var playbackSpeed by remember { mutableFloatStateOf(prefs.getFloat("saved_speed", 1.0f).coerceIn(0.5f, 3.0f)) }
@@ -236,8 +236,8 @@ fun MMPApp(
         try {
             val enabled = prefs.getBoolean("eq_enabled", false)
             if (globalEqRef.value == null || boundSessionId.intValue != targetSession) {
-                try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
-                try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release previous Equalizer instance", error); Unit }
+                try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release previous BassBoost instance", error); Unit }
                 globalEqRef.value = Equalizer(0, targetSession)
                 globalBassRef.value = BassBoost(0, targetSession)
                 boundSessionId.intValue = targetSession
@@ -270,7 +270,7 @@ fun MMPApp(
                 val prefBass = if (enabled) prefs.getInt("bass_boost_level", 0) * 10 else 0
                 bass.setStrength(prefBass.coerceIn(0, 1000).toShort())
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not apply audio effects to the playback session", error); Unit }
     }
 
     DisposableEffect(Unit) {
@@ -283,8 +283,8 @@ fun MMPApp(
 
         onDispose {
             prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
-            try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
-            try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release Equalizer instance during cleanup", error); Unit }
+            try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release BassBoost instance during cleanup", error); Unit }
         }
     }
 
@@ -313,7 +313,7 @@ fun MMPApp(
                 // Manual rescan remains available if the provider does not allow observation.
             }
             onDispose {
-                try { context.contentResolver.unregisterContentObserver(observer) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                try { context.contentResolver.unregisterContentObserver(observer) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not unregister MediaStore content observer", error); Unit }
             }
         }
     }
@@ -439,7 +439,7 @@ fun MMPApp(
         try {
             exoPlayer.stop()
             exoPlayer.clearMediaItems()
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not reset player before switching tracks", error); Unit }
 
         crossfadeTriggeredForTrackId = null
         currentTrack = track
@@ -533,7 +533,7 @@ fun MMPApp(
                     syncMediaService(cur, currentMetadata, isPlaying)
                     return
                 }
-            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            } catch (error: Throwable) { android.util.Log.w("MMP", "Could not recover the current queue after playback error", error); Unit }
         }
         if (currentQueue.isEmpty()) currentQueue = deviceTracks
         val idx = currentQueue.indexOfFirst { it.id == cur.id }
@@ -642,7 +642,7 @@ fun MMPApp(
                                 exoPlayer.volume = 1f
                                 exoPlayer.play()
                                 currentPositionMs = 0L
-                            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                            } catch (error: Throwable) { android.util.Log.w("MMP", "Could not restart the current track in repeat-one mode", error); Unit }
                         }
                         RepeatMode.ALL -> {
                             val cur = currentTrack
@@ -718,7 +718,7 @@ fun MMPApp(
                 isPlaying = false
                 try {
                     if (exoPlayer.currentMediaItem != null) exoPlayer.pause()
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                } catch (error: Throwable) { android.util.Log.w("MMP", "Could not pause player after playback state change", error); Unit }
                 StorageHelper.saveLastPlayedState(prefs, cur, currentPositionMs)
                 syncMediaService(cur, currentMetadata, false)
                 return
@@ -742,7 +742,7 @@ fun MMPApp(
                     }
                     else -> playTrack(cur, null, currentPositionMs)
                 }
-            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            } catch (error: Throwable) { android.util.Log.w("MMP", "Could not restore the previous playback session", error); Unit }
         } else if (wantPlay && deviceTracks.isNotEmpty()) {
             playTrack(deviceTracks.first(), deviceTracks)
         }
@@ -915,7 +915,7 @@ fun MMPApp(
                     } else if (exoPlayer.volume != 1f) {
                         exoPlayer.volume = 1f
                     }
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback volume during crossfade", error); Unit }
 
                 tickCounter += 1
                 if (tickCounter >= 25) {
@@ -938,14 +938,14 @@ fun MMPApp(
 
     val coverPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let {
-            try { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            try { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not persist playlist cover URI permission", error); Unit }
             pendingPlaylistCoverUri = it.toString()
         }
     }
 
     val tagCoverPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let {
-            try { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+            try { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not persist track cover URI permission", error); Unit }
             pendingTagCoverUri = it.toString()
         }
     }
@@ -1030,7 +1030,7 @@ fun MMPApp(
     fun requestIgnoreBatteryOptimizations() {
         prefs.edit().putBoolean("battery_opt_dismissed", true).apply()
         isBatteryIgnored = true
-        try { if (!powerManager.isIgnoringBatteryOptimizations(context.packageName)) { context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply { data = Uri.parse("package:${context.packageName}") }) } } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+        try { if (!powerManager.isIgnoringBatteryOptimizations(context.packageName)) { context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply { data = Uri.parse("package:${context.packageName}") }) } } catch (error: Throwable) { android.util.Log.w("MMP", "Could not open battery optimization settings", error); Unit }
     }
 
     val allMergedTracks = remember(deviceTracks, savedOnlineTracks) { (deviceTracks + savedOnlineTracks).distinctBy { it.filePath.ifBlank { it.id.toString() } } }
@@ -1445,7 +1445,7 @@ fun MMPApp(
                             playbackSpeed = spd
                             playbackPitch = ptc
                             prefs.edit().putFloat("saved_speed", spd).putFloat("saved_pitch", ptc).apply()
-                            try { exoPlayer.playbackParameters = PlaybackParameters(spd, ptc) } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
+                            try { exoPlayer.playbackParameters = PlaybackParameters(spd, ptc) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not apply playback speed and pitch", error); Unit }
                         },
                         isShuffleEnabled = isShuffleEnabled,
                         repeatMode = repeatMode,
