@@ -47,7 +47,7 @@ internal object PlaybackDiagnostics {
     }
 
     private fun redact(value: String): String =
-        Regex("""https?://[^\\s]+""").replace(value) { match ->
+        Regex("""https?://[^\s]+""").replace(value) { match ->
             runCatching {
                 val uri = Uri.parse(match.value.trimEnd(',', ')', ']', '}'))
                 "${uri.scheme}://${uri.host ?: "unknown"}${uri.path.orEmpty()}?<redacted>"
