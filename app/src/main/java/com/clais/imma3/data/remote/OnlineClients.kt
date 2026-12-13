@@ -123,8 +123,47 @@ object SoundCloudClient {
         return SoundCloudTrack(id, title, artist, art, dur, finalStream)
     }
 
-    suspend fun searchTracks(query: String, limit: Int = 30): List<SoundCloudTrack> =
-        NewPipeExtractorClient.searchSoundCloud(query, limit)
+    suspend fun searchTracks(query: String, limit: Int = 30): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        try {
+            val cid = getClientId()
+            val encoded = URLEncoder.encode(query, "UTF-8")
+            val endpoint = "https://api-v2.soundcloud.com/search/tracks?q=$encoded&client_id=$cid&limit=${limit.coerceIn(1, 50)}&offset=0"
+            val payload = JSONObject(httpGet(endpoint, timeoutMs = 9000))
+            val collection = payload.optJSONArray("collection") ?: JSONArray()
+            val tracks = buildList {
+                for (index in 0 until collection.length()) {
+                    val item = collection.optJSONObject(index) ?: continue
+                    val access = item.optString("access", "").lowercase()
+                    val policy = item.optString("policy", "").uppercase()
+                    val monetization = item.optJSONArray("monetization_model")
+                    val subscriptionOnly = (0 until (monetization?.length() ?: 0)).any {
+                        monetization?.optString(it)?.contains("SUB_HIGH_TIER", ignoreCase = true) == true
+                    }
+                    // Do not list preview-only / snippet-only items as full playable tracks.
+                    if (access == "preview" || policy == "SNIP" || subscriptionOnly) continue
+                    parseTrackJson(item)?.let { track ->
+                        if (track.title.isNotBlank() && track.durationMs > 0L) add(track)
+                    }
+                }
+            }
+            android.util.Log.i(
+                "SoundCloudSearch",
+                "API search completed: query=${query.take(100)}, results=${tracks.size}, " +
+                    "elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}"
+            )
+            tracks
+        } catch (error: Throwable) {
+            android.util.Log.e(
+                "SoundCloudSearch",
+                "API search failed; falling back to NewPipe metadata. query=${query.take(100)}",
+                error
+            )
+            NewPipeExtractorClient.searchSoundCloud(query, limit).filter {
+                it.title.isNotBlank() && it.durationMs > 0L
+            }
+        }
+    }
 
     suspend fun searchPlaylists(query: String, limit: Int = 20): List<SoundCloudPlaylist> = withContext(Dispatchers.IO) {
         val results = mutableListOf<SoundCloudPlaylist>()
