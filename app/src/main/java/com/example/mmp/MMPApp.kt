@@ -2,7 +2,10 @@ package com.example.mmp
 
 import android.Manifest
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.database.ContentObserver
@@ -42,12 +45,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import com.example.mmp.data.local.*
 import com.example.mmp.data.remote.*
 import com.example.mmp.domain.*
@@ -213,24 +215,48 @@ fun MMPApp(
         if (granted) scheduleDeviceLibraryRefresh()
     }
 
-    val exoPlayer = remember {
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent(YouTubeMusicClient.STREAM_USER_AGENT)
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(12000)
-            .setReadTimeoutMs(12000)
-        val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
-        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
-        val audioAttributes = androidx.media3.common.AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-            .build()
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(mediaSourceFactory)
-            .setAudioAttributes(audioAttributes, true)
-            .setHandleAudioBecomingNoisy(true)
-            .build()
+    var mediaController by remember { mutableStateOf<MediaController?>(null) }
+    var controllerConnectionFailed by remember { mutableStateOf(false) }
+
+    DisposableEffect(context) {
+        var disposed = false
+        val token = SessionToken(
+            context,
+            ComponentName(context, MediaPlaybackService::class.java)
+        )
+        val controllerFuture = MediaController.Builder(context, token).buildAsync()
+        controllerFuture.addListener({
+            if (!disposed) {
+                try {
+                    mediaController = controllerFuture.get()
+                    controllerConnectionFailed = false
+                } catch (error: Throwable) {
+                    controllerConnectionFailed = true
+                    android.util.Log.e("MMPPlayer", "MediaSession connection failed", error)
+                }
+            }
+        }, ContextCompat.getMainExecutor(context))
+
+        onDispose {
+            disposed = true
+            mediaController = null
+            MediaController.releaseFuture(controllerFuture)
+        }
     }
+
+    val exoPlayer = mediaController
+    if (exoPlayer == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            if (controllerConnectionFailed) {
+                Text("Не удалось подключиться к аудиосервису")
+            } else {
+                CircularProgressIndicator()
+            }
+        }
+        return
+    }
+
+    var activeAudioSessionId by remember { mutableIntStateOf(0) }
 
     var currentTrack by remember { mutableStateOf<Track?>(null) }
     var currentPlaybackSource by remember { mutableStateOf(prefs.getString("last_playback_source", "Моя Медиатека") ?: "Моя Медиатека") }
@@ -326,7 +352,7 @@ fun MMPApp(
     DisposableEffect(Unit) {
         val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _: SharedPreferences?, key: String? ->
             if (key != null && (key.startsWith("eq_") || key == "bass_boost_level")) {
-                applySystemEqualizer(exoPlayer.audioSessionId)
+                applySystemEqualizer(activeAudioSessionId)
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(prefListener)
@@ -395,32 +421,17 @@ fun MMPApp(
         }
     }
 
-    var isServiceStarted by remember { mutableStateOf(false) }
-
     fun syncMediaService(track: Track?, meta: DetailedMetadata, playing: Boolean) {
         if (track == null) return
-        try {
-            PlayerBridge.currentTitle = track.title
-            PlayerBridge.currentArtist = track.artist
-            PlayerBridge.currentBitmap = meta.coverArt?.takeIf { !it.isRecycled }
-            PlayerBridge.isPlaying = playing
-            PlayerBridge.currentPositionMs = currentPositionMs
-            PlayerBridge.durationMs = track.durationMs
-            PlayerBridge.isShuffleEnabled = isShuffleEnabled
-            PlayerBridge.repeatModeOrdinal = repeatMode.ordinal
-            MMPWidgetProvider.updateAllWidgets(context)
-            val intent = Intent(context, MediaPlaybackService::class.java).setAction("ACTION_UPDATE")
-            if (playing || !isServiceStarted) {
-                isServiceStarted = true
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
-                }
-            } else {
-                context.startService(intent)
-            }
-        } catch (_: Throwable) {}
+        PlayerBridge.currentTitle = track.title
+        PlayerBridge.currentArtist = track.artist
+        PlayerBridge.currentBitmap = meta.coverArt?.takeIf { !it.isRecycled }
+        PlayerBridge.isPlaying = playing
+        PlayerBridge.currentPositionMs = currentPositionMs
+        PlayerBridge.durationMs = track.durationMs
+        PlayerBridge.isShuffleEnabled = isShuffleEnabled
+        PlayerBridge.repeatModeOrdinal = repeatMode.ordinal
+        MMPWidgetProvider.updateAllWidgets(context)
     }
 
     fun searchAndCacheOnlineLyrics(track: Track, customQuery: String? = null, showFeedback: Boolean = false) {
@@ -543,7 +554,17 @@ fun MMPApp(
                 if (currentTrack?.id != track.id) return@launch
                 // Keep scrubbing responsive while the stream URL is resolving.
                 val latestStartPosition = currentPositionMs.coerceAtLeast(0L)
-                val mediaItem = MediaItem.fromUri(finalUri)
+                val mediaMetadataBuilder = MediaMetadata.Builder()
+                    .setTitle(track.title)
+                    .setArtist(track.artist)
+                    .setAlbumTitle(track.album)
+                track.customCoverUri?.takeIf { it.isNotBlank() }?.let { coverUri ->
+                    mediaMetadataBuilder.setArtworkUri(Uri.parse(coverUri))
+                }
+                val mediaItem = MediaItem.Builder()
+                    .setUri(finalUri)
+                    .setMediaMetadata(mediaMetadataBuilder.build())
+                    .build()
                 exoPlayer.setMediaItem(mediaItem, latestStartPosition)
                 exoPlayer.playbackParameters = PlaybackParameters(playbackSpeed, playbackPitch)
 
@@ -633,6 +654,31 @@ fun MMPApp(
         }
     }
 
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                when (intent?.action) {
+                    MediaPlaybackService.ACTION_REQUEST_NEXT -> playNextTrack()
+                    MediaPlaybackService.ACTION_REQUEST_PREVIOUS -> playPrevTrack()
+                    MediaPlaybackService.ACTION_REQUEST_SHUFFLE -> toggleShuffle()
+                    MediaPlaybackService.ACTION_REQUEST_REPEAT -> cycleRepeatMode()
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(MediaPlaybackService.ACTION_REQUEST_NEXT)
+            addAction(MediaPlaybackService.ACTION_REQUEST_PREVIOUS)
+            addAction(MediaPlaybackService.ACTION_REQUEST_SHUFFLE)
+            addAction(MediaPlaybackService.ACTION_REQUEST_REPEAT)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose {
+            try { context.unregisterReceiver(receiver) } catch (error: IllegalArgumentException) {
+                android.util.Log.w("MMPPlayer", "Playback command receiver already unregistered", error)
+            }
+        }
+    }
+
     DisposableEffect(exoPlayer) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
@@ -644,6 +690,7 @@ fun MMPApp(
             }
 
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                activeAudioSessionId = audioSessionId
                 applySystemEqualizer(audioSessionId)
             }
 
@@ -884,22 +931,6 @@ fun MMPApp(
         }
     }
 
-    SideEffect {
-        PlayerBridge.onPlay = { setPlayingState(true) }
-        PlayerBridge.onPause = { setPlayingState(false) }
-        PlayerBridge.onToggle = { togglePlayPause() }
-        PlayerBridge.onNext = { playNextTrack() }
-        PlayerBridge.onPrev = { playPrevTrack() }
-        PlayerBridge.onSeekTo = { pos -> safeSeekTo(pos) }
-        PlayerBridge.onToggleShuffle = { toggleShuffle() }
-        PlayerBridge.onCycleRepeat = { cycleRepeatMode() }
-        PlayerBridge.onSetShuffleEnabled = { enabled -> setShuffleEnabled(enabled) }
-        PlayerBridge.onSetRepeatMode = { ordinal ->
-            val mode = RepeatMode.entries.getOrNull(ordinal)
-            if (mode != null) setRepeatMode(mode)
-        }
-    }
-
     LaunchedEffect(sleepTimerRemainingSec) {
         if (sleepTimerRemainingSec > 0) {
             delay(1000L)
@@ -1001,8 +1032,6 @@ fun MMPApp(
             }
         }
     }
-
-    DisposableEffect(Unit) { onDispose { try { exoPlayer.release() } catch (_: Throwable) {} } }
 
     var selectedBottomTab by remember { mutableIntStateOf(0) }
     var showCreateStep2Dialog by remember { mutableStateOf(false) }

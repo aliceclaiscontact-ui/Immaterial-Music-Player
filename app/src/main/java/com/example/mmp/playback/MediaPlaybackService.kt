@@ -1,40 +1,29 @@
 package com.example.mmp.playback
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionResult
 import android.graphics.Bitmap
-import android.os.Build
-import android.os.Bundle
-import android.os.IBinder
-import android.support.v4.media.MediaMetadataCompat
-import android.support.v4.media.session.MediaSessionCompat
-import android.support.v4.media.session.PlaybackStateCompat
 import android.widget.RemoteViews
-import androidx.core.app.NotificationCompat
-import androidx.media.app.NotificationCompat.MediaStyle
 import com.example.mmp.MainActivity
 import com.example.mmp.R
 import com.example.mmp.domain.model.*
 
 object PlayerBridge {
-    var onPlay: (() -> Unit)? = null
-    var onPause: (() -> Unit)? = null
-    var onToggle: (() -> Unit)? = null
-    var onNext: (() -> Unit)? = null
-    var onPrev: (() -> Unit)? = null
-    var onSeekTo: ((Long) -> Unit)? = null
-    var onToggleShuffle: (() -> Unit)? = null
-    var onCycleRepeat: (() -> Unit)? = null
-    var onSetShuffleEnabled: ((Boolean) -> Unit)? = null
-    var onSetRepeatMode: ((Int) -> Unit)? = null
-
     var currentTitle: String = "MMP"
     var currentArtist: String = "Готов к воспроизведению"
     var currentBitmap: Bitmap? = null
@@ -99,194 +88,135 @@ class MMPWidgetProvider : AppWidgetProvider() {
     }
 }
 
-class MediaPlaybackService : Service() {
+class MediaPlaybackService : MediaSessionService() {
 
-    private lateinit var mediaSession: MediaSessionCompat
-    private val CHANNEL_ID = "mmp_playback_channel"
-    private val NOTIF_ID = 777
-    private var isUpdatingInternally = false
+    private lateinit var player: ExoPlayer
+    private lateinit var mediaSession: MediaSession
 
     override fun onCreate() {
         super.onCreate()
-        createChannel()
-        mediaSession = MediaSessionCompat(this, "MMPMediaSession").apply {
-            setCallback(object : MediaSessionCompat.Callback() {
-                override fun onPlay() {
-                    if (!isUpdatingInternally) PlayerBridge.onPlay?.invoke()
-                }
-                override fun onPause() {
-                    if (!isUpdatingInternally) PlayerBridge.onPause?.invoke()
-                }
-                override fun onSkipToNext() {
-                    if (!isUpdatingInternally) PlayerBridge.onNext?.invoke()
-                }
-                override fun onSkipToPrevious() {
-                    if (!isUpdatingInternally) PlayerBridge.onPrev?.invoke()
-                }
-                override fun onSeekTo(pos: Long) {
-                    if (!isUpdatingInternally) PlayerBridge.onSeekTo?.invoke(pos)
-                }
-                override fun onSetShuffleMode(shuffleMode: Int) {
-                    if (isUpdatingInternally) return
-                    val enabled = when (shuffleMode) {
-                        PlaybackStateCompat.SHUFFLE_MODE_NONE -> false
-                        PlaybackStateCompat.SHUFFLE_MODE_ALL,
-                        PlaybackStateCompat.SHUFFLE_MODE_GROUP -> true
-                        else -> return
-                    }
-                    PlayerBridge.onSetShuffleEnabled?.invoke(enabled)
-                }
-                override fun onSetRepeatMode(repeatMode: Int) {
-                    if (isUpdatingInternally) return
-                    val modeOrdinal = when (repeatMode) {
-                        PlaybackStateCompat.REPEAT_MODE_NONE -> 0
-                        PlaybackStateCompat.REPEAT_MODE_ALL -> 1
-                        PlaybackStateCompat.REPEAT_MODE_ONE -> 2
-                        else -> return
-                    }
-                    PlayerBridge.onSetRepeatMode?.invoke(modeOrdinal)
-                }
-                override fun onCustomAction(action: String?, extras: Bundle?) {
-                    when (action) {
-                        "ACTION_SHUFFLE" -> PlayerBridge.onToggleShuffle?.invoke()
-                        "ACTION_REPEAT" -> PlayerBridge.onCycleRepeat?.invoke()
-                    }
-                }
-            })
-            isActive = true
-        }
-    }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            "ACTION_TOGGLE" -> PlayerBridge.onToggle?.invoke()
-            "ACTION_NEXT" -> PlayerBridge.onNext?.invoke()
-            "ACTION_PREV" -> PlayerBridge.onPrev?.invoke()
-            "ACTION_SHUFFLE" -> PlayerBridge.onToggleShuffle?.invoke()
-            "ACTION_REPEAT" -> PlayerBridge.onCycleRepeat?.invoke()
-            "ACTION_UPDATE" -> { /* Просто обновляем нотификацию */ }
-        }
-        updateNotification()
-        MMPWidgetProvider.updateAllWidgets(this)
-        return START_STICKY
-    }
-
-    private fun updateNotification() {
-        try {
-            isUpdatingInternally = true
-            val state = if (PlayerBridge.isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
-            val playbackSpeed = if (PlayerBridge.isPlaying) 1f else 0f
-
-            val playbackActions = PlaybackStateCompat.ACTION_PLAY or
-                PlaybackStateCompat.ACTION_PAUSE or
-                PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
-                PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
-                PlaybackStateCompat.ACTION_SEEK_TO or
-                PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE or
-                PlaybackStateCompat.ACTION_SET_REPEAT_MODE
-
-            val safePos = PlayerBridge.currentPositionMs.coerceAtLeast(0L)
-            val stateBuilder = PlaybackStateCompat.Builder()
-                .setActions(playbackActions)
-                .setState(state, safePos, playbackSpeed)
-
-            stateBuilder.addCustomAction("ACTION_SHUFFLE", "Перемешать", android.R.drawable.ic_menu_rotate)
-            stateBuilder.addCustomAction("ACTION_REPEAT", "Повтор", android.R.drawable.ic_menu_revert)
-
-            mediaSession.setPlaybackState(stateBuilder.build())
-
-            val safeBitmap = PlayerBridge.currentBitmap?.takeIf { !it.isRecycled }
-            val metaBuilder = MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, PlayerBridge.currentTitle)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, PlayerBridge.currentArtist)
-                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, PlayerBridge.durationMs.coerceAtLeast(0L))
-            if (safeBitmap != null) {
-                metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, safeBitmap)
-            }
-            mediaSession.setMetadata(metaBuilder.build())
-            mediaSession.setShuffleMode(if (PlayerBridge.isShuffleEnabled) PlaybackStateCompat.SHUFFLE_MODE_ALL else PlaybackStateCompat.SHUFFLE_MODE_NONE)
-            mediaSession.setRepeatMode(
-                when (PlayerBridge.repeatModeOrdinal) {
-                    1 -> PlaybackStateCompat.REPEAT_MODE_ALL
-                    2 -> PlaybackStateCompat.REPEAT_MODE_ONE
-                    else -> PlaybackStateCompat.REPEAT_MODE_NONE
-                }
-            )
-        } catch (_: Throwable) {
-        } finally {
-            isUpdatingInternally = false
-        }
-
-        val openAppIntent = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val prevPending = PendingIntent.getService(
-            this, 1, Intent(this, MediaPlaybackService::class.java).setAction("ACTION_PREV"),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val togglePending = PendingIntent.getService(
-            this, 2, Intent(this, MediaPlaybackService::class.java).setAction("ACTION_TOGGLE"),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val nextPending = PendingIntent.getService(
-            this, 3, Intent(this, MediaPlaybackService::class.java).setAction("ACTION_NEXT"),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val shufflePending = PendingIntent.getService(
-            this, 4, Intent(this, MediaPlaybackService::class.java).setAction("ACTION_SHUFFLE"),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val repeatPending = PendingIntent.getService(
-            this, 5, Intent(this, MediaPlaybackService::class.java).setAction("ACTION_REPEAT"),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val playPauseIcon = if (PlayerBridge.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
-        val safeBitmap = PlayerBridge.currentBitmap?.takeIf { !it.isRecycled }
-
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle(PlayerBridge.currentTitle)
-            .setContentText(PlayerBridge.currentArtist)
-            .setLargeIcon(safeBitmap)
-            .setContentIntent(openAppIntent)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(PlayerBridge.isPlaying)
-            .addAction(android.R.drawable.ic_menu_rotate, "Shuffle", shufflePending)
-            .addAction(android.R.drawable.ic_media_previous, "Prev", prevPending)
-            .addAction(playPauseIcon, "Play/Pause", togglePending)
-            .addAction(android.R.drawable.ic_media_next, "Next", nextPending)
-            .addAction(android.R.drawable.ic_menu_revert, "Repeat", repeatPending)
-            .setStyle(
-                MediaStyle()
-                    .setMediaSession(mediaSession.sessionToken)
-                    .setShowActionsInCompactView(1, 2, 3)
-            )
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent(com.example.mmp.data.remote.YouTubeMusicClient.STREAM_USER_AGENT)
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(12000)
+            .setReadTimeoutMs(12000)
+        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
-        try {
-            startForeground(NOTIF_ID, notification)
-        } catch (_: Throwable) {}
+        player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(mediaSourceFactory)
+            .setAudioAttributes(audioAttributes, true)
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+
+        val sessionActivity = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        mediaSession = MediaSession.Builder(this, player)
+            .setSessionActivity(sessionActivity)
+            .setCallback(object : MediaSession.Callback {
+                @Deprecated("Use player command customization APIs in a future migration.")
+                override fun onPlayerCommandRequest(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                    playerCommand: Int
+                ): Int {
+                    when (playerCommand) {
+                        Player.COMMAND_SEEK_TO_NEXT,
+                        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> {
+                            sendAppCommand(ACTION_REQUEST_NEXT)
+                            return SessionResult.RESULT_ERROR_NOT_SUPPORTED
+                        }
+                        Player.COMMAND_SEEK_TO_PREVIOUS,
+                        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> {
+                            sendAppCommand(ACTION_REQUEST_PREVIOUS)
+                            return SessionResult.RESULT_ERROR_NOT_SUPPORTED
+                        }
+                    }
+                    return SessionResult.RESULT_SUCCESS
+                }
+            })
+            .build()
+
+        player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
+            override fun onPlaybackStateChanged(playbackState: Int) = updateWidgetState()
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = updateWidgetState()
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = updateWidgetState()
+            override fun onRepeatModeChanged(repeatMode: Int) = updateWidgetState()
+        })
+        updateWidgetState()
     }
 
-    private fun createChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "MMP Music Playback",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(channel)
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession = mediaSession
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null) {
+            // Never recreate a blank, stale playback notification after a sticky restart.
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
+
+        when (intent.action) {
+            ACTION_TOGGLE -> {
+                if (player.isPlaying || player.playWhenReady) player.pause() else player.play()
+            }
+            ACTION_NEXT -> sendAppCommand(ACTION_REQUEST_NEXT)
+            ACTION_PREVIOUS -> sendAppCommand(ACTION_REQUEST_PREVIOUS)
+            ACTION_SHUFFLE -> sendAppCommand(ACTION_REQUEST_SHUFFLE)
+            ACTION_REPEAT -> sendAppCommand(ACTION_REQUEST_REPEAT)
+            ACTION_UPDATE -> updateWidgetState()
+        }
+        updateWidgetState()
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+    private fun sendAppCommand(action: String) {
+        sendBroadcast(Intent(action).setPackage(packageName))
+    }
+
+    private fun updateWidgetState() {
+        if (!::player.isInitialized) return
+        val metadata = player.mediaMetadata
+        metadata.title?.toString()?.takeIf { it.isNotBlank() }?.let { PlayerBridge.currentTitle = it }
+        metadata.artist?.toString()?.takeIf { it.isNotBlank() }?.let { PlayerBridge.currentArtist = it }
+        PlayerBridge.isPlaying = player.isPlaying
+        PlayerBridge.currentPositionMs = player.currentPosition.coerceAtLeast(0L)
+        PlayerBridge.durationMs = player.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
+        PlayerBridge.isShuffleEnabled = player.shuffleModeEnabled
+        PlayerBridge.repeatModeOrdinal = when (player.repeatMode) {
+            Player.REPEAT_MODE_ALL -> 1
+            Player.REPEAT_MODE_ONE -> 2
+            else -> 0
+        }
+        MMPWidgetProvider.updateAllWidgets(this)
     }
 
     override fun onDestroy() {
-        try { mediaSession.release() } catch (_: Throwable) {}
+        if (::mediaSession.isInitialized) mediaSession.release()
+        if (::player.isInitialized) player.release()
         super.onDestroy()
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    companion object {
+        const val ACTION_TOGGLE = "ACTION_TOGGLE"
+        const val ACTION_NEXT = "ACTION_NEXT"
+        const val ACTION_PREVIOUS = "ACTION_PREV"
+        const val ACTION_SHUFFLE = "ACTION_SHUFFLE"
+        const val ACTION_REPEAT = "ACTION_REPEAT"
+        const val ACTION_UPDATE = "ACTION_UPDATE"
+
+        const val ACTION_REQUEST_NEXT = "com.example.mmp.ACTION_REQUEST_NEXT"
+        const val ACTION_REQUEST_PREVIOUS = "com.example.mmp.ACTION_REQUEST_PREVIOUS"
+        const val ACTION_REQUEST_SHUFFLE = "com.example.mmp.ACTION_REQUEST_SHUFFLE"
+        const val ACTION_REQUEST_REPEAT = "com.example.mmp.ACTION_REQUEST_REPEAT"
+    }
 }
