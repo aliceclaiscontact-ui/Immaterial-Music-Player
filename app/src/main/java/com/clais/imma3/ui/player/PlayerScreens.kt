@@ -1194,12 +1194,29 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                         verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
                                     if (activeLine && line.words.isNotEmpty()) {
+                                        val animatedWordColors = line.words.mapIndexed { wordIndex, word ->
+                                            val nextWordStart = line.words.getOrNull(wordIndex + 1)?.timeMs
+                                                ?: lyricsList.getOrNull(idx + 1)?.timeMs
+                                                ?: (word.timeMs + 700L)
+                                            val wordDuration = (nextWordStart - word.timeMs).coerceAtLeast(180L)
+                                            val fillProgress = ((syncedPosMs - word.timeMs).toFloat() / wordDuration)
+                                                .coerceIn(0f, 1f)
+                                            val targetColor = androidx.compose.ui.graphics.lerp(
+                                                Color.White.copy(alpha = 0.5f),
+                                                primaryColor,
+                                                fillProgress
+                                            )
+                                            animateColorAsState(
+                                                targetValue = targetColor,
+                                                animationSpec = tween(80, easing = LinearOutSlowInEasing),
+                                                label = "lyric-word-fill-$idx-$wordIndex"
+                                            ).value
+                                        }
                                         val wordAnnotated = buildAnnotatedString {
-                                            for (word in line.words) {
-                                                val isWordActive = syncedPosMs >= word.timeMs
+                                            line.words.forEachIndexed { wordIndex, word ->
                                                 withStyle(
                                                     SpanStyle(
-                                                        color = if (isWordActive) primaryColor else Color.White.copy(alpha = 0.5f),
+                                                        color = animatedWordColors[wordIndex],
                                                         fontWeight = FontWeight.Medium
                                                     )
                                                 ) { append(word.text) }
