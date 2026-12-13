@@ -36,8 +36,8 @@ internal object NewPipeExtractorClient {
                 requestMethod = request.httpMethod()
                 connectTimeout = 12_000
                 readTimeout = 18_000
-                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36")
-                setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
+                setRequestProperty("User-Agent", YouTubeMusicClient.STREAM_USER_AGENT)
+                setRequestProperty("Accept-Language", YouTubeMusicClient.STREAM_ACCEPT_LANGUAGE)
                 request.headers().forEach { (name, values) -> values.forEach { addRequestProperty(name, it) } }
                 request.dataToSend()?.let { body ->
                     doOutput = true

@@ -97,6 +97,7 @@ class MediaPlaybackService : MediaSessionService() {
 
         val httpFactory = DefaultHttpDataSource.Factory()
             .setUserAgent(com.clais.imma3.data.remote.YouTubeMusicClient.STREAM_USER_AGENT)
+            .setDefaultRequestProperties(mapOf("Accept-Language" to com.clais.imma3.data.remote.YouTubeMusicClient.STREAM_ACCEPT_LANGUAGE))
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(12000)
             .setReadTimeoutMs(12000)

@@ -445,7 +445,8 @@ data class YtMusicTrack(
 )
 
 object YouTubeMusicClient {
-    const val STREAM_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/133.0.0.0 Safari/537.36"
+    const val STREAM_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36"
+    const val STREAM_ACCEPT_LANGUAGE = "ru-RU,ru;q=0.9,en;q=0.8"
     private val streamCache = mutableMapOf<String, String>()
     private var cachedVisitorData: String? = null
 
