@@ -506,44 +506,53 @@ fun FullScreenPlayerOverlay(
 
             val playCornerDp by animateDpAsState(targetValue = if (isPlaying) 24.dp else 44.dp, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "playMorph")
 
+            // Five equal-width slots keep the gaps visually consistent even though
+            // the center play control is intentionally larger than the side controls.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onToggleShuffle) {
-                    Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(24.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    IconButton(onClick = onToggleShuffle, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(24.dp))
+                    }
                 }
 
-                IconButton(
-                    onClick = onPrev,
-                    modifier = Modifier.size(62.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
-                ) {
-                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(32.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = onPrev,
+                        modifier = Modifier.size(58.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                    ) {
+                        Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(30.dp))
+                    }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .width(88.dp)
-                        .height(78.dp)
-                        .clip(RoundedCornerShape(playCornerDp))
-                        .background(primaryColor)
-                        .clickable { onPlayPause() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        "Play/Pause",
-                        tint = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
-                        modifier = Modifier.size(38.dp)
-                    )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .width(72.dp)
+                            .height(76.dp)
+                            .clip(RoundedCornerShape(playCornerDp))
+                            .background(primaryColor)
+                            .clickable { onPlayPause() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            "Play/Pause",
+                            tint = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
                 }
 
-                IconButton(
-                    onClick = onNext,
-                    modifier = Modifier.size(62.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
-                ) {
-                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(32.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = onNext,
+                        modifier = Modifier.size(58.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                    ) {
+                        Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(30.dp))
+                    }
                 }
 
                 val repeatTint = when (repeatMode) {
@@ -551,13 +560,15 @@ fun FullScreenPlayerOverlay(
                     RepeatMode.ALL -> primaryColor
                     RepeatMode.ONE -> primaryColor
                 }
-                IconButton(onClick = onToggleRepeat) {
-                    Icon(
-                        if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                        "Repeat",
-                        tint = repeatTint,
-                        modifier = Modifier.size(24.dp)
-                    )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    IconButton(onClick = onToggleRepeat, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                            "Repeat",
+                            tint = repeatTint,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
 
@@ -845,24 +856,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             else lyricsList.indexOfLast { it.timeMs <= lyricsPositionState.value }
         }
     }
-    val showLeadingDots = activeLyricIndex < 0 && lyricsList.isNotEmpty()
-    val showPauseDots by remember(lyricsList) {
-        derivedStateOf {
-            val active = lyricsList.getOrNull(activeLyricIndex)
-            val next = lyricsList.getOrNull(activeLyricIndex + 1)
-            when {
-                active == null -> false
-                active.text.isBlank() -> next == null || lyricsPositionState.value < next.timeMs - 650L
-                next == null || next.timeMs - active.timeMs < 10_000L -> false
-                else -> {
-                    val words = active.text.trim().split(Regex("""\s+""")).count { it.isNotBlank() }
-                    val estimatedDuration = maxOf(4_000L, words * 400L)
-                    lyricsPositionState.value >= active.timeMs + estimatedDuration &&
-                        lyricsPositionState.value < next.timeMs - 650L
-                }
-            }
-        }
-    }
+    // The animated ellipsis is shown only before the first lyric line of a track.
+    // Long gaps between lines are represented by the previous line fading out.
     val lyricListState = rememberLazyListState()
     var showLyricsMenu by remember { mutableStateOf(false) }
     var isLyricsExpanded by remember { mutableStateOf(true) }
@@ -1248,18 +1243,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             modifier = Modifier.fillMaxWidth()
                                                 .blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
-                                    }
-                                    if (idx == activeLyricIndex) {
-                                        AnimatedVisibility(
-                                            visible = showPauseDots,
-                                            enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
-                                            exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
-                                        ) {
-                                            LyricsEllipsis(
-                                                primaryColor,
-                                                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)
-                                            )
-                                        }
                                     }
                                     }
                                 }

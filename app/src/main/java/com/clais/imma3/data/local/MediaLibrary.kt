@@ -369,7 +369,10 @@ suspend fun loadArtistArtwork(
 }
 
 suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetadata = withContext(Dispatchers.IO) {
-    val isHttpStream = track.uri.scheme?.startsWith("http") == true
+    // YouTube Music tracks use the synthetic ytm:// URI until the stream URL is resolved.
+    // Never pass that URI to MediaMetadataRetriever: it throws and used to discard the
+    // already-loaded remote artwork together with the rest of the metadata.
+    val isHttpStream = track.uri.scheme?.startsWith("http") == true || track.filePath.startsWith("ytm://")
     val retriever = MediaMetadataRetriever()
     try {
         var bitmap: Bitmap? = CoverCache.get(track.id, 1080)?.takeIf { !it.isRecycled }
