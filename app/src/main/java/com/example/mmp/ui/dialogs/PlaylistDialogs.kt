@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.clais.imma3.*
@@ -216,7 +217,7 @@ fun QueueManagementSheet(
                         },
                         color = textColor.copy(0.62f), fontSize = 12.sp
                     )
-                    Text("Удерживай ≡, чтобы изменить порядок", color = textColor.copy(0.55f), fontSize = 12.sp)
+                    Text(stringResource(R.string.queue_hold_to_reorder), color = textColor.copy(0.55f), fontSize = 12.sp)
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Filled.Close, "Закрыть очередь", tint = textColor)

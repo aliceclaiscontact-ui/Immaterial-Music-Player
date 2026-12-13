@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.*
 import com.clais.imma3.R
@@ -420,7 +421,7 @@ fun PlaylistTrackPickerSheet(
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp, max = 56.dp),
-                singleLine = true, placeholder = { Text("Поиск треков") }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
+                singleLine = true, placeholder = { Text(stringResource(R.string.library_search_tracks)) }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
                 shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primaryColor, unfocusedBorderColor = textColor.copy(0.16f), focusedTextColor = textColor, unfocusedTextColor = textColor, cursorColor = primaryColor))
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

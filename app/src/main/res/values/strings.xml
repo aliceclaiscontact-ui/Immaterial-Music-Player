@@ -92,4 +92,6 @@
     <string name="stats_top_tracks_empty">Здесь появятся треки, которые ты прослушала 2 и более раз.</string>
     <string name="home_mix_description">Микс из твоих треков и %1$s</string>
     <string name="stats_artists_for_date">Артисты за %1$s</string>
+    <string name="queue_hold_to_reorder">Удерживай ≡, чтобы изменить порядок</string>
+    <string name="library_search_tracks">Поиск треков</string>
 </resources>
