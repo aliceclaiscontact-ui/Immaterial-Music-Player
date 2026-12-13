@@ -1060,6 +1060,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                 val ambientMotion = rememberInfiniteTransition(label = "lyrics-ambient-accent")
                 val ambientDensity = LocalDensity.current
+                val ambientRadius = with(ambientDensity) { 520.dp.toPx() }
                 val ambientPhase by ambientMotion.animateFloat(
                     initialValue = 0f,
                     targetValue = 1f,
@@ -1079,7 +1080,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(primaryColor.copy(alpha = 0.20f), primaryColor.copy(alpha = 0.07f), Color.Transparent),
-                                radius = 520.dp.toPx()
+                                radius = ambientRadius
                             )
                         )
                 )
