@@ -321,7 +321,7 @@ fun CleanHeaderLayout(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Icon(
                                     if (isContextPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                    if (isContextPlaying) "Пауза" else if (isContextActive) "Продолжить" else "Играть",
+                                    if (isContextPlaying) "Пауза" else "Играть",
                                     tint = Color.Black,
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -768,11 +768,11 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
-                    "Треки" to 0,
-                    "Плейлисты" to 1,
-                    "Артисты" to 2,
-                    "Альбомы" to 3
-                ).forEach { (label, index) ->
+                    Triple(Icons.Filled.MusicNote, "Треки", 0),
+                    Triple(Icons.Filled.QueueMusic, "Плейлисты", 1),
+                    Triple(Icons.Filled.Person, "Артисты", 2),
+                    Triple(Icons.Filled.Album, "Альбомы", 3)
+                ).forEach { (tabIcon, label, index) ->
                     val selected = category == index
                     Box(
                         modifier = Modifier
@@ -783,13 +783,11 @@ fun LibraryScreen(
                             .padding(horizontal = 2.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            label,
-                            color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
-                            fontSize = 13.sp,
-                            fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium,
-                            maxLines = 1,
-                            softWrap = false
+                        Icon(
+                            imageVector = tabIcon,
+                            contentDescription = label,
+                            tint = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
