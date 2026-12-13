@@ -75,8 +75,8 @@ fun ExpressiveNavigationBar(
                         modifier = Modifier.size(22.dp)
                     )
                 },
-                label = null,
-                alwaysShowLabel = false,
+                label = { Text(destination.second) },
+                alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = primaryColor,
                     selectedTextColor = primaryColor,
