@@ -200,7 +200,7 @@ fun AimpStyleOnboardingOverlay(
                         YouTubeMusicLogoBadge(42)
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("YouTube Music", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("YouTube Music", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                             Text(stringResource(R.string.onboarding_soundcloud_description), color = textColor.copy(0.65f), fontSize = 12.sp)
                         }
                         RadioButton(
@@ -225,7 +225,7 @@ fun AimpStyleOnboardingOverlay(
                         SoundCloudLogoBadge(42)
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("SoundCloud", color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("SoundCloud", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                             Text(stringResource(R.string.onboarding_youtube_music_description), color = textColor.copy(0.65f), fontSize = 12.sp)
                         }
                         RadioButton(
@@ -242,7 +242,7 @@ fun AimpStyleOnboardingOverlay(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (step > 0) {
                     TextButton(onClick = { step -= 1 }) {
-                        Text(stringResource(R.string.common_back), color = textColor.copy(0.75f), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.common_back), color = textColor.copy(0.75f), fontWeight = FontWeight.Medium)
                     }
                 } else {
                     Spacer(modifier = Modifier.width(10.dp))

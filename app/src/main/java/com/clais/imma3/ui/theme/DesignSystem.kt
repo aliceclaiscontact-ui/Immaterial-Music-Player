@@ -79,7 +79,7 @@ fun ExpressiveNavigationBar(
                     Text(
                         text = destination.second,
                         fontSize = 11.sp,
-                        fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold
+                        fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Medium
                             else androidx.compose.ui.text.font.FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false
