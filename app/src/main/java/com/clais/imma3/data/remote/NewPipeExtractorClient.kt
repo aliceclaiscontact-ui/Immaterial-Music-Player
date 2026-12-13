@@ -137,9 +137,10 @@ internal object NewPipeExtractorClient {
             ensureInitialized()
             val info = StreamInfo.getInfo(pageUrl)
             val usable = info.audioStreams.filter { it.isUrl && it.content.isNotBlank() }
-            val selected = usable.firstOrNull {
-                it.format?.name?.contains("m4a", ignoreCase = true) == true
-            } ?: usable.maxByOrNull { it.averageBitrate }
+            val selected = usable
+                .filter { it.format?.name?.contains("m4a", ignoreCase = true) == true }
+                .maxByOrNull { it.averageBitrate }
+                ?: usable.maxByOrNull { it.averageBitrate }
                 ?: return@withContext null
             val formatName = selected.format?.name.orEmpty().lowercase(Locale.ROOT)
             val details = when {
