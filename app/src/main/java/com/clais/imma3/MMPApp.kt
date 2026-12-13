@@ -61,6 +61,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
@@ -646,6 +647,7 @@ fun MMPApp(
         val clamped = targetMs.coerceIn(0L, (maxDur - 300L).coerceAtLeast(0L))
         currentPositionMs = clamped
         PlayerBridge.currentPositionMs = clamped
+        syncWidgetLyrics(cur, currentMetadata, clamped)
         StorageHelper.saveLastPlayedState(prefs, cur, clamped)
 
         try {

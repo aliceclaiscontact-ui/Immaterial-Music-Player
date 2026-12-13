@@ -47,6 +47,8 @@ object PlayerBridge {
     @Volatile var nextLyricsText: String = ""
     @Volatile var motionBlurEnabled: Boolean = true
     @Volatile var widgetVisiblePanel: Int = 0
+    @Volatile var currentPositionMs: Long = 0L
+    @Volatile var seekRequestedAtMs: Long = 0L
 }
 
 class MMPWidgetProvider : AppWidgetProvider() {
