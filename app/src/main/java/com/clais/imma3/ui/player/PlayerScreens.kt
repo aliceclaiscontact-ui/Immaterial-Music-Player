@@ -507,75 +507,59 @@ fun FullScreenPlayerOverlay(
 
             val playCornerDp by animateDpAsState(targetValue = if (isPlaying) 24.dp else 44.dp, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "playMorph")
 
-            // Five equal-width slots keep the gaps visually consistent even though
-            // the center play control is intentionally larger than the side controls.
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = onToggleShuffle, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(24.dp))
-                    }
+                IconButton(onClick = onToggleShuffle, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
                 }
-
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(
-                        onClick = onPrev,
-                        modifier = Modifier.size(58.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
-                    ) {
-                        Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(30.dp))
-                    }
+                IconButton(
+                    onClick = onPrev,
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                ) {
+                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(28.dp))
                 }
-
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(
-                        modifier = Modifier
-                            .width(72.dp)
-                            .height(76.dp)
-                            .clip(RoundedCornerShape(playCornerDp))
-                            .background(primaryColor)
-                            .clickable { onPlayPause() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            "Play/Pause",
-                            tint = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                Box(
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(76.dp)
+                        .clip(RoundedCornerShape(playCornerDp))
+                        .background(primaryColor)
+                        .clickable { onPlayPause() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        "Play/Pause",
+                        tint = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
+                        modifier = Modifier.size(34.dp)
+                    )
                 }
-
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(
-                        onClick = onNext,
-                        modifier = Modifier.size(58.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
-                    ) {
-                        Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(30.dp))
-                    }
+                IconButton(
+                    onClick = onNext,
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                ) {
+                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(28.dp))
                 }
-
                 val repeatTint = when (repeatMode) {
                     RepeatMode.OFF -> textColor.copy(0.65f)
-                    RepeatMode.ALL -> primaryColor
-                    RepeatMode.ONE -> primaryColor
+                    RepeatMode.ALL, RepeatMode.ONE -> primaryColor
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = onToggleRepeat, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                            "Repeat",
-                            tint = repeatTint,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                IconButton(onClick = onToggleRepeat, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                        "Repeat",
+                        tint = repeatTint,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
