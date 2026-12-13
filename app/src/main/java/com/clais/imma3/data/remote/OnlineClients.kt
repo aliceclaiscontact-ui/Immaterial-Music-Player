@@ -13,6 +13,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -39,7 +40,7 @@ data class SoundCloudPlaylist(
 object SoundCloudClient {
     private var cachedClientId: String? = null
     private var lastClientIdTimeMs: Long = 0L
-    private val resolvedUrlCache = mutableMapOf<String, String>()
+    private val resolvedUrlCache = ConcurrentHashMap<String, Pair<Long, String>>()
 
     fun clearCache() {
         NewPipeExtractorClient.clearCache()
@@ -244,30 +245,43 @@ object SoundCloudClient {
 
     suspend fun resolveStreamUrl(transcodingUrl: String, forceRefresh: Boolean = false): String? =
         withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
             if (!forceRefresh) {
-                resolvedUrlCache[transcodingUrl]?.let { return@withContext it }
+                resolvedUrlCache[transcodingUrl]?.let { cached ->
+                    if (now - cached.first < 5 * 60 * 1000L) return@withContext cached.second
+                    resolvedUrlCache.remove(transcodingUrl, cached)
+                }
             }
 
-            NewPipeExtractorClient.resolveAudioUrl(transcodingUrl, forceRefresh)?.let {
-                resolvedUrlCache[transcodingUrl] = it
-                return@withContext it
-            }
-
-            // Compatibility path for tracks saved by older MMP versions, which stored
-            // SoundCloud's expiring API transcoding endpoint instead of the track page URL.
+            // SoundCloud API transcoding endpoints return the signed media URL.
+            // Resolve these directly instead of asking NewPipe to treat an API URL
+            // as a public track page (which can fail before the API path is tried).
             if (transcodingUrl.contains("api-v2.soundcloud.com")) {
                 try {
                     val cid = getClientId()
-                    val separator = if (transcodingUrl.contains("?")) "&" else "?"
-                    val response = JSONObject(httpGet(
-                        "$transcodingUrl${separator}client_id=$cid",
-                        timeoutMs = 5000
-                    ))
-                    response.optString("url", "").takeIf { it.isNotBlank() }?.let {
-                        resolvedUrlCache[transcodingUrl] = it
-                        return@withContext it
+                    val parsed = Uri.parse(transcodingUrl)
+                    val builder = parsed.buildUpon().clearQuery()
+                    parsed.queryParameterNames
+                        .filterNot { it.equals("client_id", ignoreCase = true) }
+                        .forEach { name ->
+                            parsed.getQueryParameters(name).forEach { value ->
+                                builder.appendQueryParameter(name, value)
+                            }
+                        }
+                    builder.appendQueryParameter("client_id", cid)
+                    val response = JSONObject(httpGet(builder.build().toString(), timeoutMs = 6500))
+                    response.optString("url", "").takeIf { it.isNotBlank() }?.let { mediaUrl ->
+                        resolvedUrlCache[transcodingUrl] = System.currentTimeMillis() to mediaUrl
+                        return@withContext mediaUrl
                     }
-                } catch (error: Exception) { android.util.Log.w("MMP", "Could not resolve SoundCloud stream URL", error); Unit }
+                } catch (error: Exception) {
+                    android.util.Log.w("MMP", "Could not resolve SoundCloud API transcoding endpoint", error)
+                }
+            }
+
+            NewPipeExtractorClient.resolveAudioUrl(transcodingUrl, forceRefresh)?.let { mediaUrl ->
+                resolvedUrlCache[transcodingUrl] = System.currentTimeMillis() to mediaUrl
+                return@withContext mediaUrl
             }
             null
         }
