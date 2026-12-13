@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Environment
 import com.clais.imma3.domain.*
 import com.clais.imma3.domain.model.*
+import com.clais.imma3.playback.PlaybackDiagnostics
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -603,62 +604,164 @@ object YouTubeMusicClient {
         forceRefresh
     )
 
+    private fun downloadCompleteAudio(
+        stream: DownloadAudioStream,
+        outputFile: File,
+        durationMs: Long
+    ): Boolean {
+        val partFile = File(outputFile.parentFile, outputFile.name + ".part")
+        partFile.delete()
+        var offset = 0L
+        var totalBytes = -1L
+        var attempt = 0
+
+        try {
+            while (attempt++ < 64) {
+                val requestedEnd = offset + 512L * 1024L - 1L
+                val connection = (URL(stream.url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 12000
+                    readTimeout = 20000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", STREAM_USER_AGENT)
+                    setRequestProperty("Accept-Encoding", "identity")
+                    setRequestProperty("Range", "bytes=" + offset + "-" + requestedEnd)
+                }
+
+                try {
+                    val status = connection.responseCode
+                    val contentRange = connection.getHeaderField("Content-Range").orEmpty()
+                    if (status == 206) {
+                        val match = Regex("""bytes\s+(\d+)-(\d+)/(\d+)""", RegexOption.IGNORE_CASE).find(contentRange)
+                            ?: throw java.io.IOException("Missing or invalid Content-Range")
+                        val rangeStart = match.groupValues[1].toLong()
+                        val rangeEnd = match.groupValues[2].toLong()
+                        val reportedTotal = match.groupValues[3].toLong()
+                        if (rangeStart != offset || rangeEnd < rangeStart || reportedTotal <= rangeEnd) {
+                            throw java.io.IOException("Non-contiguous audio range")
+                        }
+                        if (totalBytes < 0L) totalBytes = reportedTotal
+                        if (totalBytes != reportedTotal) throw java.io.IOException("Audio size changed during download")
+
+                        val expectedChunk = rangeEnd - rangeStart + 1L
+                        val received = FileOutputStream(partFile, offset > 0L).use { output ->
+                            connection.inputStream.use { input -> input.copyTo(output) }
+                        }
+                        if (received != expectedChunk) throw java.io.IOException("Incomplete audio range")
+                        offset += received
+                        PlaybackDiagnostics.log(
+                            "yt-download-range bytes=" + offset + "/" + totalBytes +
+                                " response=206 chunk=" + received + " format=" + stream.extension
+                        )
+                        if (offset >= totalBytes) break
+                    } else if (status == 200 && offset == 0L) {
+                        val expectedLength = connection.contentLengthLong
+                        val received = FileOutputStream(partFile, false).use { output ->
+                            connection.inputStream.use { input -> input.copyTo(output) }
+                        }
+                        offset = received
+                        totalBytes = if (expectedLength > 0L) expectedLength else received
+                        PlaybackDiagnostics.log(
+                            "yt-download-response status=200 bytes=" + received +
+                                " contentLength=" + expectedLength + " format=" + stream.extension
+                        )
+                        if (expectedLength > 0L && received != expectedLength) {
+                            throw java.io.IOException("Audio response ended before Content-Length")
+                        }
+                        break
+                    } else {
+                        throw java.io.IOException("Audio HTTP status " + status)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            }
+
+            if (totalBytes <= 0L || offset != totalBytes || !partFile.isFile) {
+                throw java.io.IOException("Audio download incomplete: " + offset + "/" + totalBytes)
+            }
+
+            val expectedBitrate = stream.bitrateKbps.coerceAtLeast(64)
+            val minimumExpectedBytes = if (durationMs > 0L) {
+                (durationMs / 1000.0 * expectedBitrate * 1000.0 / 8.0 * 0.42).toLong()
+            } else 2048L
+            if (partFile.length() < maxOf(2048L, minimumExpectedBytes)) {
+                throw java.io.IOException(
+                    "Audio file too small for duration: bytes=" + partFile.length() +
+                        " minimum=" + minimumExpectedBytes + " durationMs=" + durationMs
+                )
+            }
+
+            if (outputFile.exists() && !outputFile.delete()) {
+                throw java.io.IOException("Could not replace previous audio file")
+            }
+            if (!partFile.renameTo(outputFile)) {
+                partFile.copyTo(outputFile, overwrite = true)
+                partFile.delete()
+            }
+            PlaybackDiagnostics.log(
+                "yt-download-complete bytes=" + outputFile.length() +
+                    " durationMs=" + durationMs + " extension=" + stream.extension
+            )
+            true
+        } catch (error: Throwable) {
+            partFile.delete()
+            PlaybackDiagnostics.log(
+                "yt-download-failed extension=" + stream.extension +
+                    " bytesReceived=" + offset + " expectedBytes=" + totalBytes +
+                    " error=" + error.javaClass.simpleName + ": " + error.message
+            )
+            false
+        }
+    }
+
     suspend fun downloadTrackToDevice(
         context: Context,
         ytTrack: YtMusicTrack
     ): File? = withContext(Dispatchers.IO) {
         try {
-            val streamUrl = resolveAudioStreamUrl(
-                ytTrack.videoId,
-                forceRefresh = true,
-                fallbackArtist = ytTrack.artist,
-                fallbackTitle = ytTrack.title
+            val stream = NewPipeExtractorClient.resolveAudioForDownload(
+                "https://www.youtube.com/watch?v=" + ytTrack.videoId
             ) ?: return@withContext null
 
-            if (streamUrl.contains(".m3u8")) {
+            if (stream.url.contains(".m3u8")) {
                 return@withContext SoundCloudClient.downloadTrackToDevice(
                     context,
                     ytTrack.title,
                     ytTrack.artist,
-                    streamUrl,
+                    stream.url,
                     "Imma3_YTMusic"
                 )
             }
 
-            val baseDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Imma3_YTMusic")
+            val baseDir = File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),
+                "Imma3_YTMusic"
+            )
             if (!baseDir.exists()) baseDir.mkdirs()
 
             val cleanArtist = ytTrack.artist.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(30)
             val cleanTitle = ytTrack.title.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(40)
-            val fileName = "$cleanArtist - $cleanTitle".trim().ifBlank { "yt_${ytTrack.videoId}" }
-            val ext = if (streamUrl.contains(".m4a")) "m4a" else "mp3"
-            val outFile = File(baseDir, "$fileName.$ext")
+            val fileName = "$cleanArtist - $cleanTitle".trim().ifBlank { "yt_" + ytTrack.videoId }
+            val outFile = File(baseDir, fileName + "." + stream.extension)
 
-            val conn = (URL(streamUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 12000
-                readTimeout = 15000
-                setRequestProperty("User-Agent", STREAM_USER_AGENT)
-            }
-            FileOutputStream(outFile).use { out ->
-                conn.inputStream.use { inp -> inp.copyTo(out) }
-            }
-
-            if (!outFile.exists() || outFile.length() < 2048L) {
-                outFile.delete()
-                return@withContext null
-            }
+            if (!downloadCompleteAudio(stream, outFile, ytTrack.durationMs)) return@withContext null
 
             MediaScannerConnection.scanFile(
                 context,
                 arrayOf(outFile.absolutePath),
-                arrayOf(if (ext == "m4a") "audio/mp4" else "audio/mpeg"),
+                arrayOf(stream.mimeType),
                 null
             )
             outFile
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            PlaybackDiagnostics.log(
+                "yt-download-method-failed track=" + ytTrack.title.take(80) +
+                    " error=" + error.javaClass.simpleName + ": " + error.message
+            )
             null
         }
     }
+
 
     fun toTrack(ytTrack: YtMusicTrack, directUrl: String): Track {
         return Track(
