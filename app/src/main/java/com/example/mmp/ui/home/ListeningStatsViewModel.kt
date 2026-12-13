@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import com.example.mmp.data.local.StorageHelper
 import com.example.mmp.data.repository.ListeningStatsRepository
 import com.example.mmp.data.repository.ListeningStatsSnapshot
-import com.example.mmp.domain.TrackUtilities.splitArtists
+import com.example.mmp.domain.splitArtists
 import com.example.mmp.domain.model.DailyStatRecord
 import com.example.mmp.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
