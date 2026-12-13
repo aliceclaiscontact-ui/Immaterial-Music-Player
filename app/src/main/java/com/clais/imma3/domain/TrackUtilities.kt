@@ -421,16 +421,25 @@ private fun parseLyricTimeMs(rawValue: String, parentStartMs: Long = 0L): Long? 
 /** Parses TTML paragraphs and timestamped spans. It never assigns guessed word times. */
 fun parseTtmlText(raw: String): List<LyricLine>? {
     if (!raw.trimStart().startsWith("<") || !raw.contains("<tt", ignoreCase = true)) return null
+
     return try {
         val parser = android.util.Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
         parser.setInput(StringReader(raw))
-        data class TimedSpan(val startMs: Long, val text: StringBuilder = StringBuilder())
+
+        data class SpanFrame(
+            val startMs: Long?,
+            val isBackground: Boolean,
+            val isAuxiliary: Boolean,
+            val text: StringBuilder = StringBuilder()
+        )
+
         val result = mutableListOf<LyricLine>()
-        val spanStack = mutableListOf<TimedSpan?>()
+        val spanStack = mutableListOf<SpanFrame>()
         var inParagraph = false
-        var paragraphStartMs = 0L
-        var paragraphText = StringBuilder()
+        var paragraphStartMs: Long? = null
+        var mainText = StringBuilder()
+        var backgroundText = StringBuilder()
         var paragraphWords = mutableListOf<LyricWord>()
 
         fun attribute(localName: String): String? {
@@ -448,42 +457,73 @@ fun parseTtmlText(raw: String): List<LyricLine>? {
                 XmlPullParser.START_TAG -> when (parser.name.substringAfter(':')) {
                     "p" -> {
                         inParagraph = true
-                        paragraphStartMs = parseLyricTimeMs(attribute("begin").orEmpty()) ?: 0L
-                        paragraphText = StringBuilder()
+                        paragraphStartMs = attribute("begin")?.let { parseLyricTimeMs(it) }
+                        mainText = StringBuilder()
+                        backgroundText = StringBuilder()
                         paragraphWords = mutableListOf()
                         spanStack.clear()
                     }
                     "span" -> if (inParagraph) {
-                        val startMs = attribute("begin")?.let { parseLyricTimeMs(it, paragraphStartMs) }
-                        spanStack.add(startMs?.let(::TimedSpan))
+                        val role = attribute("role")?.substringAfter(':')
+                        val parent = spanStack.lastOrNull()
+                        val isBackground = parent?.isBackground == true || role == "x-bg"
+                        val isAuxiliary = parent?.isAuxiliary == true ||
+                            role == "x-translation" || role == "x-roman"
+                        val startMs = if (isBackground || isAuxiliary) {
+                            null
+                        } else {
+                            attribute("begin")?.let { parseLyricTimeMs(it, paragraphStartMs ?: 0L) }
+                        }
+                        spanStack.add(SpanFrame(startMs, isBackground, isAuxiliary))
                     }
                 }
                 XmlPullParser.TEXT -> if (inParagraph) {
                     val piece = parser.text.orEmpty()
-                    paragraphText.append(piece)
-                    spanStack.lastOrNull()?.text?.append(piece)
+                    val activeSpan = spanStack.lastOrNull()
+                    if (activeSpan?.isAuxiliary != true) {
+                        if (activeSpan?.isBackground == true) {
+                            backgroundText.append(piece)
+                        } else {
+                            mainText.append(piece)
+                        }
+                    }
+                    activeSpan?.text?.append(piece)
                 }
                 XmlPullParser.END_TAG -> when (parser.name.substringAfter(':')) {
                     "span" -> if (inParagraph && spanStack.isNotEmpty()) {
                         val completed = spanStack.removeAt(spanStack.lastIndex)
-                        if (completed != null && completed.text.isNotBlank()) {
-                            paragraphWords.add(LyricWord(completed.startMs, completed.text.toString()))
+                        if (completed.startMs != null &&
+                            !completed.isBackground &&
+                            !completed.isAuxiliary &&
+                            completed.text.isNotBlank()
+                        ) {
+                            paragraphWords.add(
+                                LyricWord(completed.startMs, completed.text.toString())
+                            )
                         }
                     }
                     "p" -> if (inParagraph) {
-                        val fullText = paragraphText.toString().replace(Regex("""\s+"""), " ").trim()
-                        val (mainText, backgroundText) = splitLyricBackgroundVocal(fullText)
-                        if (mainText.isNotBlank() || !backgroundText.isNullOrBlank()) {
-                            val mainWords = paragraphWords.mapNotNull { word ->
-                                val (mainWord, _) = splitLyricBackgroundVocal(word.text)
-                                mainWord.takeIf { it.isNotBlank() }?.let { word.copy(text = it) }
-                            }.sortedBy { it.timeMs }
+                        val mainRaw = mainText.toString().replace(Regex("""\s+"""), " ").trim()
+                        val explicitBackground = backgroundText.toString()
+                            .replace(Regex("""\s+"""), " ").trim()
+                        val (cleanMain, parentheticalBackground) =
+                            splitLyricBackgroundVocal(mainRaw)
+                        val cleanWords = paragraphWords.mapNotNull { word ->
+                            val (wordText, _) = splitLyricBackgroundVocal(word.text)
+                            wordText.takeIf { it.isNotBlank() }?.let { word.copy(text = it) }
+                        }.sortedBy { it.timeMs }
+                        val mergedBackground = listOfNotNull(
+                            explicitBackground.takeIf { it.isNotBlank() },
+                            parentheticalBackground
+                        ).joinToString(" ").ifBlank { null }
+
+                        if (cleanMain.isNotBlank() || !mergedBackground.isNullOrBlank()) {
                             result.add(
                                 LyricLine(
-                                    timeMs = paragraphStartMs,
-                                    text = mainText,
-                                    words = mainWords,
-                                    backgroundText = backgroundText
+                                    timeMs = paragraphStartMs ?: cleanWords.firstOrNull()?.timeMs ?: 0L,
+                                    text = cleanMain,
+                                    words = cleanWords,
+                                    backgroundText = mergedBackground
                                 )
                             )
                         }

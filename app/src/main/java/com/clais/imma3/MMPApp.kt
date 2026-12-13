@@ -371,10 +371,17 @@ fun MMPApp(
             }
 
             isSearchingOnlineLyrics = true
-            val foundLrc = fetchLyricsFromLrclib(track.artist, track.title, track.durationMs, customQuery)
+            val foundTtml = if (customQuery.isNullOrBlank()) {
+                AmllLyricsClient.findExactLyrics(track.artist, track.title, track.album)
+            } else {
+                null
+            }
+            val foundLyrics = foundTtml
+                ?: fetchLyricsFromLrclib(track.artist, track.title, track.durationMs, customQuery)
             isSearchingOnlineLyrics = false
-            if (!foundLrc.isNullOrBlank()) {
-                saveOfflineLyrics(context, track.artist, track.title, foundLrc)
+
+            if (!foundLyrics.isNullOrBlank()) {
+                saveOfflineLyrics(context, track.artist, track.title, foundLyrics)
                 val updatedMap = tagOverrides.toMutableMap()
                 val existing = updatedMap[track.id]
                 updatedMap[track.id] = TrackTagOverride(
@@ -382,17 +389,18 @@ fun MMPApp(
                     artist = existing?.artist ?: track.artist,
                     album = existing?.album ?: track.album,
                     coverUri = existing?.coverUri ?: track.customCoverUri,
-                    lyrics = foundLrc
+                    lyrics = foundLyrics
                 )
                 tagOverrides = updatedMap
                 StorageHelper.saveTagOverrides(prefs, updatedMap)
-                val parsed = parseLrcText(foundLrc)
+                val parsed = parseLrcText(foundLyrics)
                 if (currentTrack?.id == track.id) {
                     currentTrack = applyOverridesToTrack(track, updatedMap)
                     currentMetadata = currentMetadata.copy(lyrics = parsed)
                 }
                 if (showFeedback) {
-                    Toast.makeText(context, "Текст сохранён для офлайн-доступа!", Toast.LENGTH_SHORT).show()
+                    val source = if (foundTtml != null) "AMLL" else "LRCLIB"
+                    Toast.makeText(context, "Текст найден через $source и сохранён офлайн!", Toast.LENGTH_SHORT).show()
                 }
             } else if (showFeedback) {
                 Toast.makeText(context, "Текст в базе не найден", Toast.LENGTH_SHORT).show()
