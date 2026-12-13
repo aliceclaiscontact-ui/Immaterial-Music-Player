@@ -733,12 +733,39 @@ fun SettingsAndThemeEditor(
                 val prefs = remember { ctx.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
                 var waveAnimEnabled by remember { mutableStateOf(prefs.getBoolean("anim_wave_enabled", true)) }
                 var blurLyricsEnabled by remember { mutableStateOf(prefs.getBoolean("anim_lyrics_blur", true)) }
+                var lyricsDatabase by remember { mutableStateOf(prefs.getString("lyrics_database", "AMLL_THEN_LRCLIB") ?: "AMLL_THEN_LRCLIB") }
 
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
                             Text(stringResource(R.string.settings_animations), color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        }
+                    }
+                    item {
+                        Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("База данных текстов", color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                            Text("Выбери источник. Режим «Только AMLL» удобен для проверки word-by-word.", color = textColor.copy(0.6f), fontSize = 12.sp)
+                            listOf(
+                                "AMLL_THEN_LRCLIB" to "Автоматически (AMLL → LRCLIB)",
+                                "AMLL" to "Только AMLL / TTML",
+                                "LRCLIB" to "Только LRCLIB",
+                                "CACHE" to "Только сохранённые тексты"
+                            ).forEach { (value, label) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        lyricsDatabase = value
+                                        prefs.edit().putString("lyrics_database", value).apply()
+                                    }.padding(vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(selected = lyricsDatabase == value, onClick = {
+                                        lyricsDatabase = value
+                                        prefs.edit().putString("lyrics_database", value).apply()
+                                    }, colors = RadioButtonDefaults.colors(selectedColor = primaryColor))
+                                    Text(label, color = textColor, fontSize = 14.sp)
+                                }
+                            }
                         }
                     }
                     item {
