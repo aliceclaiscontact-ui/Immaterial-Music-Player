@@ -1086,19 +1086,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         contentPadding = PaddingValues(top = 18.dp, bottom = lyricBottomPadding),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        if (showLeadingDots) {
-                            item(key = "lyrics-leading-dots") {
-                                Column(Modifier.fillMaxWidth()) {
-                                    AnimatedVisibility(
-                                        visible = showLeadingDots,
-                                        enter = fadeIn(tween(300, easing = FastOutSlowInEasing)),
-                                        exit = fadeOut(tween(600, easing = FastOutSlowInEasing))
-                                    ) {
-                                        LyricsEllipsis(primaryColor, Modifier.fillMaxWidth().padding(vertical = 18.dp))
-                                    }
-                                }
-                            }
-                        }
                         itemsIndexed(lyricsList, key = { idx, item -> "${idx}_${item.timeMs}" }) { idx, line ->
                             val isCurrent = idx == activeLyricIndex
                             val distance = abs(idx - activeLyricIndex)
