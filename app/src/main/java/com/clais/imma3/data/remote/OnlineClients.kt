@@ -194,7 +194,7 @@ object SoundCloudClient {
         } catch (error: Throwable) {
             android.util.Log.e(
                 "SoundCloudSearch",
-                "API search failed; falling back to NewPipe metadata. query=${query.take(100)}",
+                "API search failed; no extractor fallback. query=${query.take(100)}, httpStatus=${httpStatusFrom(error) ?: "n/a"}",
                 error
             )
             emptyList()
