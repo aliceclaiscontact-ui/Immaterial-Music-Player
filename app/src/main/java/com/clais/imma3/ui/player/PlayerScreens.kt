@@ -1057,6 +1057,30 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                val ambientMotion = rememberInfiniteTransition(label = "lyrics-ambient-accent")
+                val ambientPhase by ambientMotion.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(12000, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "lyrics-ambient-phase"
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            translationX = (ambientPhase - 0.5f) * 90.dp.toPx()
+                            translationY = (0.5f - ambientPhase) * 55.dp.toPx()
+                        }
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(primaryColor.copy(alpha = 0.20f), primaryColor.copy(alpha = 0.07f), Color.Transparent),
+                                radius = 520.dp.toPx()
+                            )
+                        )
+                )
                 if (isSearchingOnlineLyrics) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = primaryColor)
