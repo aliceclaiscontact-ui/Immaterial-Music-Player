@@ -58,7 +58,7 @@ internal object AmllLyricsClient {
                     .toSet()
 
                 val titleMatches = musicNames.any { normalizeArtistIdentity(it) == normalizedTitle }
-                val artistMatches = requestedArtists.any { it in artistNames }
+                val artistMatches = requestedArtists.all { it in artistNames }
                 if (titleMatches && artistMatches) item else null
             }
 
