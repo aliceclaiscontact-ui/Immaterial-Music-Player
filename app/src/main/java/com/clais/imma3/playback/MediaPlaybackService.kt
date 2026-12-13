@@ -245,7 +245,6 @@ class MediaPlaybackService : MediaSessionService() {
                 val uri = mediaItem?.localConfiguration?.uri
                 PlaybackDiagnostics.log("media-item-transition reason=$reason scheme=${uri?.scheme} host=${uri?.host} title=${player.mediaMetadata.title} artist=${player.mediaMetadata.artist}")
             }
-            override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
             override fun onPositionDiscontinuity(
                 oldPosition: Player.PositionInfo,
                 newPosition: Player.PositionInfo,
