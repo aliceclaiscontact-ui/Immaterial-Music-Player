@@ -125,6 +125,9 @@ internal object SoundCloudDiagnostics {
             appendLine()
             appendLine("Recent SoundCloud events (maximum $MAX_ENTRIES):")
             appendLine(logText.ifBlank { "No SoundCloud diagnostics recorded in this app session yet." })
+            appendLine()
+            appendLine("Recent Media3 playback events:")
+            appendLine(com.clais.imma3.playback.PlaybackDiagnostics.snapshot(app).ifBlank { "No Media3 playback events recorded yet." })
         }
 
         val reportsDir = File(app.cacheDir, "shared").apply { mkdirs() }
