@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -23,6 +24,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -321,7 +323,10 @@ fun AppleMusicArtistScreen(
     val isSelectionMode = selectedTrackIds.isNotEmpty()
 
     LaunchedEffect(artistTracks) {
-        for (trk in artistTracks) { val bmp = loadTrackThumbnail(context, trk); if (bmp != null) { heroBitmap = bmp; break } }
+        heroBitmap = null
+        selectArtistCoverTrack(artistTracks)?.let { selectedCoverTrack ->
+            heroBitmap = loadTrackThumbnail(context, selectedCoverTrack)
+        }
     }
 
     val filteredTracks = run { if (searchQuery.isBlank()) artistTracks else artistTracks.filter { it.title.contains(searchQuery, ignoreCase = true) } }
@@ -676,38 +681,33 @@ fun LibraryScreen(
             Spacer(modifier = Modifier.height(11.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
-                    Triple("Треки", Icons.Filled.MusicNote, 0),
-                    Triple("Плейлисты", Icons.Filled.QueueMusic, 1),
-                    Triple("Артисты", Icons.Filled.Person, 2),
-                    Triple("Альбомы", Icons.Filled.Album, 3)
-                ).forEach { (label, icon, index) ->
+                    "Треки" to 0,
+                    "Плейлисты" to 1,
+                    "Артисты" to 2,
+                    "Альбомы" to 3
+                ).forEach { (label, index) ->
                     val selected = category == index
-                    Row(
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (selected) primaryColor else surfaceColor)
                             .border(1.dp, if (selected) primaryColor.copy(0.35f) else textColor.copy(0.07f), RoundedCornerShape(16.dp))
                             .clickable { category = index }
-                            .padding(horizontal = 3.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(icon, label, tint = if (selected) Color.Black else textColor, modifier = Modifier.size(13.dp))
-                        Spacer(Modifier.width(3.dp))
                         Text(
                             label,
-                            color = if (selected) Color.Black else textColor,
-                            fontSize = 9.sp,
+                            color = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
+                            fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
+                            softWrap = false
                         )
                     }
                 }
@@ -874,7 +874,7 @@ fun LibraryScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (artistTrackList.isNotEmpty()) {
-                                    TrackCoverThumb(artistTrackList.firstOrNull { it.customCoverUri != null } ?: artistTrackList.first(), expressiveShape, primaryColor, 46)
+                                    TrackCoverThumb(selectArtistCoverTrack(artistTrackList) ?: artistTrackList.first(), expressiveShape, primaryColor, 46)
                                     Spacer(modifier = Modifier.width(14.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {

@@ -241,15 +241,39 @@ fun PlaylistGridCover(tracks: List<Track>, primaryColor: Color, sizeDp: Int = 54
     }
 }
 
+private object PlaylistThumbBitmapCache {
+    private val cache = LinkedHashMap<String, Bitmap>(24, 0.75f, true)
+
+    @Synchronized
+    fun get(uri: String): Bitmap? = cache[uri]?.takeUnless { it.isRecycled }
+
+    @Synchronized
+    fun put(uri: String, bitmap: Bitmap) {
+        if (bitmap.isRecycled) return
+        cache[uri] = bitmap
+        while (cache.size > 24) cache.remove(cache.keys.first())
+    }
+}
+
 @Composable
 fun PlaylistThumb(playlist: PlaylistItem, allTracks: List<Track>, expressiveShape: Shape, primaryColor: Color, sizeDp: Int = 48, fillBounds: Boolean = false) {
     val context = LocalContext.current
-    var coverBmp by remember(playlist.coverUri) { mutableStateOf<Bitmap?>(null) }
+    val coverUri = playlist.coverUri
+    val cachedCover = remember(coverUri) { coverUri?.let { PlaylistThumbBitmapCache.get(it) } }
+    var coverBmp by remember(coverUri) { mutableStateOf(cachedCover) }
+    var coverLoadFinished by remember(coverUri) { mutableStateOf(coverUri == null || cachedCover != null) }
     val resolvedTracks = remember(playlist, allTracks) { resolvePlaylistTracks(playlist, allTracks) }
 
-    LaunchedEffect(playlist.coverUri) {
-        if (playlist.coverUri != null) {
-            coverBmp = loadBitmapFromUriOrHttp(context, playlist.coverUri, 256)
+    LaunchedEffect(coverUri) {
+        if (coverUri == null) {
+            coverBmp = null
+            coverLoadFinished = true
+        } else if (coverBmp == null) {
+            coverLoadFinished = false
+            val loaded = loadBitmapFromUriOrHttp(context, coverUri, 256)
+            coverBmp = loaded
+            if (loaded != null) PlaylistThumbBitmapCache.put(coverUri, loaded)
+            coverLoadFinished = true
         }
     }
 
@@ -257,12 +281,13 @@ fun PlaylistThumb(playlist: PlaylistItem, allTracks: List<Track>, expressiveShap
         val valid = coverBmp?.takeIf { !it.isRecycled }
         if (valid != null) {
             Image(valid.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } else {
+        } else if (coverUri == null || coverLoadFinished) {
             PlaylistGridCover(resolvedTracks, primaryColor, sizeDp, fillBounds = fillBounds)
+        } else {
+            Box(Modifier.fillMaxSize().background(primaryColor.copy(0.10f)))
         }
     }
 }
-
 @Composable
 fun ExpressiveFilterPill(text: String, selected: Boolean, primaryColor: Color, textColor: Color = Color.White, onClick: () -> Unit) {
     Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (selected) primaryColor else textColor.copy(0.08f)).border(1.dp, if (selected) primaryColor else textColor.copy(0.16f), RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -407,7 +432,7 @@ fun PlaylistTrackPickerSheet(
     val selectedIds = remember(currentTracks) { currentTracks.map { it.id }.toSet() }
     val filtered = remember(allTracks, query) { if (query.isBlank()) allTracks else allTracks.filter { it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) } }
     BackHandler { onDismiss() }
-    Box(Modifier.fillMaxSize().background(surfaceColor)) {
+    Box(Modifier.fillMaxSize().background(surfaceColor).clickable(onClick = {})) {
         Column(
             Modifier.fillMaxSize()
                 .statusBarsPadding()
@@ -424,7 +449,7 @@ fun PlaylistTrackPickerSheet(
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp, max = 56.dp),
-                singleLine = true, placeholder = { Text("Найти трек или исполнителя") }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
+                singleLine = true, placeholder = { Text("Поиск треков") }, leadingIcon = { Icon(Icons.Filled.Search, null, tint = primaryColor, modifier = Modifier.size(20.dp)) },
                 shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primaryColor, unfocusedBorderColor = textColor.copy(0.16f), focusedTextColor = textColor, unfocusedTextColor = textColor, cursorColor = primaryColor))
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

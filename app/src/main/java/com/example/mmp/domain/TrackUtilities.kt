@@ -532,3 +532,7 @@ suspend fun fetchLyricsFromLrclib(
         null
     }
 }
+
+
+fun selectArtistCoverTrack(artistTracks: List<Track>): Track? =
+    artistTracks.firstOrNull { !it.customCoverUri.isNullOrBlank() } ?: artistTracks.firstOrNull()

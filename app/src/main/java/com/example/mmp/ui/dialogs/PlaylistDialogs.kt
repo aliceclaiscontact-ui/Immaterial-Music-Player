@@ -237,7 +237,7 @@ fun QueueManagementSheet(
     }
     BackHandler { onDismiss() }
 
-    Box(Modifier.fillMaxSize().background(surfaceColor)) {
+    Box(Modifier.fillMaxSize().background(surfaceColor).clickable(onClick = {})) {
         Column(
             Modifier.fillMaxSize()
                 .statusBarsPadding()
@@ -256,6 +256,7 @@ fun QueueManagementSheet(
                         },
                         color = textColor.copy(0.62f), fontSize = 12.sp
                     )
+                    Text("Удерживай ≡, чтобы изменить порядок", color = textColor.copy(0.55f), fontSize = 12.sp)
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Filled.Close, "Закрыть очередь", tint = textColor)
