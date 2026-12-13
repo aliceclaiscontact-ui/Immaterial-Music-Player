@@ -115,7 +115,7 @@ object SoundCloudClient {
                 SoundCloudDiagnostics.warn("client-id asset-script index=$index failed status=${httpStatusFrom(error) ?: "n/a"} type=${error.javaClass.simpleName}")
             }
         }
-        SoundCloudDiagnostics.error("client-id extraction failed; scripts=${scripts.size}, main-page=http-200")
+        SoundCloudDiagnostics.error("client-id extraction failed; scripts=${scripts.size}, main-page=http-200", lastFailure ?: IllegalStateException("No SoundCloud asset script exposed a client ID"))
         throw IllegalStateException("SC_CLIENT_ID_NOT_FOUND", lastFailure)
     }
     private fun parseTrackJson(item: JSONObject): SoundCloudTrack? {
