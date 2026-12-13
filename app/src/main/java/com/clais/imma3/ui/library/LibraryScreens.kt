@@ -326,7 +326,7 @@ fun CleanHeaderLayout(
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Text(
-                                    if (isContextPlaying) "Пауза" else if (isContextActive) "Продолжить" else "Играть",
+                                    if (isContextPlaying) "Пауза" else "Играть",
                                     color = Color.Black,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 16.sp
