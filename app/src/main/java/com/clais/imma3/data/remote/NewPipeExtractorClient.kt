@@ -1,5 +1,7 @@
 package com.clais.imma3.data.remote
 
+import android.os.SystemClock
+import android.util.Log
 import com.clais.imma3.domain.normalizeYouTubeArtworkUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +19,7 @@ import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
 internal object NewPipeExtractorClient {
+    private const val TAG = "NewPipeExtractorClient"
     private val streamCache = ConcurrentHashMap<String, Pair<Long, String>>()
     @Volatile private var initialized = false
 
@@ -56,12 +59,20 @@ internal object NewPipeExtractorClient {
         }
     }
 
+    private fun safeUrlForLog(value: String?): String {
+        if (value.isNullOrBlank()) return "<none>"
+        val queryIndex = value.indexOf('?')
+        return if (queryIndex >= 0) value.substring(0, queryIndex) + "?<redacted>" else value
+    }
+
     suspend fun searchSoundCloud(query: String, limit: Int): List<SoundCloudTrack> = withContext(Dispatchers.IO) {
+        val startedAt = SystemClock.elapsedRealtime()
+        Log.d(TAG, "searchSoundCloud started; query=${query.take(120)}, limit=$limit")
         try {
             ensureInitialized()
             val service = ServiceList.SoundCloud
             val handler = service.searchQHFactory.fromQuery(query, listOf("tracks"), "")
-            SearchInfo.getInfo(service, handler).relatedItems
+            val tracks = SearchInfo.getInfo(service, handler).relatedItems
                 .filterIsInstance<StreamInfoItem>()
                 .take(limit.coerceIn(1, 50))
                 .mapNotNull { item ->
@@ -76,7 +87,21 @@ internal object NewPipeExtractorClient {
                         streamProgressiveUrl = url
                     )
                 }
-        } catch (_: Exception) { emptyList() }
+            Log.i(
+                TAG,
+                "searchSoundCloud completed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
+                    "results=${tracks.size}, query=${query.take(120)}"
+            )
+            tracks
+        } catch (error: Exception) {
+            Log.e(
+                TAG,
+                "searchSoundCloud failed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
+                    "query=${query.take(120)}, exception=${error.javaClass.name}, message=${error.message}",
+                error
+            )
+            emptyList()
+        }
     }
 
     suspend fun searchYouTubeMusic(query: String, limit: Int): List<YtMusicTrack> = withContext(Dispatchers.IO) {
@@ -104,23 +129,69 @@ internal object NewPipeExtractorClient {
     }
 
     suspend fun resolveAudioUrl(pageUrl: String, forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
+        val startedAt = SystemClock.elapsedRealtime()
+        val loggedPageUrl = safeUrlForLog(pageUrl)
         if (!forceRefresh) {
             streamCache[pageUrl]?.let { cached ->
                 if (System.currentTimeMillis() - cached.first < 10 * 60 * 1000L) {
+                    Log.d(TAG, "resolveAudioUrl cache hit in ${SystemClock.elapsedRealtime() - startedAt}ms; page=$loggedPageUrl")
                     return@withContext cached.second
                 }
             }
         }
+
+        Log.d(TAG, "resolveAudioUrl started; forceRefresh=$forceRefresh, page=$loggedPageUrl")
         try {
             ensureInitialized()
             val info = StreamInfo.getInfo(pageUrl)
-            val selected: AudioStream = info.audioStreams
+            val streams = info.audioStreams
+            val streamDiagnostics = streams.mapIndexed { index, stream ->
+                "stream[$index]{id=${stream.id}, format=${stream.format?.name ?: "unknown"}, " +
+                    "delivery=${stream.deliveryMethod}, isUrl=${stream.isUrl}, " +
+                    "bitrate=${stream.averageBitrate}, manifest=${safeUrlForLog(stream.manifestUrl)}, " +
+                    "content=${safeUrlForLog(stream.content)}}"
+            }
+            Log.i(
+                TAG,
+                "resolveAudioUrl extracted in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
+                    "page=$loggedPageUrl, audioStreams=${streams.size}, " +
+                    "hlsUrl=${safeUrlForLog(info.hlsUrl)}, streams=${streamDiagnostics.joinToString()}"
+            )
+
+            val selected: AudioStream? = streams
                 .filter { it.isUrl && it.content.isNotBlank() }
                 .maxByOrNull { it.averageBitrate }
-                ?: info.audioStreams.firstOrNull { it.content.isNotBlank() }
-                ?: return@withContext null
-            selected.content.also { streamCache[pageUrl] = System.currentTimeMillis() to it }
-        } catch (_: Exception) { null }
+                ?: streams.firstOrNull { it.content.isNotBlank() }
+
+            if (selected == null) {
+                Log.w(
+                    TAG,
+                    "resolveAudioUrl found no usable audio stream; page=$loggedPageUrl, " +
+                        "audioStreams=${streams.size}, hlsAvailable=${!info.hlsUrl.isNullOrBlank()}, " +
+                        "hlsUrl=${safeUrlForLog(info.hlsUrl)}"
+                )
+                null
+            } else {
+                selected.content.also {
+                    streamCache[pageUrl] = System.currentTimeMillis() to it
+                    Log.i(
+                        TAG,
+                        "resolveAudioUrl selected stream in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
+                            "page=$loggedPageUrl, format=${selected.format?.name ?: "unknown"}, " +
+                            "delivery=${selected.deliveryMethod}, bitrate=${selected.averageBitrate}, " +
+                            "content=${safeUrlForLog(selected.content)}"
+                    )
+                }
+            }
+        } catch (error: Exception) {
+            Log.e(
+                TAG,
+                "resolveAudioUrl failed in ${SystemClock.elapsedRealtime() - startedAt}ms; " +
+                    "page=$loggedPageUrl, exception=${error.javaClass.name}, message=${error.message}",
+                error
+            )
+            null
+        }
     }
 
     fun clearCache() = streamCache.clear()
