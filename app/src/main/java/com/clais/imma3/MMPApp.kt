@@ -512,11 +512,17 @@ fun MMPApp(
                             fallbackArtist = track.artist,
                             fallbackTitle = track.title
                         )
-                        if (resolved != null) Uri.parse(resolved) else track.uri
+                        require(!resolved.isNullOrBlank()) {
+                            "YouTube Music did not return a playable audio URL for ${track.title}"
+                        }
+                        Uri.parse(resolved)
                     }
                     rawUrl.contains("soundcloud.com/") -> {
                         val resolved = SoundCloudClient.resolveStreamUrl(rawUrl, forceRefresh = isRetry)
-                        if (resolved != null) Uri.parse(resolved) else track.uri
+                        require(!resolved.isNullOrBlank()) {
+                            "SoundCloud did not return a playable audio URL for ${track.title}"
+                        }
+                        Uri.parse(resolved)
                     }
                     else -> track.uri
                 }
@@ -558,7 +564,13 @@ fun MMPApp(
             } catch (e: Throwable) {
                 isPlaying = false
                 isMediaPlayerPrepared = false
-                Toast.makeText(context, "Ошибка воспроизведения", Toast.LENGTH_SHORT).show()
+                android.util.Log.e(
+                    "PlaybackResolve",
+                    "Could not prepare track id=${track.id}, title=${track.title}, " +
+                        "provider=${track.folderName}, retry=$isRetry",
+                    e
+                )
+                Toast.makeText(context, "Не удалось подготовить аудиопоток", Toast.LENGTH_SHORT).show()
             }
         }
 
