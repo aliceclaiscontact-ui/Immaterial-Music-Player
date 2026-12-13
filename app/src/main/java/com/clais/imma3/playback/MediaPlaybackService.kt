@@ -32,6 +32,8 @@ import com.clais.imma3.R
 object PlayerBridge {
     var currentTitle: String = "MMP"
     var currentArtist: String = "Готов к воспроизведению"
+    var currentLyricsText: String = "Текст песни появится здесь"
+    var motionBlurEnabled: Boolean = true
     var currentBitmap: Bitmap? = null
     var isPlaying: Boolean = false
     var currentPositionMs: Long = 0L
@@ -54,8 +56,14 @@ class MMPWidgetProvider : AppWidgetProvider() {
                 if (ids.isEmpty()) return
 
                 val views = RemoteViews(context.packageName, R.layout.mmp_widget)
-                views.setTextViewText(R.id.widget_title, PlayerBridge.currentTitle)
-                views.setTextViewText(R.id.widget_artist, PlayerBridge.currentArtist)
+                views.setTextViewText(R.id.widget_title, "${PlayerBridge.currentArtist} — ${PlayerBridge.currentTitle}")
+                views.setTextViewText(R.id.widget_lyrics, PlayerBridge.currentLyricsText)
+                views.setInt(
+                    R.id.widget_lyrics,
+                    "setShadowLayer",
+                    if (PlayerBridge.motionBlurEnabled) 7 else 0,
+                    android.graphics.Color.argb(150, 103, 80, 164)
+                )
 
                 val bmp = PlayerBridge.currentBitmap?.takeIf { !it.isRecycled }
                 if (bmp != null) {
