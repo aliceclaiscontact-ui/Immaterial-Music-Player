@@ -15,7 +15,15 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+
+internal data class DownloadAudioStream(
+    val url: String,
+    val extension: String,
+    val mimeType: String,
+    val bitrateKbps: Int
+)
 
 internal object NewPipeExtractorClient {
     private val streamCache = ConcurrentHashMap<String, Pair<Long, String>>()
@@ -122,6 +130,36 @@ internal object NewPipeExtractorClient {
                     )
                 }
         } catch (_: Exception) { emptyList() }
+    }
+
+    suspend fun resolveAudioForDownload(pageUrl: String): DownloadAudioStream? = withContext(Dispatchers.IO) {
+        try {
+            ensureInitialized()
+            val info = StreamInfo.getInfo(pageUrl)
+            val usable = info.audioStreams.filter { it.isUrl && it.content.isNotBlank() }
+            val selected = usable.firstOrNull {
+                it.format?.name?.contains("m4a", ignoreCase = true) == true
+            } ?: usable.maxByOrNull { it.averageBitrate }
+                ?: return@withContext null
+            val formatName = selected.format?.name.orEmpty().lowercase(Locale.ROOT)
+            val details = when {
+                formatName.contains("m4a") || formatName.contains("mp4") -> Pair("m4a", "audio/mp4")
+                formatName.contains("webm") -> Pair("webm", "audio/webm")
+                formatName.contains("opus") -> Pair("opus", "audio/ogg")
+                formatName.contains("mp3") -> Pair("mp3", "audio/mpeg")
+                else -> Pair("m4a", "audio/mp4")
+            }
+            val resolved = DownloadAudioStream(selected.content, details.first, details.second, selected.averageBitrate.coerceAtLeast(0))
+            SoundCloudDiagnostics.info(
+                "download stream selected; format=" + (selected.format?.name ?: "unknown") +
+                    ", bitrate=" + selected.averageBitrate + ", extension=" + details.first +
+                    ", delivery=" + selected.deliveryMethod
+            )
+            resolved
+        } catch (error: Exception) {
+            SoundCloudDiagnostics.error("download stream extraction failed: " + error.javaClass.simpleName + ": " + error.message, error)
+            null
+        }
     }
 
     suspend fun resolveAudioUrl(pageUrl: String, forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
