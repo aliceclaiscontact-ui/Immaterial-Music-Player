@@ -3,7 +3,6 @@ package com.clais.imma3
 import android.Manifest
 import android.content.Context
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
@@ -49,8 +48,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
-import androidx.media3.session.MediaController
-import androidx.media3.session.SessionToken
 import com.clais.imma3.data.local.*
 import com.clais.imma3.data.remote.*
 import com.clais.imma3.domain.*
@@ -211,34 +208,9 @@ fun MMPApp(
         if (granted) scheduleDeviceLibraryRefresh()
     }
 
-    var mediaController by remember { mutableStateOf<MediaController?>(null) }
-    var controllerConnectionFailed by remember { mutableStateOf(false) }
-
-    DisposableEffect(context) {
-        var disposed = false
-        val token = SessionToken(
-            context,
-            ComponentName(context, MediaPlaybackService::class.java)
-        )
-        val controllerFuture = MediaController.Builder(context, token).buildAsync()
-        controllerFuture.addListener({
-            if (!disposed) {
-                try {
-                    mediaController = controllerFuture.get()
-                    controllerConnectionFailed = false
-                } catch (error: Throwable) {
-                    controllerConnectionFailed = true
-                    android.util.Log.e("MMPPlayer", "MediaSession connection failed", error)
-                }
-            }
-        }, ContextCompat.getMainExecutor(context))
-
-        onDispose {
-            disposed = true
-            mediaController = null
-            MediaController.releaseFuture(controllerFuture)
-        }
-    }
+    val playbackControllerViewModel: PlaybackControllerViewModel = viewModel()
+    val mediaController by playbackControllerViewModel.controller.collectAsState()
+    val controllerConnectionFailed by playbackControllerViewModel.connectionFailed.collectAsState()
 
     val exoPlayer = mediaController
     if (exoPlayer == null) {
