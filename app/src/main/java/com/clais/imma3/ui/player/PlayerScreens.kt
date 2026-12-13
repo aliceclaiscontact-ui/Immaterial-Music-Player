@@ -1194,13 +1194,21 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                                 ?: lyricsList.getOrNull(idx + 1)?.timeMs
                                                 ?: (word.timeMs + 700L)
                                             val wordDuration = (nextWordStart - word.timeMs).coerceAtLeast(180L)
-                                            val fillProgress = ((syncedPosMs - word.timeMs).toFloat() / wordDuration)
+                                            val elapsedMs = syncedPosMs - word.timeMs
+                                            val fillProgress = (elapsedMs.toFloat() / wordDuration)
                                                 .coerceIn(0f, 1f)
-                                            val targetColor = androidx.compose.ui.graphics.lerp(
-                                                Color.White.copy(alpha = 0.5f),
-                                                primaryColor,
-                                                fillProgress
-                                            )
+                                            // Words not reached by playback stay distinctly dim.
+                                            // The current word fills progressively; completed words
+                                            // remain in the active lyric color.
+                                            val targetColor = when {
+                                                elapsedMs < 0L -> Color.White.copy(alpha = 0.28f)
+                                                fillProgress >= 1f -> primaryColor
+                                                else -> androidx.compose.ui.graphics.lerp(
+                                                    Color.White.copy(alpha = 0.62f),
+                                                    primaryColor,
+                                                    fillProgress
+                                                )
+                                            }
                                             animateColorAsState(
                                                 targetValue = targetColor,
                                                 animationSpec = tween(80, easing = LinearOutSlowInEasing),
