@@ -41,17 +41,12 @@ import com.clais.imma3.MainActivity
 import com.clais.imma3.R
 
 object PlayerBridge {
-    var currentTitle: String = "MMP"
-    var currentArtist: String = "Готов к воспроизведению"
-    var currentLyricsText: String = "Текст песни появится здесь"
-    var motionBlurEnabled: Boolean = true
-    var currentBitmap: Bitmap? = null
-    var isPlaying: Boolean = false
-    var currentPositionMs: Long = 0L
-    @Volatile var seekRequestedAtMs: Long = 0L
-    var durationMs: Long = 0L
-    var isShuffleEnabled: Boolean = false
-    var repeatModeOrdinal: Int = 0
+    @Volatile var currentTrackId: Long = Long.MIN_VALUE
+    @Volatile var currentLyricsText: String = ""
+    @Volatile var previousLyricsText: String = ""
+    @Volatile var nextLyricsText: String = ""
+    @Volatile var motionBlurEnabled: Boolean = true
+    @Volatile var widgetVisiblePanel: Int = 0
 }
 
 class MMPWidgetProvider : AppWidgetProvider() {
@@ -67,68 +62,19 @@ class MMPWidgetProvider : AppWidgetProvider() {
                 if (ids.isEmpty()) return
 
                 val views = RemoteViews(context.packageName, R.layout.mmp_widget)
-                views.setTextViewText(R.id.widget_title, "${PlayerBridge.currentArtist} — ${PlayerBridge.currentTitle}")
-                val density = context.resources.displayMetrics.density
-                val lyricWidthPx = (210f * density).toInt().coerceAtLeast(160)
-                val lyricPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 17f * density
-                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                    if (PlayerBridge.motionBlurEnabled) {
-                        setShadowLayer(8f * density, 0f, 0f, android.graphics.Color.argb(145, 103, 80, 164))
-                    }
-                }
-                val lyricText = PlayerBridge.currentLyricsText.ifBlank { "Текст песни появится здесь" }
-                val lyricLayout = StaticLayout.Builder.obtain(
-                    lyricText, 0, lyricText.length, lyricPaint, lyricWidthPx
-                ).setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setMaxLines(3)
-                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
-                    .build()
-                val lyricBitmap = Bitmap.createBitmap(
-                    lyricWidthPx, (lyricLayout.height + 12f * density).toInt().coerceAtLeast(48),
-                    Bitmap.Config.ARGB_8888
-                )
-                Canvas(lyricBitmap).apply {
-                    save()
-                    translate(0f, 6f * density)
-                    lyricLayout.draw(this)
-                    restore()
-                }
-                views.setImageViewBitmap(R.id.widget_lyrics, lyricBitmap)
+                val targetPanel = 1 - PlayerBridge.widgetVisiblePanel
+                val previousId = if (targetPanel == 0) R.id.widget_previous_0 else R.id.widget_previous_1
+                val currentId = if (targetPanel == 0) R.id.widget_current_0 else R.id.widget_current_1
+                val nextId = if (targetPanel == 0) R.id.widget_next_0 else R.id.widget_next_1
 
-                val bmp = PlayerBridge.currentBitmap?.takeIf { !it.isRecycled }
-                if (bmp != null) {
-                    views.setImageViewBitmap(R.id.widget_cover, bmp)
-                } else {
-                    views.setImageViewResource(R.id.widget_cover, R.drawable.ic_widget_cover_placeholder)
-                }
-
-                val playIcon = if (PlayerBridge.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
-                views.setImageViewResource(R.id.widget_play_pause, playIcon)
-
-                val openAppIntent = PendingIntent.getActivity(
-                    context, 10, Intent(context, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                views.setTextViewText(previousId, PlayerBridge.previousLyricsText)
+                views.setTextViewText(
+                    currentId,
+                    PlayerBridge.currentLyricsText.ifBlank { "Текст песни появится здесь" }
                 )
-                val prevPending = PendingIntent.getService(
-                    context, 11, Intent(context, MediaPlaybackService::class.java).setAction("ACTION_PREV"),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
-                val togglePending = PendingIntent.getService(
-                    context, 12, Intent(context, MediaPlaybackService::class.java).setAction("ACTION_TOGGLE"),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
-                val nextPending = PendingIntent.getService(
-                    context, 13, Intent(context, MediaPlaybackService::class.java).setAction("ACTION_NEXT"),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
-
-                views.setOnClickPendingIntent(R.id.widget_root, openAppIntent)
-                views.setOnClickPendingIntent(R.id.widget_prev, prevPending)
-                views.setOnClickPendingIntent(R.id.widget_play_pause, togglePending)
-                views.setOnClickPendingIntent(R.id.widget_next, nextPending)
-
+                views.setTextViewText(nextId, PlayerBridge.nextLyricsText)
+                views.setDisplayedChild(R.id.widget_lyrics_flipper, targetPanel)
+                PlayerBridge.widgetVisiblePanel = targetPanel
                 manager.updateAppWidget(ids, views)
             } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback widget", error); Unit }
         }
@@ -324,20 +270,9 @@ class MediaPlaybackService : MediaSessionService() {
     }
 
     private fun updateWidgetState() {
+        // Lyrics are forwarded by the UI only when the active line changes.
+        // Avoid rebuilding RemoteViews during player state/buffering callbacks.
         if (!::player.isInitialized) return
-        val metadata = player.mediaMetadata
-        metadata.title?.toString()?.takeIf { it.isNotBlank() }?.let { PlayerBridge.currentTitle = it }
-        metadata.artist?.toString()?.takeIf { it.isNotBlank() }?.let { PlayerBridge.currentArtist = it }
-        PlayerBridge.isPlaying = player.isPlaying
-        PlayerBridge.currentPositionMs = player.currentPosition.coerceAtLeast(0L)
-        PlayerBridge.durationMs = player.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
-        PlayerBridge.isShuffleEnabled = player.shuffleModeEnabled
-        PlayerBridge.repeatModeOrdinal = when (player.repeatMode) {
-            Player.REPEAT_MODE_ALL -> 1
-            Player.REPEAT_MODE_ONE -> 2
-            else -> 0
-        }
-        MMPWidgetProvider.updateAllWidgets(this)
     }
 
     override fun onDestroy() {

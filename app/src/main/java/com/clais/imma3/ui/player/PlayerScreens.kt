@@ -1070,20 +1070,30 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     ),
                     label = "lyrics-ambient-phase"
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            translationX = (ambientPhase - 0.5f) * with(ambientDensity) { 90.dp.toPx() }
-                            translationY = (0.5f - ambientPhase) * with(ambientDensity) { 55.dp.toPx() }
-                        }
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(primaryColor.copy(alpha = 0.20f), primaryColor.copy(alpha = 0.07f), Color.Transparent),
-                                radius = ambientRadius
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.offset(x = (ambientPhase - 0.5f) * 90.dp, y = (0.5f - ambientPhase) * 42.dp)
+                            .size(240.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(primaryColor.copy(alpha = 0.62f), primaryColor.copy(alpha = 0.22f), Color.Transparent)
+                                )
                             )
-                        )
-                )
+                            .blur(62.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    )
+                    Box(
+                        Modifier.offset(x = (0.5f - ambientPhase) * 86.dp, y = (ambientPhase - 0.5f) * 54.dp)
+                            .size(205.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(secondaryColor.copy(alpha = 0.46f), secondaryColor.copy(alpha = 0.16f), Color.Transparent)
+                                )
+                            )
+                            .blur(58.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    )
+                }
                 if (isSearchingOnlineLyrics) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = primaryColor)

@@ -343,19 +343,28 @@ fun MMPApp(
         }
     }
 
+    fun syncWidgetLyrics(track: Track?, meta: DetailedMetadata, positionMs: Long) {
+        if (track == null) return
+        val lines = meta.lyrics
+        val activeIndex = lines.indexOfLast { it.timeMs <= positionMs + 220L }
+        val current = lines.getOrNull(activeIndex)?.text.orEmpty()
+        val previous = lines.getOrNull(activeIndex - 1)?.text.orEmpty()
+        val next = lines.getOrNull(activeIndex + 1)?.text.orEmpty()
+        val changed = PlayerBridge.currentTrackId != track.id ||
+            PlayerBridge.currentLyricsText != current ||
+            PlayerBridge.previousLyricsText != previous ||
+            PlayerBridge.nextLyricsText != next
+        PlayerBridge.currentTrackId = track.id
+        PlayerBridge.currentLyricsText = current
+        PlayerBridge.previousLyricsText = previous
+        PlayerBridge.nextLyricsText = next
+        PlayerBridge.motionBlurEnabled = prefs.getBoolean("anim_lyrics_blur", true)
+        if (changed) MMPWidgetProvider.updateAllWidgets(context)
+    }
+
     fun syncMediaService(track: Track?, meta: DetailedMetadata, playing: Boolean) {
         if (track == null) return
-        PlayerBridge.currentTitle = track.title
-        PlayerBridge.currentArtist = track.artist
-        PlayerBridge.currentLyricsText = meta.lyrics.lastOrNull { it.timeMs <= currentPositionMs }?.text.orEmpty()
-        PlayerBridge.motionBlurEnabled = prefs.getBoolean("anim_lyrics_blur", true)
-        PlayerBridge.currentBitmap = meta.coverArt?.takeIf { !it.isRecycled }
-        PlayerBridge.isPlaying = playing
-        PlayerBridge.currentPositionMs = currentPositionMs
-        PlayerBridge.durationMs = track.durationMs
-        PlayerBridge.isShuffleEnabled = isShuffleEnabled
-        PlayerBridge.repeatModeOrdinal = repeatMode.ordinal
-        MMPWidgetProvider.updateAllWidgets(context)
+        syncWidgetLyrics(track, meta, currentPositionMs)
     }
 
     fun searchAndCacheOnlineLyrics(track: Track, customQuery: String? = null, showFeedback: Boolean = false) {
@@ -902,25 +911,76 @@ fun MMPApp(
         }
     }
 
-    fun startMyWave5050() {
-        Toast.makeText(context, "Настраиваем «Мою волну»...", Toast.LENGTH_SHORT).show()
-        scope.launch {
-            val localPool = if (deviceTracks.isNotEmpty()) deviceTracks.shuffled().take(10) else emptyList()
-            val favoriteArtist = artistSecondsAllTime.maxByOrNull { it.value }?.key
-                ?: currentTrack?.let { splitArtists(it.artist).firstOrNull() }
-                ?: "Hyperpop"
+    fun normalizeWaveArtist(value: String): String {
+        val withoutTopic = value.replace(Regex("""(?i)\s*[-–]\s*topic$"""), "")
+        val normalized = java.text.Normalizer.normalize(withoutTopic, java.text.Normalizer.Form.NFD)
+            .replace(Regex("""\p{Mn}+"""), "")
+            .lowercase(Locale.ROOT)
+        return normalized.replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim().replace(Regex("""\s+"""), " ")
+    }
 
-            val onlinePool: List<Track> = if (activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC) {
-                val ytCandidates = YouTubeMusicClient.searchTracks(favoriteArtist, limit = 20)
-                ytCandidates.map { YouTubeMusicClient.toTrack(it, "ytm://${it.videoId}") }.shuffled().take(10)
-            } else {
-                val scCandidates = SoundCloudClient.searchTracks(favoriteArtist, limit = 25)
-                scCandidates.mapNotNull { scTrk ->
-                    val progUrl = scTrk.streamProgressiveUrl ?: return@mapNotNull null
-                    SoundCloudClient.toTrack(scTrk, progUrl)
-                }.shuffled().take(10)
+    fun waveArtistCredits(value: String): Set<String> {
+        return value.split(Regex("""(?i)\s*(?:,|&|\bx\b|\bfeat\.?\b|\bft\.?\b|\bwith\b)\s*"""))
+            .map { normalizeWaveArtist(it) }
+            .filter { it.isNotBlank() }
+            .toSet()
+    }
+
+    fun startMyWave5050() {
+        Toast.makeText(context, "Собираем волну из твоих любимых артистов…", Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val favoriteArtists = artistSecondsAllTime.entries
+                .sortedByDescending { it.value }
+                .map { it.key }
+                .distinctBy { normalizeWaveArtist(it) }
+                .take(6)
+                .ifEmpty {
+                    currentTrack?.let { splitArtists(it.artist) }
+                        ?.distinctBy { normalizeWaveArtist(it) }
+                        ?.take(4)
+                        .orEmpty()
+                }
+            val favoriteKeys = favoriteArtists.map { normalizeWaveArtist(it) }
+                .filter { it.isNotBlank() }.toSet()
+
+            val localMatches = if (favoriteKeys.isNotEmpty()) {
+                deviceTracks.filter { track -> waveArtistCredits(track.artist).any { it in favoriteKeys } }
+            } else emptyList()
+            val localPool = (localMatches.ifEmpty { deviceTracks }).shuffled().take(10)
+            val onlineById = linkedMapOf<Long, Track>()
+
+            for (artist in favoriteArtists) {
+                if (onlineById.size >= 12) break
+                val expectedArtist = normalizeWaveArtist(artist)
+                try {
+                    if (activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC) {
+                        val candidates = YouTubeMusicClient.searchTracks(artist, limit = 30)
+                        candidates.asSequence()
+                            .filter { expectedArtist in waveArtistCredits(it.artist) }
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .take(3)
+                            .forEach { candidate ->
+                                val track = YouTubeMusicClient.toTrack(candidate, "ytm://" + candidate.videoId)
+                                onlineById.putIfAbsent(track.id, track)
+                            }
+                    } else {
+                        val candidates = SoundCloudClient.searchTracks(artist, limit = 30)
+                        candidates.asSequence()
+                            .filter { expectedArtist in waveArtistCredits(it.artist) }
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .take(3)
+                            .forEach { candidate ->
+                                val stream = candidate.streamProgressiveUrl ?: return@forEach
+                                val track = SoundCloudClient.toTrack(candidate, stream)
+                                onlineById.putIfAbsent(track.id, track)
+                            }
+                    }
+                } catch (error: Throwable) {
+                    android.util.Log.w("MyWave", "Could not fetch recommendations for " + artist, error)
+                }
             }
 
+            val onlinePool = onlineById.values.shuffled().take(10)
             val mixed = mutableListOf<Track>()
             val maxLen = maxOf(localPool.size, onlinePool.size)
             for (i in 0 until maxLen) {
@@ -930,9 +990,13 @@ fun MMPApp(
 
             if (mixed.isNotEmpty()) {
                 playTrack(mixed.first(), mixed, sourceLabel = "Моя волна")
-                Toast.makeText(context, "«Моя волна» играет!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    "Волна готова: " + localPool.size + " своих и " + onlinePool.size + " онлайн-треков",
+                    Toast.LENGTH_SHORT
+                ).show()
             } else {
-                Toast.makeText(context, "Не удалось сформировать волну", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Не удалось собрать волну. Добавь любимые треки в медиатеку.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -956,6 +1020,7 @@ fun MMPApp(
                 val trk = currentTrack ?: break
                 currentPositionMs = try { exoPlayer.currentPosition.coerceAtLeast(0L) } catch (_: Throwable) { currentPositionMs }
                 PlayerBridge.currentPositionMs = currentPositionMs
+                syncWidgetLyrics(trk, currentMetadata, currentPositionMs)
 
                 val ptA = loopPointAMs
                 val ptB = loopPointBMs
@@ -1646,7 +1711,8 @@ fun MMPApp(
                         if (from in currentQueue.indices && to in currentQueue.indices && from != to) {
                             val mutable = currentQueue.toMutableList()
                             val item = mutable.removeAt(from)
-                            mutable.add(to, item)
+                            val insertAt = if (from < to) to - 1 else to
+                            mutable.add(insertAt.coerceIn(0, mutable.size), item)
                             currentQueue = mutable
                             android.util.Log.d("QueueDrag", "queue moved from=$from to=$to")
                             StorageHelper.saveLastQueue(prefs, mutable)

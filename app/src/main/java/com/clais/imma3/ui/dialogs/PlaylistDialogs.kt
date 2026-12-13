@@ -317,6 +317,51 @@ fun QueueManagementSheet(
                         Row(
                             Modifier.animateItemPlacement().fillMaxWidth()
                                 .zIndex(if (isDragging) 1f else 0f)
+                                .pointerInput(index, trackStableKey(track)) {
+                                    detectDragGesturesAfterLongPress(
+                                        onDragStart = {
+                                            android.util.Log.d("QueueDrag", "start drag")
+                                            draggingIndex = index
+                                            dropTargetIndex = index
+                                            dragOffset = 0f
+                                            autoScrollDirection = 0
+                                        },
+                                        onDragEnd = {
+                                            val from = latestUpcomingEntries.getOrNull(draggingIndex)?.first
+                                            val to = latestUpcomingEntries.getOrNull(dropTargetIndex)?.first
+                                            if (from != null && to != null && from != to) onMoveTrack(from, to)
+                                            draggingIndex = -1
+                                            dropTargetIndex = -1
+                                            dragOffset = 0f
+                                            autoScrollDirection = 0
+                                        },
+                                        onDragCancel = {
+                                            draggingIndex = -1
+                                            dropTargetIndex = -1
+                                            dragOffset = 0f
+                                            autoScrollDirection = 0
+                                        },
+                                        onDrag = { change, delta ->
+                                            change.consume()
+                                            dragOffset += delta.y
+                                            val layout = listState.layoutInfo
+                                            val dragged = layout.visibleItemsInfo.firstOrNull { it.index == draggingIndex }
+                                                ?: return@detectDragGesturesAfterLongPress
+                                            val center = dragged.offset + dragged.size / 2 + dragOffset
+                                            val target = layout.visibleItemsInfo.minByOrNull {
+                                                kotlin.math.abs((it.offset + it.size / 2) - center)
+                                            }
+                                            if (target != null) {
+                                                dropTargetIndex = target.index.coerceIn(0, latestUpcomingEntries.lastIndex.coerceAtLeast(0))
+                                            }
+                                            autoScrollDirection = when {
+                                                center < layout.viewportStartOffset + edge -> -1
+                                                center > layout.viewportEndOffset - edge -> 1
+                                                else -> 0
+                                            }
+                                        }
+                                    )
+                                }
                                 .graphicsLayer {
                                     translationY = if (isDragging) dragOffset else 0f
                                     scaleX = if (isDragging) 1.025f else 1f
@@ -362,67 +407,7 @@ fun QueueManagementSheet(
                             }
                             Box(
                                 Modifier.size(40.dp).clip(CircleShape)
-                                    .background(if (isDragging) primaryColor.copy(0.22f) else Color.Transparent)
-                                    .pointerInput(index, trackStableKey(track)) {
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = {
-                                                android.util.Log.d("QueueDrag", "start index=$index track=${track.id}")
-                                                draggingIndex = index
-                                                dropTargetIndex = index
-                                                dragOffset = 0f
-                                                autoScrollDirection = 0
-                                            },
-                                            onDragEnd = {
-                                                val from = latestUpcomingEntries.getOrNull(draggingIndex)?.first
-                                                val to = latestUpcomingEntries.getOrNull(dropTargetIndex)?.first
-                                                android.util.Log.d("QueueDrag", "end from=$from to=$to")
-                                                if (from != null && to != null && from != to) {
-                                                    onMoveTrack(from, to)
-                                                }
-                                                draggingIndex = -1
-                                                dropTargetIndex = -1
-                                                dragOffset = 0f
-                                                autoScrollDirection = 0
-                                            },
-                                            onDragCancel = {
-                                                android.util.Log.d("QueueDrag", "cancel index=$draggingIndex target=$dropTargetIndex")
-                                                draggingIndex = -1
-                                                dropTargetIndex = -1
-                                                dragOffset = 0f
-                                                autoScrollDirection = 0
-                                            },
-                                            onDrag = { change, delta ->
-                                                change.consume()
-                                                dragOffset += delta.y
-                                                val layout = listState.layoutInfo
-                                                val dragged = layout.visibleItemsInfo.firstOrNull { it.index == draggingIndex }
-                                                    ?: return@detectDragGesturesAfterLongPress
-                                                val center = dragged.offset + dragged.size / 2 + dragOffset
-                                                val target = layout.visibleItemsInfo.minByOrNull {
-                                                    kotlin.math.abs((it.offset + it.size / 2) - center)
-                                                }
-                                                if (target != null) {
-                                                    val nextDropTarget = target.index.coerceIn(0, latestUpcomingEntries.lastIndex.coerceAtLeast(0))
-                                                    if (nextDropTarget != dropTargetIndex) {
-                                                        android.util.Log.v(
-                                                            "QueueDrag",
-                                                            "drag target changed: from=$draggingIndex to=$nextDropTarget visible=${layout.visibleItemsInfo.size}"
-                                                        )
-                                                        dropTargetIndex = nextDropTarget
-                                                    }
-                                                }
-                                                val nextAutoScrollDirection = when {
-                                                    center < layout.viewportStartOffset + edge -> -1
-                                                    center > layout.viewportEndOffset - edge -> 1
-                                                    else -> 0
-                                                }
-                                                if (nextAutoScrollDirection != autoScrollDirection) {
-                                                    android.util.Log.v("QueueDrag", "auto-scroll direction=$nextAutoScrollDirection")
-                                                    autoScrollDirection = nextAutoScrollDirection
-                                                }
-                                            }
-                                        )
-                                    },
+                                    .background(if (isDragging) primaryColor.copy(0.22f) else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Filled.DragIndicator, "Перетащить", tint = primaryColor, modifier = Modifier.size(24.dp))

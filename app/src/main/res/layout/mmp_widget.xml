@@ -1,79 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#E6161622"
     android:padding="12dp">
 
-    <TextView
-        android:id="@+id/widget_title"
+    <ViewFlipper
+        android:id="@+id/widget_lyrics_flipper"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Исполнитель — Трек"
-        android:textColor="#BFFFFFFF"
-        android:textSize="10sp"
-        android:textStyle="bold" />
+        android:layout_height="match_parent"
+        android:animateFirstView="true"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingTop="6dp">
-
-        <ImageView
-            android:id="@+id/widget_cover"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_widget_cover_placeholder" />
-
-        <ImageView
-            android:id="@+id/widget_lyrics"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/widget_lyrics_panel_0"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:paddingStart="12dp"
-            android:paddingEnd="8dp"
-            android:scaleType="fitStart"
-            android:contentDescription="Текущая строка текста песни" />
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp">
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/widget_previous_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#66FFFFFF"
+                android:textSize="12sp" />
 
-    <LinearLayout
-        android:id="@+id/widget_controls"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal">
+            <TextView
+                android:id="@+id/widget_current_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:paddingVertical="8dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-        <ImageButton
-            android:id="@+id/widget_prev"
-            android:layout_width="42dp"
-            android:layout_height="38dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="Предыдущий трек"
-            android:src="@drawable/ic_widget_previous" />
+            <TextView
+                android:id="@+id/widget_next_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#66FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/widget_play_pause"
-            android:layout_width="48dp"
-            android:layout_height="42dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="Пауза или воспроизведение"
-            android:src="@drawable/ic_widget_play" />
+        <LinearLayout
+            android:id="@+id/widget_lyrics_panel_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp">
 
-        <ImageButton
-            android:id="@+id/widget_next"
-            android:layout_width="42dp"
-            android:layout_height="38dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="Следующий трек"
-            android:src="@drawable/ic_widget_next" />
-    </LinearLayout>
-</LinearLayout>
+            <TextView
+                android:id="@+id/widget_previous_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#66FFFFFF"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/widget_current_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:paddingVertical="8dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_next_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#66FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ViewFlipper>
+</FrameLayout>
