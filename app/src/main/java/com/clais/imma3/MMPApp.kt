@@ -358,7 +358,8 @@ fun MMPApp(
 
     fun searchAndCacheOnlineLyrics(track: Track, customQuery: String? = null, showFeedback: Boolean = false) {
         scope.launch {
-            val offlineSaved = loadOfflineLyrics(context, track.artist, track.title)
+            val lyricsSource = prefs.getString("lyrics_database", "AMLL_THEN_LRCLIB") ?: "AMLL_THEN_LRCLIB"
+            val offlineSaved = if (lyricsSource == "CACHE") loadOfflineLyrics(context, track.artist, track.title) else null
             if (!offlineSaved.isNullOrBlank()) {
                 val parsed = parseLrcText(offlineSaved)
                 if (currentTrack?.id == track.id) {
@@ -371,13 +372,13 @@ fun MMPApp(
             }
 
             isSearchingOnlineLyrics = true
-            val foundTtml = if (customQuery.isNullOrBlank()) {
+            val foundTtml = if (customQuery.isNullOrBlank() && lyricsSource != "LRCLIB" && lyricsSource != "CACHE") {
                 AmllLyricsClient.findExactLyrics(track.artist, track.title, track.album)
-            } else {
-                null
-            }
-            val foundLyrics = foundTtml
-                ?: fetchLyricsFromLrclib(track.artist, track.title, track.durationMs, customQuery)
+            } else null
+            val foundLrclib = if (foundTtml == null && lyricsSource != "AMLL" && lyricsSource != "CACHE") {
+                fetchLyricsFromLrclib(track.artist, track.title, track.durationMs, customQuery)
+            } else null
+            val foundLyrics = foundTtml ?: foundLrclib
             isSearchingOnlineLyrics = false
 
             if (!foundLyrics.isNullOrBlank()) {
