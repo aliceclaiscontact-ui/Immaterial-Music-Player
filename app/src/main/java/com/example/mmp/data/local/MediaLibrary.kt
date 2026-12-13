@@ -268,7 +268,7 @@ suspend fun loadTrackThumbnail(context: Context, track: Track): Bitmap? = withCo
             retriever.setDataSource(context, track.uri)
         }
         retriever.embeddedPicture?.let { decodeSampledBitmap(it, 256)?.also { bmp -> CoverCache.put(track.id, 256, bmp) } }
-    } catch (_: Throwable) { null } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) } }
+    } catch (_: Throwable) { null } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit } }
 }
 
 suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetadata = withContext(Dispatchers.IO) {
@@ -341,12 +341,12 @@ suspend fun extractTrackMetadata(context: Context, track: Track): DetailedMetada
                     if (lrcFile.exists() && lrcFile.canRead()) {
                         lyricsList = parseLrcText(lrcFile.readText())
                     }
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
+                } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
             }
         }
 
         DetailedMetadata(bitmap, if (cleanKbps == 999L) "Lossless" else "$cleanKbps kbps", sampleRateStr, format, lyricsList)
-    } catch (e: Throwable) { DetailedMetadata() } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) } }
+    } catch (e: Throwable) { DetailedMetadata() } finally { try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit } }
 }
 
 fun formatMillis(ms: Long): String {

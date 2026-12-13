@@ -119,7 +119,7 @@ fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fal
     } catch (_: Throwable) {
         // Corrupt or temporarily unreadable files are skipped without aborting the library scan.
     } finally {
-        try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
+        try { retriever.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
     }
     val stableId = (file.absolutePath.hashCode().toLong() and 0x7FFFFFFFL) + 900_000_000L
     val parent = file.parentFile
@@ -265,7 +265,7 @@ suspend fun shareTrackCardImage(
                 context.startActivity(Intent.createChooser(shareIntent, "Поделиться карточкой трека").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
-    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
+    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
 }
 
 fun ensureAccentContrast(accentHex: Long, backgroundHex: Long, minContrast: Double = 3.0): Long {
@@ -444,7 +444,7 @@ fun saveOfflineLyrics(context: Context, artist: String, title: String, lrcText: 
     try {
         val f = getOfflineLyricsFile(context, artist, title)
         f.writeText(lrcText)
-    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
+    } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error); Unit }
 }
 
 fun loadOfflineLyrics(context: Context, artist: String, title: String): String? {
