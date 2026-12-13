@@ -347,6 +347,8 @@ fun MMPApp(
         if (track == null) return
         PlayerBridge.currentTitle = track.title
         PlayerBridge.currentArtist = track.artist
+        PlayerBridge.currentLyricsText = meta.lyrics.lastOrNull { it.timeMs <= currentPositionMs }?.text.orEmpty()
+        PlayerBridge.motionBlurEnabled = prefs.getBoolean("anim_lyrics_blur", true)
         PlayerBridge.currentBitmap = meta.coverArt?.takeIf { !it.isRecycled }
         PlayerBridge.isPlaying = playing
         PlayerBridge.currentPositionMs = currentPositionMs
