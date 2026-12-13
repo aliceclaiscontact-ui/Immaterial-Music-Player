@@ -38,7 +38,7 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > app/release-keystore.jks
-            echo "RELEASE_KEYSTORE_PATH=app/release-keystore.jks" >> "$GITHUB_ENV"
+            echo "RELEASE_KEYSTORE_PATH=release-keystore.jks" >> "$GITHUB_ENV"
             echo "RELEASE_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
             echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
