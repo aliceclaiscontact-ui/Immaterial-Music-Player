@@ -1,15 +1,13 @@
 package com.clais.imma3.ui.home
 
-import android.app.DatePickerDialog
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,31 +15,26 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.*
-import com.clais.imma3.data.local.*
-import com.clais.imma3.data.remote.*
-import com.clais.imma3.domain.*
 import com.clais.imma3.domain.model.*
 import com.clais.imma3.ui.components.*
-import com.clais.imma3.ui.dialogs.*
-import com.clais.imma3.ui.home.*
-import com.clais.imma3.ui.library.*
-import com.clais.imma3.ui.onboarding.*
-import com.clais.imma3.ui.online.*
-import com.clais.imma3.ui.player.*
 import com.clais.imma3.ui.settings.*
 import com.clais.imma3.ui.theme.*
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
@@ -79,42 +72,16 @@ fun HomeScreen(
     onImportTheme: () -> Unit,
     settingsOnly: Boolean = false
 ) {
-    val context = LocalContext.current
     val activeSubTab = if (settingsOnly) 1 else 0
-    var selectedDateFilter by remember { mutableStateOf("ALL") }
-
-    val activeArtistSeconds = run {
-        if (selectedDateFilter == "ALL") artistSecondsAllTime
-        else dailyStats[selectedDateFilter]?.artistSeconds ?: emptyMap()
-    }
-    val totalArtistSec = activeArtistSeconds.values.sum()
-    val topArtistEntry = activeArtistSeconds.maxByOrNull { it.value }
-    val topArtistPercent = if (totalArtistSec > 0 && topArtistEntry != null) ((topArtistEntry.value.toFloat() / totalArtistSec) * 100).toInt().coerceIn(1, 100) else 0
-    val topArtistsOver25 = remember(activeArtistSeconds) { getTopArtistsOver25(activeArtistSeconds) }
-
-    val top5TracksWithPlays = run {
-        val trackMap = deviceTracks.associateBy { it.id }
-        trackPlaysAllTime.entries
-            .filter { it.value >= 2 }
-            .sortedByDescending { it.value }
-            .mapNotNull { entry -> trackMap[entry.key]?.let { it to entry.value } }
-            .take(5)
+    val secondaryColor = Color(themeConfig.secondaryHex)
+    val recentTracks = remember(deviceTracks) {
+        deviceTracks.sortedByDescending { it.dateAdded }.take(5)
     }
 
-    fun openCalendarPicker() {
-        val cal = Calendar.getInstance()
-        DatePickerDialog(
-            context,
-            { _, year, month, dayOfMonth ->
-                selectedDateFilter = String.format(Locale.getDefault(), "%02d.%02d.%04d", dayOfMonth, month + 1, year)
-            },
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH),
-            cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
-    }
-
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.Start) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             if (settingsOnly) "Настройки" else "Главная",
@@ -128,159 +95,128 @@ fun HomeScreen(
             targetState = activeSubTab,
             modifier = Modifier.fillMaxWidth().weight(1f),
             transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
-            label = ""
+            label = "home-settings-switch"
         ) { subTab ->
             if (subTab == 0) {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
                     if (!hasPermission) {
                         item {
-                            Button(onClick = onRequestPermission, shape = cardShape, colors = ButtonDefaults.buttonColors(containerColor = primaryColor), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                            Button(
+                                onClick = onRequestPermission,
+                                shape = cardShape,
+                                colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) {
                                 Text("Разрешить доступ к музыке", color = Color.Black, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
-
                     item {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth().clip(cardShape).clickable { onStartMyWaveClick() },
-                            color = primaryColor.copy(alpha = 0.16f),
-                            shape = cardShape,
-                            border = androidx.compose.foundation.BorderStroke(1.5.dp, primaryColor)
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(330.dp)
+                                .clip(RoundedCornerShape(34.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color(0xFF09080F), Color(0xFF171126), Color(0xFF09080F))
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Box(
-                                        modifier = Modifier.size(48.dp).clip(expressiveShape).background(primaryColor),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Filled.AutoAwesome, null, tint = Color.Black, modifier = Modifier.size(24.dp))
-                                    }
-                                    Spacer(modifier = Modifier.width(16.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text("Моя волна", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(
-                                            "Микс из твоих треков и ${activeStreamingProvider.title}",
-                                            color = textColor.copy(0.65f),
-                                            fontSize = 12.sp,
-                                            lineHeight = 15.6.sp,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis
+                            Box(
+                                Modifier.align(Alignment.Center).offset(x = (-56).dp, y = 12.dp)
+                                    .size(260.dp).clip(CircleShape)
+                                    .background(
+                                        Brush.radialGradient(
+                                            listOf(primaryColor.copy(alpha = 0.86f), primaryColor.copy(alpha = 0.30f), Color.Transparent)
                                         )
-                                    }
-                                }
-                                Icon(Icons.Filled.PlayArrow, null, tint = primaryColor, modifier = Modifier.size(32.dp))
-                            }
-                        }
-                    }
-
-                    item {
-                        Box(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
-                            Column {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(16.dp))
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text("СВЕДЕНИЯ О ПРОСЛУШИВАНИИ", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = primaryColor, maxLines = 1, softWrap = false)
-                                        }
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        if (topArtistEntry != null && totalArtistSec > 0) {
-                                            Text(
-                                                buildAnnotatedString {
-                                                    append("Артист ")
-                                                    withStyle(SpanStyle(color = primaryColor, fontWeight = FontWeight.Medium)) { append(topArtistEntry.key) }
-                                                    append(" играл $topArtistPercent% твоей музыки!")
-                                                },
-                                                fontSize = 17.sp, fontWeight = FontWeight.Medium, color = textColor, lineHeight = 22.1.sp
-                                            )
-                                        } else {
-                                            Text("Слушай любимые треки, чтобы увидеть главного артиста!", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = textColor, lineHeight = 20.8.sp)
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.width(16.dp))
-                                    Box(modifier = Modifier.size(48.dp).clip(expressiveShape).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Filled.Audiotrack, null, tint = primaryColor, modifier = Modifier.size(24.dp))
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(primaryColor.copy(0.15f)).border(1.dp, primaryColor.copy(0.35f), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.Timer, null, tint = primaryColor, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("$listenedMinutesTotal минут музыки за этот год", color = textColor, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    item {
-                        Column {
-                            Text("Статистика артистов", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = textColor)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                ExpressiveFilterPill("За этот год", selectedDateFilter == "ALL", primaryColor, textColor) { selectedDateFilter = "ALL" }
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(if (selectedDateFilter != "ALL") primaryColor else textColor.copy(0.08f))
-                                        .border(1.dp, if (selectedDateFilter != "ALL") primaryColor else textColor.copy(0.16f), RoundedCornerShape(50))
-                                        .clickable { openCalendarPicker() }
-                                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(Icons.Filled.CalendarMonth, "Дата", tint = if (selectedDateFilter != "ALL") Color.Black else primaryColor, modifier = Modifier.size(20.dp))
-                                        Text(if (selectedDateFilter == "ALL") "Выбрать дату" else selectedDateFilter, color = if (selectedDateFilter != "ALL") Color.Black else textColor, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (topArtistsOver25.isNotEmpty()) {
-                        item {
-                            Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    )
+                                    .blur(48.dp)
+                            )
+                            Box(
+                                Modifier.align(Alignment.Center).offset(x = 52.dp, y = (-42).dp)
+                                    .size(230.dp).clip(CircleShape)
+                                    .background(
+                                        Brush.radialGradient(
+                                            listOf(Color(0xFF43DB68).copy(alpha = 0.70f), secondaryColor.copy(alpha = 0.32f), Color.Transparent)
+                                        )
+                                    )
+                                    .blur(54.dp)
+                            )
+                            Box(
+                                Modifier.align(Alignment.Center).offset(x = 18.dp, y = 70.dp)
+                                    .size(205.dp).clip(CircleShape)
+                                    .background(Brush.radialGradient(listOf(secondaryColor.copy(alpha = 0.62f), Color.Transparent)))
+                                    .blur(48.dp)
+                            )
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(13.dp)
+                            ) {
+                                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(34.dp))
                                 Text(
-                                    text = if (selectedDateFilter == "ALL") "Главные артисты" else "Артисты за $selectedDateFilter",
-                                    fontSize = 13.sp, fontWeight = FontWeight.Medium, color = primaryColor
+                                    "Моя Волна",
+                                    color = Color.White,
+                                    fontSize = 34.sp,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
                                 )
-                                topArtistsOver25.forEach { (artist, pct) ->
-                                    val sec = activeArtistSeconds[artist] ?: 0
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                        Text(artist, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("$pct% (${sec / 60}м ${sec % 60}с)", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                    }
+                                Text(
+                                    "Музыка на основе твоих любимых артистов",
+                                    color = Color.White.copy(alpha = 0.76f),
+                                    fontSize = 13.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                                Button(
+                                    onClick = onStartMyWaveClick,
+                                    shape = RoundedCornerShape(50.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.18f)),
+                                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 11.dp)
+                                ) {
+                                    Icon(Icons.Filled.GraphicEq, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Слушать волну", color = Color.White, fontWeight = FontWeight.Bold)
                                 }
+                                Text(
+                                    activeStreamingProvider.title,
+                                    color = Color.White.copy(alpha = 0.55f),
+                                    fontSize = 11.sp
+                                )
                             }
                         }
                     }
-
-                    item { Text("Топ-5 треков", fontSize = 17.sp, fontWeight = FontWeight.Medium, color = textColor) }
-                    if (top5TracksWithPlays.isEmpty()) {
+                    if (recentTracks.isNotEmpty()) {
                         item {
-                            Text("Здесь появятся треки, которые ты прослушала 2 и более раз.", color = textColor.copy(0.55f), fontSize = 13.sp)
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("Недавно добавлено", color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                recentTracks.forEach { track ->
+                                    TrackListItem(
+                                        track = track,
+                                        cardShape = cardShape,
+                                        expressiveShape = expressiveShape,
+                                        primaryColor = primaryColor,
+                                        textColor = textColor,
+                                        surfaceColor = surfaceColor,
+                                        showCoverThumb = true,
+                                        isSelected = false,
+                                        isSelectionMode = false,
+                                        onAddToPlaylist = { onAddTrackToPlaylistClick(track) },
+                                        onLongClick = {},
+                                        onClick = { onTrackClick(track) }
+                                    )
+                                }
+                            }
                         }
                     } else {
-                        items(top5TracksWithPlays, key = { it.first.id }) { (track, playCount) ->
-                            TrackListItem(
-                                track = track,
-                                cardShape = cardShape,
-                                expressiveShape = expressiveShape,
-                                primaryColor = primaryColor,
-                                textColor = textColor,
-                                surfaceColor = surfaceColor,
-                                badgeText = "$playCount просл.",
-                                showCoverThumb = true,
-                                isSelected = false,
-                                isSelectionMode = false,
-                                onAddToPlaylist = { onAddTrackToPlaylistClick(track) },
-                                onLongClick = {},
-                                onClick = { onTrackClick(track) }
+                        item {
+                            Text(
+                                "Добавь музыку в медиатеку — здесь появятся последние треки.",
+                                color = textColor.copy(alpha = 0.62f),
+                                fontSize = 13.sp
                             )
                         }
                     }
@@ -305,8 +241,143 @@ fun HomeScreen(
                     onThemeChange = onThemeChange,
                     onRequestBatteryIgnore = onRequestBatteryIgnore,
                     onExport = onExportTheme,
-                    onImport = onImportTheme
+                    onImport = onImportTheme,
+                    listeningStatsContent = {
+                        ListeningStatisticsContent(
+                            allTracks = deviceTracks,
+                            trackPlaysAllTime = trackPlaysAllTime,
+                            artistSecondsAllTime = artistSecondsAllTime,
+                            dailyStats = dailyStats,
+                            listenedMinutesTotal = listenedMinutesTotal,
+                            primaryColor = primaryColor,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
+                            cardShape = cardShape
+                        )
+                    }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun ListeningStatisticsContent(
+    allTracks: List<Track>,
+    trackPlaysAllTime: Map<Long, Int>,
+    artistSecondsAllTime: Map<String, Int>,
+    dailyStats: Map<String, DailyStatRecord>,
+    listenedMinutesTotal: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    cardShape: Shape
+) {
+    val weekdays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+    val secondsByWeekday = remember(dailyStats) {
+        val totals = IntArray(7)
+        val parser = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).apply { isLenient = false }
+        dailyStats.forEach { (date, record) ->
+            val parsed = runCatching { parser.parse(date) }.getOrNull() ?: return@forEach
+            val calendar = Calendar.getInstance().apply { time = parsed }
+            val mondayIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+            val fallback = record.artistSeconds.values.maxOrNull() ?: 0
+            totals[mondayIndex] += record.totalListenedSeconds.takeIf { it > 0 } ?: fallback
+        }
+        totals.toList()
+    }
+    val maxDaySeconds = secondsByWeekday.maxOrNull() ?: 0
+    val bestDay = secondsByWeekday.indices.maxByOrNull { secondsByWeekday[it] }
+    val topArtists = artistSecondsAllTime.entries.sortedByDescending { it.value }.take(5)
+    val trackLookup = remember(allTracks) { allTracks.associateBy { it.id } }
+    val topTracks = trackPlaysAllTime.entries.sortedByDescending { it.value }
+        .mapNotNull { entry -> trackLookup[entry.key]?.let { it to entry.value } }
+        .take(5)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 28.dp)
+    ) {
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("ВСЕГО ПРОСЛУШАНО", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text(listenedMinutesTotal.toString() + " минут", color = textColor, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                Text("Время, проведённое с музыкой в приложении", color = textColor.copy(alpha = 0.60f), fontSize = 12.sp)
+            }
+        }
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("По дням недели", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (maxDaySeconds > 0 && bestDay != null) "Чаще всего ты слушаешь музыку: " + weekdays[bestDay]
+                    else "Здесь появится статистика после прослушивания",
+                    color = textColor.copy(alpha = 0.62f),
+                    fontSize = 12.sp
+                )
+                Canvas(Modifier.fillMaxWidth().height(132.dp)) {
+                    val segment = size.width / 7f
+                    val barWidth = segment * 0.48f
+                    secondsByWeekday.forEachIndexed { index, seconds ->
+                        val fraction = if (maxDaySeconds > 0) seconds.toFloat() / maxDaySeconds else 0f
+                        val barHeight = (size.height - 8.dp.toPx()) * fraction
+                        val x = segment * index + (segment - barWidth) / 2f
+                        drawRoundRect(
+                            color = if (index == bestDay) primaryColor else primaryColor.copy(alpha = 0.34f),
+                            topLeft = Offset(x, size.height - barHeight),
+                            size = Size(barWidth, barHeight.coerceAtLeast(3.dp.toPx())),
+                            cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                        )
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    weekdays.forEach { day ->
+                        Text(day, color = textColor.copy(alpha = 0.60f), fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+        if (topArtists.isNotEmpty()) {
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("Любимые артисты", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    topArtists.forEachIndexed { index, entry ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text((index + 1).toString(), color = primaryColor, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                            Text(entry.key, color = textColor, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text((entry.value / 60).toString() + " мин", color = textColor.copy(alpha = 0.65f), fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+        if (topTracks.isNotEmpty()) {
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("Часто включаемые треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    topTracks.forEachIndexed { index, entry ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text((index + 1).toString(), color = primaryColor, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.first.title, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                                Text(entry.first.artist, color = textColor.copy(alpha = 0.58f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                            }
+                            Text(entry.second.toString() + "×", color = primaryColor, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
         }
     }

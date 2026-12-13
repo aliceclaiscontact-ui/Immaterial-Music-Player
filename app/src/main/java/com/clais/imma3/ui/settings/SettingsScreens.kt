@@ -183,7 +183,8 @@ fun SettingsAndThemeEditor(
     onThemeChange: (MMPThemeConfig) -> Unit,
     onRequestBatteryIgnore: () -> Unit,
     onExport: () -> Unit,
-    onImport: () -> Unit
+    onImport: () -> Unit,
+    listeningStatsContent: @Composable () -> Unit
 ) {
     var activeSettingsMenu by remember { mutableStateOf("MAIN") }
     var pendingRestartNeeded by remember { mutableStateOf(false) }
@@ -235,6 +236,10 @@ fun SettingsAndThemeEditor(
                     item {
                         SettingsCategoryItem(Icons.Filled.Animation, stringResource(R.string.settings_animations), stringResource(R.string.settings_wave_progress_text_focus), textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
                     }
+                    item { Text("СТАТИСТИКА", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
+                    item {
+                        SettingsCategoryItem(Icons.Filled.BarChart, "Статистика прослушиваний", "Время, любимые артисты и активные дни", textColor, primaryColor, { activeSettingsMenu = "STATISTICS" }, compact = true)
+                    }
                     item { Text(stringResource(R.string.settings_section_library), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
                         SettingsCategoryItem(Icons.Filled.FolderSpecial, stringResource(R.string.settings_library_folders), stringResource(R.string.settings_music_folders_filter), textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
@@ -244,6 +249,18 @@ fun SettingsAndThemeEditor(
                             SettingsCategoryItem(Icons.Filled.BatteryChargingFull, stringResource(R.string.settings_background_operation), stringResource(R.string.settings_background_stability), textColor, primaryColor, { onRequestBatteryIgnore() }, compact = true)
                         }
                     }
+                }
+            }
+            "STATISTICS" -> {
+                BackHandler { activeSettingsMenu = "MAIN" }
+                Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                        IconButton(onClick = { activeSettingsMenu = "MAIN" }) {
+                            Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
+                        }
+                        Text("Статистика прослушиваний", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                    }
+                    listeningStatsContent()
                 }
             }
             "STREAMING" -> {
