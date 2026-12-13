@@ -208,7 +208,7 @@ fun HomeScreen(
                                         modifier = Modifier.size(48.dp).clip(expressiveShape).background(primaryColor),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(Icons.Filled.AutoAwesome, null, tint = Color.Black, modifier = Modifier.size(26.dp))
+                                        Icon(Icons.Filled.AutoAwesome, null, tint = Color.Black, modifier = Modifier.size(24.dp))
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))
                                     Column {
@@ -227,7 +227,7 @@ fun HomeScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(14.dp))
+                                            Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text("СВЕДЕНИЯ О ПРОСЛУШИВАНИИ", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
                                         }
@@ -277,7 +277,7 @@ fun HomeScreen(
                                         .padding(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(Icons.Filled.CalendarMonth, "Дата", tint = if (selectedDateFilter != "ALL") Color.Black else primaryColor, modifier = Modifier.size(17.dp))
+                                        Icon(Icons.Filled.CalendarMonth, "Дата", tint = if (selectedDateFilter != "ALL") Color.Black else primaryColor, modifier = Modifier.size(20.dp))
                                         Text(if (selectedDateFilter == "ALL") "Выбрать дату" else selectedDateFilter, color = if (selectedDateFilter != "ALL") Color.Black else textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     }
                                 }

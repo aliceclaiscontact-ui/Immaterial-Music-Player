@@ -347,7 +347,7 @@ fun TrackListItem(
         Spacer(modifier = Modifier.width(8.dp))
         if (!isSelectionMode && onAddToPlaylist != null) {
             IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(36.dp).clip(CircleShape)) {
-                Icon(if (isInPlaylist) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (isInPlaylist) Color(0xFF42C878) else primaryColor, modifier = Modifier.size(22.dp))
+                Icon(if (isInPlaylist) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (isInPlaylist) Color(0xFF42C878) else primaryColor, modifier = Modifier.size(24.dp))
             }
         }
     }
@@ -379,7 +379,7 @@ fun AddToPlaylistSheet(
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().height(68.dp).clip(RoundedCornerShape(18.dp)).background(primaryColor.copy(0.14f)).clickable { onCreateNewPlaylistClick() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(primaryColor), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Add, null, tint = Color.Black, modifier = Modifier.size(22.dp)) }
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(primaryColor), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Add, null, tint = Color.Black, modifier = Modifier.size(24.dp)) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Создать плейлист", color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -414,7 +414,7 @@ fun AddToPlaylistSheet(
                                 Text(context.resources.getQuantityString(R.plurals.track_count, count, count), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                             Box(Modifier.size(32.dp).clip(CircleShape).background(if (containsAll) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
-                                Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
+                                Icon(if (containsAll) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (containsAll) Color.Black else primaryColor, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -473,7 +473,7 @@ fun PlaylistTrackPickerSheet(
                             Text("${track.artist} • ${formatMillis(track.durationMs)}", color = textColor.copy(0.58f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Box(Modifier.size(32.dp).clip(CircleShape).background(if (added) primaryColor else textColor.copy(0.06f)), contentAlignment = Alignment.Center) {
-                            Icon(if (added) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (added) Color.Black else primaryColor, modifier = Modifier.size(18.dp))
+                            Icon(if (added) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (added) Color.Black else primaryColor, modifier = Modifier.size(20.dp))
                         }
                     }
                 }

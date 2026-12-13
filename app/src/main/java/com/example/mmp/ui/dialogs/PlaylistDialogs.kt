@@ -277,7 +277,7 @@ fun QueueManagementSheet(
                         Text(currentTrack.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(currentTrack.artist, color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Icon(Icons.Filled.Equalizer, null, tint = primaryColor, modifier = Modifier.size(23.dp))
+                    Icon(Icons.Filled.Equalizer, null, tint = primaryColor, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.height(18.dp))
             }
@@ -359,7 +359,7 @@ fun QueueManagementSheet(
                                 enabled = draggingIndex < 0,
                                 modifier = Modifier.size(38.dp)
                             ) {
-                                Icon(Icons.Filled.Close, "Убрать из очереди", tint = textColor.copy(0.56f), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.Close, "Убрать из очереди", tint = textColor.copy(0.56f), modifier = Modifier.size(20.dp))
                             }
                             Box(
                                 Modifier.size(40.dp).clip(CircleShape)
@@ -412,7 +412,7 @@ fun QueueManagementSheet(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Filled.DragIndicator, "Перетащить", tint = primaryColor, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Filled.DragIndicator, "Перетащить", tint = primaryColor, modifier = Modifier.size(24.dp))
                             }
                         }
                     }

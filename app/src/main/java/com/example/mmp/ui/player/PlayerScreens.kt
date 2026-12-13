@@ -264,7 +264,7 @@ fun FullScreenPlayerOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.KeyboardArrowDown, "Свернуть", tint = textColor, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Filled.KeyboardArrowDown, "Свернуть", tint = textColor, modifier = Modifier.size(32.dp))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Text(
@@ -440,7 +440,7 @@ fun FullScreenPlayerOverlay(
                         onClick = onAddToPlaylistClick,
                         modifier = Modifier.size(44.dp).clip(CircleShape).background(primaryColor.copy(0.14f))
                     ) {
-                        Icon(Icons.Filled.Add, "Добавить в плейлист", tint = primaryColor, modifier = Modifier.size(26.dp))
+                        Icon(Icons.Filled.Add, "Добавить в плейлист", tint = primaryColor, modifier = Modifier.size(24.dp))
                     }
                 }
 
@@ -519,7 +519,7 @@ fun FullScreenPlayerOverlay(
                     onClick = onPrev,
                     modifier = Modifier.size(62.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                 ) {
-                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(32.dp))
                 }
 
                 Box(
@@ -543,7 +543,7 @@ fun FullScreenPlayerOverlay(
                     onClick = onNext,
                     modifier = Modifier.size(62.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                 ) {
-                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(32.dp))
                 }
 
                 val repeatTint = when (repeatMode) {
@@ -943,7 +943,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         onClick = { showLyricsMenu = true },
                         modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(0.14f))
                     ) {
-                        Icon(Icons.Filled.MoreVert, "Меню текста", tint = Color.White, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Filled.MoreVert, "Меню текста", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                     DropdownMenu(
                         expanded = showLyricsMenu,
@@ -1023,7 +1023,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
                         ) {
-                            Icon(Icons.Filled.CloudDownload, null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.CloudDownload, null, tint = Color.Black, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Найти текст", color = Color.Black, fontWeight = FontWeight.Bold)
                         }
@@ -1176,7 +1176,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         IconButton(onClick = onPrev, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Filled.SkipPrevious, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Filled.SkipPrevious, null, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         IconButton(
                             onClick = onPlayPause,
@@ -1185,7 +1185,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(24.dp))
                         }
                         IconButton(onClick = onNext, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Filled.SkipNext, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Filled.SkipNext, null, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
                 }
@@ -1281,7 +1281,7 @@ fun CurvedSleepTimerDialog(
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.Bedtime, null, tint = primaryColor, modifier = Modifier.size(26.dp))
+                        Icon(Icons.Filled.Bedtime, null, tint = primaryColor, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(if (selectedMinutes == 0) "Выкл" else "$selectedMinutes мин", color = textColor, fontSize = 30.sp, fontWeight = FontWeight.Black)
                     }

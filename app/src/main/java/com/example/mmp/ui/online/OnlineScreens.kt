@@ -296,7 +296,7 @@ fun SoundCloudScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Filled.Download, null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Download, null, tint = Color.Black, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Скачать", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
@@ -482,7 +482,7 @@ fun SoundCloudScreen(
                                     Text("${pl.author} • ${pl.trackCount} треков", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                                 }
                                 IconButton(onClick = { onDownloadScPlaylist(pl) }, modifier = Modifier.size(38.dp)) {
-                                    Icon(Icons.Filled.Download, "Скачать плейлист", tint = primaryColor, modifier = Modifier.size(22.dp))
+                                    Icon(Icons.Filled.Download, "Скачать плейлист", tint = primaryColor, modifier = Modifier.size(24.dp))
                                 }
                                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
                             }

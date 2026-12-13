@@ -219,7 +219,7 @@ fun CleanHeaderLayout(
                         modifier = Modifier.align(Alignment.TopStart).padding(start = 18.dp, top = 12.dp)
                             .size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
                     ) {
-                        Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp))
                     }
                     if (onEditPlaylistClick != null) {
                         IconButton(
@@ -242,7 +242,7 @@ fun CleanHeaderLayout(
                             onToggleShuffle()
                             if (!isContextActive && tracks.isNotEmpty()) onPlayContext(tracks.shuffled(), tracks.random())
                         }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(25.dp))
+                            Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(24.dp))
                         }
                         Box(modifier = Modifier.weight(1.55f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(primaryColor).clickable {
                             if (isContextActive) onTogglePlay() else if (tracks.isNotEmpty()) onPlayContext(tracks, tracks.first())
@@ -252,7 +252,7 @@ fun CleanHeaderLayout(
                                     if (isContextPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                     if (isContextPlaying) "Пауза" else if (isContextActive) "Продолжить" else "Играть",
                                     tint = Color.Black,
-                                    modifier = Modifier.size(27.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                                 Text(
                                     if (isContextPlaying) "Пауза" else if (isContextActive) "Продолжить" else "Играть",
@@ -266,13 +266,13 @@ fun CleanHeaderLayout(
                             Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable {
                                 if (onOpenPlaylistTrackPicker != null) onOpenPlaylistTrackPicker() else if (tracks.isNotEmpty()) onAddMultipleTracksToPlaylist(tracks)
                             }, contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Add, "Добавить треки", tint = textColor, modifier = Modifier.size(23.dp))
+                                Icon(Icons.Filled.Add, "Добавить треки", tint = textColor, modifier = Modifier.size(24.dp))
                             }
                         } else {
                             Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp))
                                 .background(if (albumRepeatEnabled) primaryColor.copy(0.18f) else surfaceColor)
                                 .clickable { onToggleAlbumRepeat?.invoke() }, contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Repeat, "Повтор альбома", tint = if (albumRepeatEnabled) primaryColor else textColor, modifier = Modifier.size(23.dp))
+                                Icon(Icons.Filled.Repeat, "Повтор альбома", tint = if (albumRepeatEnabled) primaryColor else textColor, modifier = Modifier.size(24.dp))
                             }
                         }
                     }
@@ -336,7 +336,7 @@ fun AppleMusicArtistScreen(
             item {
                 Column(modifier = Modifier.fillMaxWidth().background(bgColor).padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(18.dp)) }
+                        IconButton(onClick = onBack, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp)) }
                         Spacer(modifier = Modifier.size(42.dp))
                     }
                     Spacer(modifier = Modifier.height(16.dp))
@@ -362,16 +362,16 @@ fun AppleMusicArtistScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
                             onToggleShuffle(); if (artistTracks.isNotEmpty()) onPlayContext(artistTracks.shuffled(), artistTracks.random())
-                        }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(25.dp)) }
+                        }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(24.dp)) }
                         Box(modifier = Modifier.weight(1.55f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(primaryColor).clickable {
                             if (isArtistPlaying) onTogglePlay() else if (artistTracks.isNotEmpty()) onPlayContext(artistTracks, artistTracks.first())
                         }, contentAlignment = Alignment.Center) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Icon(if (isArtistPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (isArtistPlaying) "Пауза" else "Играть", tint = Color.Black, modifier = Modifier.size(27.dp))
+                                Icon(if (isArtistPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (isArtistPlaying) "Пауза" else "Играть", tint = Color.Black, modifier = Modifier.size(24.dp))
                                 Text(if (isArtistPlaying) "Пауза" else "Играть", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             }
                         }
-                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable { showSearchBar = !showSearchBar }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, "Поиск треков", tint = textColor, modifier = Modifier.size(25.dp)) }
+                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable { showSearchBar = !showSearchBar }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, "Поиск треков", tint = textColor, modifier = Modifier.size(24.dp)) }
                     }
                 }
             }
