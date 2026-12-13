@@ -201,6 +201,8 @@ fun MMPApp(
     var currentTrackRecorded20Sec by remember { mutableStateOf(false) }
     val listenedSecondsTotal = listeningStats.listenedSecondsTotal
     var streamRetryCount by remember { mutableIntStateOf(0) }
+    var isStreamLoading by remember { mutableStateOf(false) }
+    var streamErrorMessage by remember { mutableStateOf<String?>(null) }
 
     var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
     var isShuffleEnabled by remember { mutableStateOf(prefs.getBoolean("saved_shuffle_enabled", false)) }
@@ -468,6 +470,8 @@ fun MMPApp(
     }
 
     fun playTrack(track: Track, newQueue: List<Track>? = null, startOffsetMs: Long = 0L, isRetry: Boolean = false, sourceLabel: String? = null, streamPreference: String = "best") {
+        streamErrorMessage = null
+        isStreamLoading = track.filePath.startsWith("ytm://") || track.filePath.contains("soundcloud.com/")
         if (!isRetry) {
             streamRetryCount = 0
             wantsPlayback = true
@@ -589,6 +593,8 @@ fun MMPApp(
                 syncMediaService(track, currentMetadata, wantsPlayback)
             } catch (e: Throwable) {
                 isPlaying = false
+                isStreamLoading = false
+                streamErrorMessage = if (e is java.net.SocketTimeoutException || generateSequence(e as Throwable?) { it.cause }.any { it is java.net.SocketTimeoutException }) "Сервер не ответил вовремя. Проверь соединение и повтори." else "Не удалось подготовить аудиопоток. Попробуй ещё раз."
                 isMediaPlayerPrepared = false
                 android.util.Log.e(
                     "PlaybackResolve",
@@ -708,6 +714,8 @@ fun MMPApp(
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
+                    isStreamLoading = false
+                    streamErrorMessage = null
                     isMediaPlayerPrepared = true
                     streamRetryCount = 0
                     // playWhenReady is already driven by user intent and system audio events.
@@ -728,6 +736,8 @@ fun MMPApp(
                         }
                         syncMediaService(currentTrack, currentMetadata, isPlaying)
                     }
+                } else if (playbackState == Player.STATE_BUFFERING) {
+                    if (currentTrack?.filePath?.startsWith("ytm://") == true || currentTrack?.filePath?.contains("soundcloud.com/") == true) isStreamLoading = true
                 } else if (playbackState == Player.STATE_ENDED) {
                     if (stopAfterCurrentTrack) {
                         stopAfterCurrentTrack = false
@@ -776,6 +786,8 @@ fun MMPApp(
                 val cur = currentTrack
                 val isLocalOfflineFile = cur == null || cur.uri.scheme == "file" || cur.uri.scheme == "content"
                 if (isLocalOfflineFile) {
+                    isStreamLoading = false
+                    streamErrorMessage = "Не удалось открыть локальный аудиофайл."
                     isPlaying = false
                     Toast.makeText(context, "Не удалось открыть локальный файл", Toast.LENGTH_SHORT).show()
                     return
@@ -797,9 +809,16 @@ fun MMPApp(
                     SoundCloudClient.clearCache()
                     playTrack(cur, null, currentPositionMs, isRetry = true)
                 } else {
+                    isStreamLoading = false
+                    streamErrorMessage = when {
+                        cur?.filePath?.startsWith("ytm://") == true && httpStatus == 403 -> "YouTube Music отклонил ссылку (HTTP 403). Можно попробовать ещё раз."
+                        generateSequence(error as Throwable?) { it.cause }.any { it is java.net.SocketTimeoutException } -> "Сервер не ответил вовремя. Проверь соединение и повтори."
+                        cur?.filePath?.contains("soundcloud.com/") == true -> "SoundCloud не смог открыть аудиопоток. Попробуй ещё раз."
+                        else -> "Не удалось загрузить аудиопоток. Проверь интернет и повтори."
+                    }
                     wantsPlayback = false
                     isPlaying = false
-                    Toast.makeText(context, "Поток недоступен", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, streamErrorMessage, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -1590,6 +1609,20 @@ fun MMPApp(
                         playbackSource = currentPlaybackSource,
                         metadata = currentMetadata,
                         isPlaying = isPlaying,
+                        isStreamLoading = isStreamLoading,
+                        streamErrorMessage = streamErrorMessage,
+                        onRetryStream = {
+                            streamRetryCount = 0
+                            YouTubeMusicClient.clearCache()
+                            SoundCloudClient.clearCache()
+                            playTrack(
+                                activeTrack,
+                                null,
+                                currentPositionMs,
+                                isRetry = true,
+                                streamPreference = if (activeTrack.filePath.startsWith("ytm://")) "m4a" else "best"
+                            )
+                        },
                         currentPosMs = currentPositionMs,
                         queueIndex = qIdx,
                         queueSize = currentQueue.size,

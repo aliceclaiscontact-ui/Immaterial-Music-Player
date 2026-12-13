@@ -174,6 +174,9 @@ fun FullScreenPlayerOverlay(
     playbackSource: String,
     metadata: DetailedMetadata,
     isPlaying: Boolean,
+    isStreamLoading: Boolean = false,
+    streamErrorMessage: String? = null,
+    onRetryStream: () -> Unit = {},
     currentPosMs: Long,
     queueIndex: Int,
     queueSize: Int,
@@ -608,6 +611,32 @@ fun FullScreenPlayerOverlay(
                             tint = textColor,
                             modifier = Modifier.size(24.dp)
                         )
+                    }
+                }
+            }
+        }
+
+        if (isStreamLoading || !streamErrorMessage.isNullOrBlank()) {
+            Box(
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(surfaceColor.copy(alpha = 0.96f))
+                    .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                    .padding(horizontal = 22.dp, vertical = 18.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (isStreamLoading) CircularProgressIndicator(color = primaryColor, modifier = Modifier.size(30.dp), strokeWidth = 3.dp)
+                    Text(
+                        text = streamErrorMessage ?: "Подключаемся к аудиосервису…",
+                        color = textColor,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    if (!streamErrorMessage.isNullOrBlank()) {
+                        Button(onClick = onRetryStream, colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
+                            Text("Повторить", color = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White)
+                        }
                     }
                 }
             }
