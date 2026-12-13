@@ -257,7 +257,7 @@ object SoundCloudClient {
                 for (chunk in missingIds.chunked(25)) {
                     try {
                         val idsParam = chunk.joinToString(",")
-                        val batchResp = httpGet("https://api-v2.soundcloud.com/tracks?ids=$idsParam&client_id=$cid", timeoutMs = 6000)
+                        val batchResp = clientIdGet({ cid -> "https://api-v2.soundcloud.com/tracks?ids=" + idsParam + "&client_id=" + cid }, 6000)
                         val arr = org.json.JSONArray(batchResp)
                         for (k in 0 until arr.length()) {
                             val item = arr.optJSONObject(k) ?: continue
