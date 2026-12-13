@@ -1,7 +1,5 @@
 package com.clais.imma3.ui.home
 
-import com.clais.imma3.R
-
 import android.app.DatePickerDialog
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -17,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,7 +117,7 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.Start) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            if (settingsOnly) stringResource(R.string.home_settings) else stringResource(R.string.home_title),
+            if (settingsOnly) "Настройки" else "Главная",
             fontSize = 26.sp,
             fontWeight = FontWeight.Black,
             color = textColor
@@ -138,7 +135,7 @@ fun HomeScreen(
                     if (!hasPermission) {
                         item {
                             Button(onClick = onRequestPermission, shape = cardShape, colors = ButtonDefaults.buttonColors(containerColor = primaryColor), modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                Text(stringResource(R.string.home_grant_music_access), color = Color.Black, fontWeight = FontWeight.Bold)
+                                Text("Разрешить доступ к музыке", color = Color.Black, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -164,8 +161,8 @@ fun HomeScreen(
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))
                                     Column {
-                                        Text(stringResource(R.string.home_my_wave), color = textColor, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                                        Text(stringResource(R.string.home_mix_description, activeStreamingProvider.title), color = textColor.copy(0.65f), fontSize = 12.sp)
+                                        Text("Моя волна", color = textColor, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                                        Text("Микс из твоих треков и ${activeStreamingProvider.title}", color = textColor.copy(0.65f), fontSize = 12.sp)
                                     }
                                 }
                                 Icon(Icons.Filled.PlayArrow, null, tint = primaryColor, modifier = Modifier.size(32.dp))
@@ -181,21 +178,20 @@ fun HomeScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text(stringResource(R.string.home_listening_info), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
+                                            Text("СВЕДЕНИЯ О ПРОСЛУШИВАНИИ", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
                                         }
                                         Spacer(modifier = Modifier.height(8.dp))
                                         if (topArtistEntry != null && totalArtistSec > 0) {
-                                            val artistPrefix = stringResource(R.string.stats_artist_prefix)
                                             Text(
                                                 buildAnnotatedString {
-                                                    append(artistPrefix)
+                                                    append("Артист ")
                                                     withStyle(SpanStyle(color = primaryColor, fontWeight = FontWeight.Black)) { append(topArtistEntry.key) }
                                                     append(" играл $topArtistPercent% твоей музыки!")
                                                 },
                                                 fontSize = 17.sp, fontWeight = FontWeight.Bold, color = textColor, lineHeight = 24.sp
                                             )
                                         } else {
-                                            Text(stringResource(R.string.home_listen_to_see_top_artist), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = textColor)
+                                            Text("Слушай любимые треки, чтобы увидеть главного артиста!", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = textColor)
                                         }
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))
@@ -217,10 +213,10 @@ fun HomeScreen(
 
                     item {
                         Column {
-                            Text(stringResource(R.string.home_artist_statistics), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = textColor)
+                            Text("Статистика артистов", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = textColor)
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                ExpressiveFilterPill(stringResource(R.string.stats_this_year), selectedDateFilter == "ALL", primaryColor, textColor) { selectedDateFilter = "ALL" }
+                                ExpressiveFilterPill("За этот год", selectedDateFilter == "ALL", primaryColor, textColor) { selectedDateFilter = "ALL" }
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(50))
@@ -230,8 +226,8 @@ fun HomeScreen(
                                         .padding(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(Icons.Filled.CalendarMonth, stringResource(R.string.common_date), tint = if (selectedDateFilter != "ALL") Color.Black else primaryColor, modifier = Modifier.size(20.dp))
-                                        Text(if (selectedDateFilter == "ALL") stringResource(R.string.stats_choose_date) else selectedDateFilter, color = if (selectedDateFilter != "ALL") Color.Black else textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Icon(Icons.Filled.CalendarMonth, "Дата", tint = if (selectedDateFilter != "ALL") Color.Black else primaryColor, modifier = Modifier.size(20.dp))
+                                        Text(if (selectedDateFilter == "ALL") "Выбрать дату" else selectedDateFilter, color = if (selectedDateFilter != "ALL") Color.Black else textColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     }
                                 }
                             }
@@ -242,7 +238,7 @@ fun HomeScreen(
                         item {
                             Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
-                                    text = if (selectedDateFilter == "ALL") stringResource(R.string.stats_top_artists) else stringResource(R.string.stats_artists_for_date, selectedDateFilter),
+                                    text = if (selectedDateFilter == "ALL") "Главные артисты" else "Артисты за $selectedDateFilter",
                                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = primaryColor
                                 )
                                 topArtistsOver25.forEach { (artist, pct) ->
@@ -256,10 +252,10 @@ fun HomeScreen(
                         }
                     }
 
-                    item { Text(stringResource(R.string.stats_top_tracks), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = textColor) }
+                    item { Text("Топ-5 треков", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = textColor) }
                     if (top5TracksWithPlays.isEmpty()) {
                         item {
-                            Text(stringResource(R.string.stats_top_tracks_empty), color = textColor.copy(0.55f), fontSize = 13.sp)
+                            Text("Здесь появятся треки, которые ты прослушала 2 и более раз.", color = textColor.copy(0.55f), fontSize = 13.sp)
                         }
                     } else {
                         items(top5TracksWithPlays, key = { it.first.id }) { (track, playCount) ->

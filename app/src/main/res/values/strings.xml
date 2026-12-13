@@ -72,26 +72,4 @@
     <string name="common_back">Назад</string>
     <string name="common_next">Далее</string>
     <string name="onboarding_start_listening">Начать слушать</string>
-    <string name="settings_active_provider">Активно: %1$s</string>
-    <string name="settings_restart_provider">Чтобы изменить систему стриминга, нужно перезапустить приложение.</string>
-    <string name="settings_shorter_than">Короче %1$d сек</string>
-    <string name="settings_device_music_folders">Папки с музыкой на устройстве (%1$d)</string>
-    <string name="home_settings">Настройки</string>
-    <string name="home_title">Главная</string>
-    <string name="home_grant_music_access">Разрешить доступ к музыке</string>
-    <string name="home_my_wave">Моя волна</string>
-    <string name="home_listening_info">СВЕДЕНИЯ О ПРОСЛУШИВАНИИ</string>
-    <string name="stats_artist_prefix">Артист </string>
-    <string name="home_listen_to_see_top_artist">Слушай любимые треки, чтобы увидеть главного артиста!</string>
-    <string name="home_artist_statistics">Статистика артистов</string>
-    <string name="stats_this_year">За этот год</string>
-    <string name="common_date">Дата</string>
-    <string name="stats_choose_date">Выбрать дату</string>
-    <string name="stats_top_artists">Главные артисты</string>
-    <string name="stats_top_tracks">Топ-5 треков</string>
-    <string name="stats_top_tracks_empty">Здесь появятся треки, которые ты прослушала 2 и более раз.</string>
-    <string name="home_mix_description">Микс из твоих треков и %1$s</string>
-    <string name="stats_artists_for_date">Артисты за %1$s</string>
-    <string name="queue_hold_to_reorder">Удерживай ≡, чтобы изменить порядок</string>
-    <string name="library_search_tracks">Поиск треков</string>
 </resources>
