@@ -82,7 +82,7 @@ class MMPWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_next, nextPending)
 
                 manager.updateAppWidget(ids, views)
-            } catch (_: Throwable) {}
+            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         }
     }
 }

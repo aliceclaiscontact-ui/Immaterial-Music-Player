@@ -829,7 +829,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             try {
                 val targetIdx = (activeLyricIndex - 1).coerceAtLeast(0)
                 lyricListState.animateScrollToItem(index = targetIdx, scrollOffset = 0)
-            } catch (_: Throwable) {}
+            } catch (error: Throwable) { android.util.Log.w("MMP", "Handled non-fatal operation failure", error) }
         }
     }
 

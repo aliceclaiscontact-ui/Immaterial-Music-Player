@@ -124,7 +124,7 @@ fun SettingsCategoryItem(
                     .background(primaryColor),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, null, tint = Color.Black, modifier = Modifier.size(22.dp))
+                Icon(icon, null, tint = Color.Black, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(
@@ -136,7 +136,7 @@ fun SettingsCategoryItem(
                 Text(subtitle, color = textColor.copy(0.62f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
-            Icon(Icons.Filled.ChevronRight, null, tint = primaryColor.copy(alpha = 0.8f), modifier = Modifier.size(19.dp))
+            Icon(Icons.Filled.ChevronRight, null, tint = primaryColor.copy(alpha = 0.8f), modifier = Modifier.size(20.dp))
         }
     } else {
         Row(
@@ -147,7 +147,7 @@ fun SettingsCategoryItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(primaryColor), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.Black, modifier = Modifier.size(23.dp))
+                Icon(icon, null, tint = Color.Black, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.Start) {
@@ -248,7 +248,7 @@ fun SettingsAndThemeEditor(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp)) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(18.dp)) }
+                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
                             Text("Стриминг из интернета", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
@@ -368,7 +368,7 @@ fun SettingsAndThemeEditor(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp)) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(18.dp)) }
+                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
                             Text("Медиатека и Папки", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
@@ -421,7 +421,7 @@ fun SettingsAndThemeEditor(
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }) {
-                                Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text("Интерфейс и темы", color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp)
@@ -495,7 +495,7 @@ fun SettingsAndThemeEditor(
                                                 Text(label, color = if (selected) primaryColor else textColor, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                                                 if (selected) {
                                                     Spacer(Modifier.weight(1f))
-                                                    Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(17.dp))
+                                                    Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(20.dp))
                                                 }
                                             }
                                         }
@@ -515,7 +515,7 @@ fun SettingsAndThemeEditor(
                                             .clickable { onThemeChange(themeConfig.copy(themeName = name, primaryHex = hex)) },
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        if (selected) Icon(Icons.Filled.Check, null, tint = Color.Black, modifier = Modifier.size(19.dp))
+                                        if (selected) Icon(Icons.Filled.Check, null, tint = Color.Black, modifier = Modifier.size(20.dp))
                                     }
                                 }
                                 item {
@@ -627,7 +627,7 @@ fun SettingsAndThemeEditor(
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
                             IconButton(onClick = { activeSettingsMenu = "MAIN" }, modifier = Modifier.size(40.dp)) {
-                                Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
                             }
                             Text("Звук и Эквалайзер", color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp, textAlign = TextAlign.Start)
                         }
@@ -734,7 +734,7 @@ fun SettingsAndThemeEditor(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(18.dp)) }
+                            IconButton(onClick = { activeSettingsMenu = "MAIN" }) { Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp)) }
                             Text("Анимации", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
