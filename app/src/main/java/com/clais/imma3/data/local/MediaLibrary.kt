@@ -8,6 +8,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.util.Log
 import android.provider.MediaStore
 import com.clais.imma3.domain.*
 import com.clais.imma3.domain.model.*
@@ -96,17 +97,17 @@ suspend fun scanDeviceMusicResult(context: Context): DeviceMusicScanResult = dev
                                     dateAdded = dateAdded
                                 )
                             }
-                        } catch (_: Exception) {
-                            // Ignore one malformed MediaStore row and continue indexing the rest.
+                        } catch (error: Exception) {
+                            Log.w("MMPMediaLibrary", "Skipping malformed MediaStore row", error)
                         }
                     }
                 }
                 }
             }
-        } catch (_: SecurityException) {
-            // Permission may have been revoked while the query was running.
-        } catch (_: Exception) {
-            // A transient provider error must not crash the player.
+        } catch (error: SecurityException) {
+            Log.i("MMPMediaLibrary", "Media access permission was revoked during scan", error)
+        } catch (error: Exception) {
+            Log.w("MMPMediaLibrary", "MediaStore query failed; retaining discovered tracks", error)
         }
 
         DeviceMusicScanResult(byPath.values.toList(), mediaStoreQuerySucceeded)
@@ -138,16 +139,16 @@ suspend fun scanUnindexedDownloadTracks(context: Context): List<Track> = withCon
                                 byPath[path] = buildTrackFromLocalFile(file, file.parentFile?.name ?: "Playlists")
                             }
                         }
-                    } catch (_: Exception) {
-                        // Skip inaccessible files without aborting the complete scan.
+                    } catch (error: Exception) {
+                        Log.d("MMPMediaLibrary", "Skipping inaccessible downloaded audio file", error)
                     }
                 }
-            } catch (_: Exception) {
-                // Skip one inaccessible download directory and continue.
+            } catch (error: Exception) {
+                Log.d("MMPMediaLibrary", "Skipping inaccessible download directory: ${dir.name}", error)
             }
         }
-    } catch (_: Exception) {
-        // Public Music directory can be unavailable on scoped-storage devices.
+    } catch (error: Exception) {
+        Log.w("MMPMediaLibrary", "Public Music directory is unavailable", error)
     }
 
     byPath.values.toList()
