@@ -199,8 +199,26 @@ fun decodeSampledBitmap(bytes: ByteArray, reqMaxSide: Int = 512): Bitmap? {
     }
 }
 
+private object UriArtworkMemoryCache {
+    private const val MAX_ENTRIES = 24
+    private val bitmaps = LinkedHashMap<String, Bitmap>(MAX_ENTRIES, 0.75f, true)
+
+    @Synchronized
+    fun get(key: String): Bitmap? = bitmaps[key]?.takeUnless { it.isRecycled }
+
+    @Synchronized
+    fun put(key: String, bitmap: Bitmap) {
+        if (bitmap.isRecycled) return
+        bitmaps[key] = bitmap
+        while (bitmaps.size > MAX_ENTRIES) bitmaps.remove(bitmaps.keys.first())
+    }
+}
+
 suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: Int = 512): Bitmap? =
     withContext(Dispatchers.IO) {
+        val cacheKey = "$maxSide|$uriStr"
+        UriArtworkMemoryCache.get(cacheKey)?.let { return@withContext it }
+
         if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
             // Try the enhanced YouTube thumbnail first, but retain the exact original URL
             // as a fallback because signed CDN URLs may be tied to their original path.
@@ -230,15 +248,19 @@ suspend fun loadBitmapFromUriOrHttp(context: Context, uriStr: String, maxSide: I
                 } finally {
                     connection?.disconnect()
                 }
-                if (bitmap != null) return@withContext bitmap
+                if (bitmap != null) {
+                    UriArtworkMemoryCache.put(cacheKey, bitmap)
+                    return@withContext bitmap
+                }
             }
             null
         } else {
             try {
                 val bytes = context.contentResolver.openInputStream(Uri.parse(uriStr))
                     ?.use { readArtworkBytes(it) } ?: return@withContext null
-                decodeSampledBitmap(bytes, maxSide)
-            } catch (_: Throwable) {
+                decodeSampledBitmap(bytes, maxSide)?.also { UriArtworkMemoryCache.put(cacheKey, it) }
+            } catch (error: Throwable) {
+                Log.w("ArtworkLoader", "Local artwork could not be decoded: $uriStr", error)
                 null
             }
         }
