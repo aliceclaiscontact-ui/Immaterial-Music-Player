@@ -796,11 +796,15 @@ fun MMPApp(
                 val httpStatus = generateSequence(error as Throwable?) { it.cause }
                     .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
                     .firstOrNull()?.responseCode
-                if (cur != null && cur.filePath.startsWith("ytm://") && httpStatus == 403 && streamRetryCount < 2) {
+                if (cur != null && cur.filePath.startsWith("ytm://") && streamRetryCount < 2) {
                     streamRetryCount += 1
                     YouTubeMusicClient.clearCache()
-                    val nextPreference = if (streamRetryCount == 1) "m4a" else "hls"
-                    PlaybackDiagnostics.log("ytm-http-403 retry=$streamRetryCount preference=$nextPreference; cleared NewPipe and YouTube stream caches")
+                    val nextPreference = if (httpStatus == 403) {
+                        if (streamRetryCount == 1) "m4a" else "hls"
+                    } else {
+                        "best"
+                    }
+                    PlaybackDiagnostics.log("ytm-error retry=$streamRetryCount httpStatus=" + (httpStatus?.toString() ?: "n/a") + " preference=$nextPreference; cleared NewPipe and YouTube stream caches")
                     playTrack(cur, null, currentPositionMs, isRetry = true, streamPreference = nextPreference)
                     return
                 }
