@@ -25,6 +25,12 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionResult
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.widget.RemoteViews
 import com.clais.imma3.MainActivity
 import com.clais.imma3.R
@@ -57,13 +63,34 @@ class MMPWidgetProvider : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.mmp_widget)
                 views.setTextViewText(R.id.widget_title, "${PlayerBridge.currentArtist} — ${PlayerBridge.currentTitle}")
-                views.setTextViewText(R.id.widget_lyrics, PlayerBridge.currentLyricsText)
-                views.setInt(
-                    R.id.widget_lyrics,
-                    "setShadowLayer",
-                    if (PlayerBridge.motionBlurEnabled) 7 else 0,
-                    android.graphics.Color.argb(150, 103, 80, 164)
+                val density = context.resources.displayMetrics.density
+                val lyricWidthPx = (210f * density).toInt().coerceAtLeast(160)
+                val lyricPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 17f * density
+                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                    if (PlayerBridge.motionBlurEnabled) {
+                        setShadowLayer(8f * density, 0f, 0f, android.graphics.Color.argb(145, 103, 80, 164))
+                    }
+                }
+                val lyricText = PlayerBridge.currentLyricsText.ifBlank { "Текст песни появится здесь" }
+                val lyricLayout = StaticLayout.Builder.obtain(
+                    lyricText, 0, lyricText.length, lyricPaint, lyricWidthPx
+                ).setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setMaxLines(3)
+                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                    .build()
+                val lyricBitmap = Bitmap.createBitmap(
+                    lyricWidthPx, (lyricLayout.height + 12f * density).toInt().coerceAtLeast(48),
+                    Bitmap.Config.ARGB_8888
                 )
+                Canvas(lyricBitmap).apply {
+                    save()
+                    translate(0f, 6f * density)
+                    lyricLayout.draw(this)
+                    restore()
+                }
+                views.setImageViewBitmap(R.id.widget_lyrics, lyricBitmap)
 
                 val bmp = PlayerBridge.currentBitmap?.takeIf { !it.isRecycled }
                 if (bmp != null) {
