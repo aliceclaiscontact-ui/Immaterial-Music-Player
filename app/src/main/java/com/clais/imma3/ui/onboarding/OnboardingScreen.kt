@@ -256,7 +256,7 @@ fun AimpStyleOnboardingOverlay(
                     colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 ) {
-                    Text(if (step < 2) stringResource(R.string.common_next) else stringResource(R.string.onboarding_start_listening), color = Color.Black, fontWeight = FontWeight.Black)
+                    Text(if (step < 2) stringResource(R.string.common_next) else stringResource(R.string.onboarding_start_listening), color = Color.Black, fontWeight = FontWeight.Medium)
                 }
             }
         }

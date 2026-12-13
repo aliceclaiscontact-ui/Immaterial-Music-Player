@@ -359,7 +359,7 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     Icon(Icons.Filled.Refresh, null, tint = Color.Black)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(stringResource(R.string.settings_restart_now), color = Color.Black, fontWeight = FontWeight.Black)
+                                    Text(stringResource(R.string.settings_restart_now), color = Color.Black, fontWeight = FontWeight.Medium)
                                 }
                             }
                         }
@@ -379,7 +379,7 @@ fun SettingsAndThemeEditor(
                         Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                                Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(stringResource(R.string.settings_short_audio_filter_description), color = textColor.copy(0.6f), fontSize = 12.sp)
@@ -644,7 +644,7 @@ fun SettingsAndThemeEditor(
                                     Text(stringResource(R.string.settings_fade), color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text(stringResource(R.string.settings_fade_description), color = textColor.copy(0.6f), fontSize = 12.sp)
                                 }
-                                Text(if (crossfadeSec.toInt() == 0) stringResource(R.string.common_off) else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text(if (crossfadeSec.toInt() == 0) stringResource(R.string.common_off) else "${crossfadeSec.toInt()} сек", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 13.sp)
                             }
                             Slider(
                                 value = crossfadeSec,

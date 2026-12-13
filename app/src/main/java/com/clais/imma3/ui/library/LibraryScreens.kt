@@ -865,7 +865,7 @@ fun LibraryScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text("ТВОЯ КОЛЛЕКЦИЯ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                                Text("ТВОЯ КОЛЛЕКЦИЯ", color = primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.4.sp)
                                 Text(context.resources.getQuantityString(R.plurals.playlist_count, filteredPlaylists.size, filteredPlaylists.size), color = textColor.copy(0.58f), fontSize = 12.sp)
                             }
                             Icon(Icons.Filled.GridView, null, tint = textColor.copy(0.5f), modifier = Modifier.size(20.dp))

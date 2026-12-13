@@ -785,7 +785,7 @@ fun WavySlider(
                 Text(
                     text = formatMillis(previewMs),
                     color = Color.White,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
                     maxLines = 1,
                     softWrap = false,

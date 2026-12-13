@@ -193,7 +193,7 @@ fun HomeScreen(
                                             Text(
                                                 buildAnnotatedString {
                                                     append("Артист ")
-                                                    withStyle(SpanStyle(color = primaryColor, fontWeight = FontWeight.Black)) { append(topArtistEntry.key) }
+                                                    withStyle(SpanStyle(color = primaryColor, fontWeight = FontWeight.Medium)) { append(topArtistEntry.key) }
                                                     append(" играл $topArtistPercent% твоей музыки!")
                                                 },
                                                 fontSize = 17.sp, fontWeight = FontWeight.Medium, color = textColor, lineHeight = 22.1.sp

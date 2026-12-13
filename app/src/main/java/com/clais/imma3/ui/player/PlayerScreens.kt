@@ -405,7 +405,7 @@ fun FullScreenPlayerOverlay(
                             .background(Color.Black.copy(0.68f))
                             .padding(horizontal = 20.dp, vertical = 10.dp)
                     ) {
-                        Text(doubleTapFeedback ?: "", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        Text(doubleTapFeedback ?: "", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 18.sp)
                     }
                 }
             }
@@ -729,7 +729,7 @@ fun SpeedPitchSheet(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Скорость", color = textColor.copy(0.8f), fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                    Text(String.format(Locale.US, "%.1fx", speed), color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    Text(String.format(Locale.US, "%.1fx", speed), color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
@@ -757,7 +757,7 @@ fun SpeedPitchSheet(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Питч", color = textColor.copy(0.8f), fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                    Text(String.format(Locale.US, "%.1fst", pitch), color = primaryColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    Text(String.format(Locale.US, "%.1fst", pitch), color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
@@ -1056,7 +1056,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text("Сбросить", color = primaryColor, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                        Text("Сбросить", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 12.sp)
                     }
                 }
             }
@@ -1072,7 +1072,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                         Icon(Icons.Filled.QueueMusic, null, tint = primaryColor, modifier = Modifier.size(54.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Текст для «${track.title}» пока не загружен", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp, textAlign = TextAlign.Center)
+                        Text("Текст для «${track.title}» пока не загружен", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 18.sp, textAlign = TextAlign.Center)
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
                             onClick = { onSearchLyricsByQuery(null) },
@@ -1200,7 +1200,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                                 withStyle(
                                                     SpanStyle(
                                                         color = if (isWordActive) primaryColor else Color.White.copy(alpha = 0.5f),
-                                                        fontWeight = if (isWordActive) FontWeight.Black else FontWeight.Medium
+                                                        fontWeight = FontWeight.Medium
                                                     )
                                                 ) { append(word.text) }
                                             }
@@ -1216,7 +1216,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                             text = line.text,
                                             color = if (isInSelectedLoop) primaryColor else Color.White.copy(alpha = if (activeLine) 1f else rawAlpha),
                                             fontSize = 22.sp,
-                                            fontWeight = if (activeLine || isInSelectedLoop) FontWeight.Black else FontWeight.Medium,
+                                            fontWeight = FontWeight.Medium,
                                             lineHeight = 30.sp,
                                             modifier = Modifier.fillMaxWidth().blur(totalBlur.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                                         )
@@ -1394,7 +1394,7 @@ fun CurvedSleepTimerDialog(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Filled.Bedtime, null, tint = primaryColor, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(if (selectedMinutes == 0) "Выкл" else "$selectedMinutes мин", color = textColor, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                        Text(if (selectedMinutes == 0) "Выкл" else "$selectedMinutes мин", color = textColor, fontSize = 30.sp, fontWeight = FontWeight.Medium)
                     }
                 }
 
