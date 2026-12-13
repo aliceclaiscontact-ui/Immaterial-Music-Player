@@ -591,12 +591,12 @@ fun FullScreenPlayerOverlay(
                     Text(speedText, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 8.dp, bottomEnd = 8.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
                             .clickable { showFullLyricsOverlay = true },
                         contentAlignment = Alignment.Center
@@ -612,7 +612,7 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 24.dp, bottomEnd = 24.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(surfaceColor)
                             .clickable { onOpenQueueClick() },
                         contentAlignment = Alignment.Center
