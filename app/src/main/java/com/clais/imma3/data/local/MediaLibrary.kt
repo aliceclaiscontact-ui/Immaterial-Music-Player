@@ -123,7 +123,7 @@ suspend fun scanUnindexedDownloadTracks(context: Context): List<Track> = withCon
             File(musicRoot, "MMP_SoundCloud"),
             File(musicRoot, "Imma3_YTMusic")
         )
-        val supportedExtensions = setOf("mp3", "m4a", "flac", "wav", "ogg", "opus")
+        val supportedExtensions = setOf("mp3", "m4a", "flac", "wav", "ogg", "opus", "webm")
         for (dir in subDirs) {
             try {
                 if (!dir.isDirectory) continue

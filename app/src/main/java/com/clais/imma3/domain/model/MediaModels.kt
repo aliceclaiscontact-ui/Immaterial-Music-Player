@@ -124,5 +124,6 @@ data class DetailedMetadata(
 
 data class DailyStatRecord(
     val artistSeconds: MutableMap<String, Int> = mutableMapOf(),
-    val trackPlays: MutableMap<Long, Int> = mutableMapOf()
+    val trackPlays: MutableMap<Long, Int> = mutableMapOf(),
+    val totalListenedSeconds: Int = 0
 )

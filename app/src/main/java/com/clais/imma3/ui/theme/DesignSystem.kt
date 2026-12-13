@@ -51,7 +51,7 @@ fun ExpressiveNavigationBar(
     val destinations = listOf(
         Icons.Filled.Home to "Главная",
         Icons.Filled.LibraryMusic to "Медиатека",
-        Icons.Filled.CloudQueue to "Онлайн",
+        Icons.Filled.CloudQueue to "Стриминг",
         Icons.Filled.Settings to "Настройки"
     )
 
@@ -75,8 +75,8 @@ fun ExpressiveNavigationBar(
                         modifier = Modifier.size(22.dp)
                     )
                 },
-                label = { Text(destination.second) },
-                alwaysShowLabel = true,
+                label = null,
+                alwaysShowLabel = false,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = primaryColor,
                     selectedTextColor = primaryColor,

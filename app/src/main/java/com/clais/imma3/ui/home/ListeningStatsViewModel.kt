@@ -34,7 +34,8 @@ class ListeningStatsViewModel(application: Application) : AndroidViewModel(appli
             playCounts[track.id] = (playCounts[track.id] ?: 0) + 1
             todayPlays[track.id] = (todayPlays[track.id] ?: 0) + 1
         }
-        daily[today] = DailyStatRecord(todayArtists, todayPlays)
+        val todayTotal = (oldToday?.totalListenedSeconds ?: (oldToday?.artistSeconds?.values?.maxOrNull() ?: 0)) + 1
+        daily[today] = DailyStatRecord(todayArtists, todayPlays, todayTotal)
 
         val updated = ListeningStatsSnapshot(
             artistSecondsAllTime = artists,

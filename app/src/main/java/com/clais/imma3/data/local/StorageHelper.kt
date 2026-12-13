@@ -365,6 +365,7 @@ object StorageHelper {
             record.trackPlays.forEach { (id, c) -> trkObj.put(id.toString(), c) }
             dateObj.put("artists", artObj)
             dateObj.put("tracks", trkObj)
+            dateObj.put("totalSeconds", record.totalListenedSeconds)
             root.put(date, dateObj)
         }
         prefs.edit().putString("daily_history_stats", root.toString()).apply()
@@ -380,7 +381,8 @@ object StorageHelper {
                 val trkMap = mutableMapOf<Long, Int>()
                 dObj.optJSONObject("artists")?.let { aObj -> aObj.keys().forEach { k -> artMap[k] = aObj.optInt(k, 0) } }
                 dObj.optJSONObject("tracks")?.let { tObj -> tObj.keys().forEach { k -> k.toLongOrNull()?.let { id -> trkMap[id] = tObj.optInt(k, 0) } } }
-                result[date] = DailyStatRecord(artMap, trkMap)
+                val fallbackTotal = artMap.values.maxOrNull() ?: 0
+                result[date] = DailyStatRecord(artMap, trkMap, dObj.optInt("totalSeconds", fallbackTotal))
             }
             result
         } catch (e: Exception) { mutableMapOf() }
