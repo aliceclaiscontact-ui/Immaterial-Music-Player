@@ -1,78 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="#E6161622"
     android:padding="12dp">
 
-    <ImageView
-        android:id="@+id/widget_cover"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
-        android:layout_centerVertical="true"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_widget_play" />
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Исполнитель — Трек"
+        android:textColor="#BFFFFFFF"
+        android:textSize="10sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
-        android:layout_toEndOf="@id/widget_cover"
-        android:layout_toStartOf="@+id/widget_controls"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <ImageView
+            android:id="@+id/widget_cover"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_widget_cover_placeholder" />
 
         <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:id="@+id/widget_lyrics"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:text="MMP"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:maxLines="3"
+            android:text="Текст песни появится здесь"
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/widget_artist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Включи любимый трек"
-            android:textColor="#B3FFFFFF"
-            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widget_controls"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true"
+        android:gravity="center"
         android:orientation="horizontal">
 
         <ImageButton
             android:id="@+id/widget_prev"
-            android:layout_width="38dp"
+            android:layout_width="42dp"
             android:layout_height="38dp"
             android:background="@android:color/transparent"
+            android:contentDescription="Предыдущий трек"
             android:src="@drawable/ic_widget_previous" />
 
         <ImageButton
             android:id="@+id/widget_play_pause"
-            android:layout_width="42dp"
+            android:layout_width="48dp"
             android:layout_height="42dp"
             android:background="@android:color/transparent"
+            android:contentDescription="Пауза или воспроизведение"
             android:src="@drawable/ic_widget_play" />
 
         <ImageButton
             android:id="@+id/widget_next"
-            android:layout_width="38dp"
+            android:layout_width="42dp"
             android:layout_height="38dp"
             android:background="@android:color/transparent"
+            android:contentDescription="Следующий трек"
             android:src="@drawable/ic_widget_next" />
     </LinearLayout>
-</RelativeLayout>
+</LinearLayout>
