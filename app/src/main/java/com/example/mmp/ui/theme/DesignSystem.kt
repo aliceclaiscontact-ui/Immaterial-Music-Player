@@ -61,7 +61,9 @@ fun ExpressiveNavigationBar(
     )
 
     NavigationBar(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(MMPShapeRadii.large)),
         containerColor = surfaceColor,
         contentColor = textColor,
         tonalElevation = if (isLightMode) 2.dp else 0.dp

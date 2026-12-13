@@ -143,7 +143,7 @@ fun MiniPlayerBar(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(46.dp).clip(RoundedCornerShape(8.dp)).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(46.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
             val validArt = metadata.coverArt?.takeIf { !it.isRecycled }
             if (validArt != null) Image(validArt.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             else Icon(Icons.Filled.MusicNote, null, tint = primaryColor)
@@ -1055,7 +1055,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(MMPShapeRadii.small))
                                     .background(if (isInSelectedLoop) primaryColor.copy(0.28f) else Color.Transparent)
                                     .clickable {
                                         if (isLyricLoopSelectionMode) {
@@ -1159,7 +1159,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         Box(
-                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(primaryColor.copy(0.25f)),
+                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.25f)),
                             contentAlignment = Alignment.Center
                         ) {
                             if (validArt != null) {
@@ -1180,7 +1180,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         }
                         IconButton(
                             onClick = onPlayPause,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(primaryColor)
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor)
                         ) {
                             Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(24.dp))
                         }

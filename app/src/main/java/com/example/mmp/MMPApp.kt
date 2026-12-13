@@ -1122,7 +1122,7 @@ fun MMPApp(
         )
     }
     val expressiveShapes = Shapes(
-        extraSmall = RoundedCornerShape(8.dp),
+        extraSmall = RoundedCornerShape(MMPShapeRadii.small),
         small = RoundedCornerShape(14.dp),
         medium = RoundedCornerShape(20.dp),
         large = RoundedCornerShape(28.dp),
@@ -1134,7 +1134,14 @@ fun MMPApp(
             val hideDock = selectedBottomTab == 1 && (openedPlaylist != null || openedArtist != null || openedAlbum != null)
 
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (hideDock) 92.dp else 174.dp)) {
-                AnimatedContent(targetState = selectedBottomTab, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) }, label = "") { tab ->
+                AnimatedContent(
+                    targetState = selectedBottomTab,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(bottomStart = MMPShapeRadii.large, bottomEnd = MMPShapeRadii.large)),
+                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                    label = ""
+                ) { tab ->
                     when (tab) {
                         0, 3 -> HomeScreen(
                             allRawTracks = rawDeviceTracks,

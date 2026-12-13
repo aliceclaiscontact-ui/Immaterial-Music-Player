@@ -205,7 +205,7 @@ fun TrackCoverThumb(track: Track, shape: Shape, primaryColor: Color, sizeDp: Int
     LaunchedEffect(track.id, track.customCoverUri) {
         bitmap = loadTrackThumbnail(context, track)
     }
-    Box(modifier = Modifier.size(sizeDp.dp).clip(RoundedCornerShape(8.dp)).background(primaryColor.copy(0.18f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(sizeDp.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.18f)), contentAlignment = Alignment.Center) {
         val validBmp = bitmap?.takeIf { !it.isRecycled }
         if (validBmp != null) Image(validBmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else Icon(Icons.Filled.MusicNote, null, tint = primaryColor, modifier = Modifier.size((sizeDp * 0.5f).dp))
@@ -219,7 +219,7 @@ fun PlaylistGridCover(tracks: List<Track>, primaryColor: Color, sizeDp: Int = 54
     val bitmaps = remember { mutableStateListOf<Bitmap?>(null, null, null, null) }
     LaunchedEffect(previewTracks) { previewTracks.forEachIndexed { index, track -> bitmaps[index] = loadTrackThumbnail(context, track) } }
 
-    Box(modifier = (if (fillBounds) Modifier.fillMaxSize() else Modifier.size(sizeDp.dp)).clip(RoundedCornerShape(8.dp)).background(primaryColor.copy(0.18f))) {
+    Box(modifier = (if (fillBounds) Modifier.fillMaxSize() else Modifier.size(sizeDp.dp)).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.18f))) {
         if (previewTracks.isEmpty()) {
             Icon(Icons.Filled.QueueMusic, null, tint = primaryColor, modifier = Modifier.align(Alignment.Center))
         } else if (previewTracks.size < 4) {
