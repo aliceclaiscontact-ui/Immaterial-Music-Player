@@ -13,6 +13,11 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
+import java.io.IOException
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -139,6 +144,8 @@ class MediaPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        PlaybackDiagnostics.initialize(applicationContext)
+        PlaybackDiagnostics.log("service-created android=${android.os.Build.VERSION.RELEASE} sdk=${android.os.Build.VERSION.SDK_INT}")
 
         val httpFactory = DefaultHttpDataSource.Factory()
             .setUserAgent(com.clais.imma3.data.remote.YouTubeMusicClient.STREAM_USER_AGENT)
@@ -208,6 +215,22 @@ class MediaPlaybackService : MediaSessionService() {
             })
             .build()
 
+        player.addAnalyticsListener(object : AnalyticsListener {
+            override fun onLoadStarted(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
+                val uri = loadEventInfo.dataSpec.uri
+                PlaybackDiagnostics.log("load-start type=${mediaLoadData.dataType} uri=${uri.scheme}://${uri.host}${uri.path} position=${eventTime.currentPlaybackPositionMs}ms requestLength=${loadEventInfo.dataSpec.length}")
+            }
+            override fun onLoadCompleted(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
+                val uri = loadEventInfo.dataSpec.uri
+                PlaybackDiagnostics.log("load-complete type=${mediaLoadData.dataType} uri=${uri.scheme}://${uri.host}${uri.path} bytes=${loadEventInfo.bytesLoaded} elapsed=${loadEventInfo.loadDurationMs}ms position=${eventTime.currentPlaybackPositionMs}ms")
+            }
+            override fun onLoadError(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData, error: IOException, wasCanceled: Boolean) {
+                val http = generateSequence(error as Throwable?) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
+                val uri = loadEventInfo.dataSpec.uri
+                PlaybackDiagnostics.log("load-error type=${mediaLoadData.dataType} uri=${uri.scheme}://${uri.host}${uri.path} bytes=${loadEventInfo.bytesLoaded} elapsed=${loadEventInfo.loadDurationMs}ms canceled=$wasCanceled httpStatus=${http?.responseCode ?: "n/a"} exception=${error.javaClass.name}: ${error.message}")
+            }
+        })
+
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val cause = generateSequence(error as Throwable?) { it.cause }
@@ -215,18 +238,12 @@ class MediaPlaybackService : MediaSessionService() {
                     .joinToString(" -> ") { causeItem ->
                         "${causeItem.javaClass.simpleName}: ${causeItem.message.orEmpty()}"
                     }
-                android.util.Log.e(
-                    "PlaybackStream",
-                    "Playback failed: code=${error.errorCode}, name=${error.errorCodeName}, " +
-                        "message=${error.message.orEmpty()}, causes=$cause"
-                )
+                val http = generateSequence(error as Throwable?) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
+                PlaybackDiagnostics.log("player-error code=${error.errorCode} name=${error.errorCodeName} message=${error.message.orEmpty()} httpStatus=${http?.responseCode ?: "n/a"} position=${player.currentPosition}ms buffered=${player.bufferedPosition}ms duration=${player.duration} playWhenReady=${player.playWhenReady} causes=$cause")
             }
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 val uri = mediaItem?.localConfiguration?.uri
-                android.util.Log.i(
-                    "PlaybackStream",
-                    "Media item transition: reason=$reason, scheme=${uri?.scheme}, host=${uri?.host}"
-                )
+                PlaybackDiagnostics.log("media-item-transition reason=$reason scheme=${uri?.scheme} host=${uri?.host} title=${player.mediaMetadata.title} artist=${player.mediaMetadata.artist}")
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidgetState()
             override fun onPositionDiscontinuity(
@@ -248,22 +265,28 @@ class MediaPlaybackService : MediaSessionService() {
                 updateWidgetState()
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
+                val stateName = when (playbackState) {
+                    Player.STATE_IDLE -> "IDLE"
+                    Player.STATE_BUFFERING -> "BUFFERING"
+                    Player.STATE_READY -> "READY"
+                    Player.STATE_ENDED -> "ENDED"
+                    else -> "UNKNOWN($playbackState)"
+                }
+                PlaybackDiagnostics.log("state=$stateName playWhenReady=${player.playWhenReady} isPlaying=${player.isPlaying} position=${player.currentPosition}ms buffered=${player.bufferedPosition}ms duration=${player.duration}ms speed=${player.playbackParameters.speed}")
                 when (playbackState) {
-                    Player.STATE_BUFFERING -> {
-                        if (bufferingStartedAtMs == 0L) {
-                            bufferingStartedAtMs = android.os.SystemClock.elapsedRealtime()
-                            android.util.Log.d("PlaybackTiming", "Buffering started")
-                        }
-                    }
+                    Player.STATE_BUFFERING -> if (bufferingStartedAtMs == 0L) bufferingStartedAtMs = android.os.SystemClock.elapsedRealtime()
                     Player.STATE_READY -> {
                         if (bufferingStartedAtMs != 0L) {
-                            val elapsed = android.os.SystemClock.elapsedRealtime() - bufferingStartedAtMs
-                            android.util.Log.i("PlaybackTiming", "Buffering completed in ${elapsed}ms")
+                            PlaybackDiagnostics.log("buffering-complete elapsed=${android.os.SystemClock.elapsedRealtime() - bufferingStartedAtMs}ms")
                             bufferingStartedAtMs = 0L
                         }
                     }
                     Player.STATE_IDLE, Player.STATE_ENDED -> bufferingStartedAtMs = 0L
                 }
+                updateWidgetState()
+            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                PlaybackDiagnostics.log("is-playing=$isPlaying playWhenReady=${player.playWhenReady} state=${player.playbackState} position=${player.currentPosition}ms buffered=${player.bufferedPosition}ms duration=${player.duration}ms")
                 updateWidgetState()
             }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = updateWidgetState()
@@ -276,6 +299,7 @@ class MediaPlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession = mediaSession
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        PlaybackDiagnostics.log("service-command action=${intent?.action ?: "null"}")
         if (intent == null) {
             // Never recreate a blank, stale playback notification after a sticky restart.
             stopSelf(startId)
@@ -318,6 +342,7 @@ class MediaPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        PlaybackDiagnostics.log("service-destroyed finalPosition=${if (::player.isInitialized) player.currentPosition else -1}ms")
         if (::mediaSession.isInitialized) mediaSession.release()
         if (::player.isInitialized) player.release()
         if (::mediaCache.isInitialized) mediaCache.release()
