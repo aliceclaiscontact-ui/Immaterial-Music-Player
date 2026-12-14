@@ -65,16 +65,8 @@ class MMPWidgetProvider : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.mmp_widget)
                 val targetPanel = 1 - PlayerBridge.widgetVisiblePanel
-                val previousId = if (targetPanel == 0) R.id.widget_previous_0 else R.id.widget_previous_1
                 val currentId = if (targetPanel == 0) R.id.widget_current_0 else R.id.widget_current_1
-                val nextId = if (targetPanel == 0) R.id.widget_next_0 else R.id.widget_next_1
-
-                views.setTextViewText(previousId, PlayerBridge.previousLyricsText)
-                views.setTextViewText(
-                    currentId,
-                    PlayerBridge.currentLyricsText.ifBlank { "Текст песни появится здесь" }
-                )
-                views.setTextViewText(nextId, PlayerBridge.nextLyricsText)
+                views.setTextViewText(currentId, PlayerBridge.currentLyricsText)
                 views.setDisplayedChild(R.id.widget_lyrics_flipper, targetPanel)
                 PlayerBridge.widgetVisiblePanel = targetPanel
                 manager.updateAppWidget(ids, views)

@@ -1078,14 +1078,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     initialValue = 0f,
                     targetValue = 1f,
                     animationSpec = infiniteRepeatable(
-                        animation = tween(12000, easing = LinearEasing),
+                        animation = tween(6500, easing = LinearEasing),
                         repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
                     ),
                     label = "lyrics-ambient-phase"
                 )
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Box(
-                        Modifier.offset(x = 90.dp * (ambientPhase - 0.5f), y = 42.dp * (0.5f - ambientPhase))
+                        Modifier.offset(x = 126.dp * (ambientPhase - 0.5f), y = 66.dp * (0.5f - ambientPhase))
                             .size(240.dp)
                             .clip(CircleShape)
                             .background(
@@ -1096,7 +1096,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             .blur(62.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                     )
                     Box(
-                        Modifier.offset(x = 86.dp * (0.5f - ambientPhase), y = 54.dp * (ambientPhase - 0.5f))
+                        Modifier.offset(x = 118.dp * (0.5f - ambientPhase), y = 78.dp * (ambientPhase - 0.5f))
                             .size(205.dp)
                             .clip(CircleShape)
                             .background(

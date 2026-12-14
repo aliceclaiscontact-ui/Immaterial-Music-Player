@@ -55,36 +55,34 @@ fun ExpressiveNavigationBar(
         Icons.Filled.Settings to "Настройки"
     )
 
-    NavigationBar(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(MMPShapeRadii.large)),
-        containerColor = surfaceColor,
-        contentColor = textColor,
-        tonalElevation = if (isLightMode) 2.dp else 0.dp
+    // Match the compact 48dp icon-only category selector in Media Library.
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(50.dp))
+            .background(surfaceColor.copy(alpha = 0.72f))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onTabSelected(index) },
-                icon = {
-                    androidx.compose.material3.Icon(
-                        imageVector = destination.first,
-                        contentDescription = destination.second,
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                label = null,
-                alwaysShowLabel = false,
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = primaryColor,
-                    selectedTextColor = primaryColor,
-                    indicatorColor = primaryColor.copy(alpha = 0.18f),
-                    unselectedIconColor = textColor.copy(alpha = 0.68f),
-                    unselectedTextColor = textColor.copy(alpha = 0.68f)
+            Box(
+                modifier = Modifier.weight(1f)
+                    .clip(RoundedCornerShape(50.dp))
+                    .background(if (selected) primaryColor else Color.Transparent)
+                    .clickable { onTabSelected(index) }
+                    .padding(horizontal = 2.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.material3.Icon(
+                    imageVector = destination.first,
+                    contentDescription = destination.second,
+                    tint = if (selected) {
+                        if (primaryColor.luminance() > 0.45f) Color.Black else Color.White
+                    } else textColor,
+                    modifier = Modifier.size(22.dp)
                 )
-            )
+            }
         }
     }
 }

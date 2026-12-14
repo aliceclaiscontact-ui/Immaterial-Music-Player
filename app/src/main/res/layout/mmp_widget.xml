@@ -14,86 +14,38 @@
         android:inAnimation="@android:anim/fade_in"
         android:outAnimation="@android:anim/fade_out">
 
-        <LinearLayout
-            android:id="@+id/widget_lyrics_panel_0"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="12dp">
-
-            <TextView
-                android:id="@+id/widget_previous_0"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="#66FFFFFF"
-                android:textSize="12sp" />
+            android:layout_height="match_parent">
 
             <TextView
                 android:id="@+id/widget_current_0"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:gravity="center"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:ellipsize="end"
-                android:paddingVertical="8dp"
                 android:textColor="#FFFFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+        </FrameLayout>
 
-            <TextView
-                android:id="@+id/widget_next_0"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="#66FFFFFF"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_lyrics_panel_1"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingHorizontal="12dp">
-
-            <TextView
-                android:id="@+id/widget_previous_1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="#66FFFFFF"
-                android:textSize="12sp" />
+            android:layout_height="match_parent">
 
             <TextView
                 android:id="@+id/widget_current_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:gravity="center"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:ellipsize="end"
-                android:paddingVertical="8dp"
                 android:textColor="#FFFFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_next_1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="#66FFFFFF"
-                android:textSize="12sp" />
-        </LinearLayout>
+        </FrameLayout>
     </ViewFlipper>
 </FrameLayout>

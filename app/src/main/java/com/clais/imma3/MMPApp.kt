@@ -350,17 +350,19 @@ fun MMPApp(
         if (track == null) return
         val lines = meta.lyrics
         val activeIndex = lines.indexOfLast { it.timeMs <= positionMs + 220L }
-        val current = lines.getOrNull(activeIndex)?.text.orEmpty()
-        val previous = lines.getOrNull(activeIndex - 1)?.text.orEmpty()
-        val next = lines.getOrNull(activeIndex + 1)?.text.orEmpty()
+        val activeLine = lines.getOrNull(activeIndex)
+        val nextTimeMs = lines.getOrNull(activeIndex + 1)?.timeMs
+            ?: track.durationMs.takeIf { it > (activeLine?.timeMs ?: 0L) }
+        val fadeOutStartMs = nextTimeMs?.takeIf { activeLine != null && it - activeLine.timeMs >= 4_000L }?.minus(1_200L)
+        val current = if (activeLine == null || (fadeOutStartMs != null && positionMs >= fadeOutStartMs)) {
+            ""
+        } else {
+            activeLine.text
+        }
         val changed = PlayerBridge.currentTrackId != track.id ||
-            PlayerBridge.currentLyricsText != current ||
-            PlayerBridge.previousLyricsText != previous ||
-            PlayerBridge.nextLyricsText != next
+            PlayerBridge.currentLyricsText != current
         PlayerBridge.currentTrackId = track.id
         PlayerBridge.currentLyricsText = current
-        PlayerBridge.previousLyricsText = previous
-        PlayerBridge.nextLyricsText = next
         PlayerBridge.motionBlurEnabled = prefs.getBoolean("anim_lyrics_blur", true)
         if (changed) MMPWidgetProvider.updateAllWidgets(context)
     }
