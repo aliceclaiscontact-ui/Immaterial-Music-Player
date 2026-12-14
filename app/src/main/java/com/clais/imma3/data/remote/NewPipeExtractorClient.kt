@@ -203,7 +203,7 @@ internal object NewPipeExtractorClient {
                 }.maxByOrNull { it.averageBitrate }
                 "hls" -> null
                 else -> usableStreams.maxByOrNull { it.averageBitrate }
-            } ?: if (streamPreference == "hls") null else usableStreams.firstOrNull()
+            } ?: if (streamPreference == "best") usableStreams.firstOrNull() else null
 
             val selectedUrl = if (streamPreference == "hls") {
                 info.hlsUrl?.takeIf { it.isNotBlank() }
@@ -212,7 +212,7 @@ internal object NewPipeExtractorClient {
                         name.contains("m4a", true) || name.contains("mp4", true)
                     }.maxByOrNull { it.averageBitrate }?.content
                     ?: usableStreams.maxByOrNull { it.averageBitrate }?.content
-            } else selected?.content
+            } else if (streamPreference == "m4a") selected?.content ?: info.hlsUrl?.takeIf { it.isNotBlank() } else selected?.content
             if (selectedUrl.isNullOrBlank()) {
                 SoundCloudDiagnostics.warn(
                     "resolveAudioUrl found no usable audio stream; page=$loggedPageUrl, " +
