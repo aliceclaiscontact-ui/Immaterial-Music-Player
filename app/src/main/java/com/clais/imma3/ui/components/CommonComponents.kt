@@ -394,20 +394,38 @@ fun TrackListItem(
     onClick: () -> Unit
 ) {
     val isExpressive = visualStyle == LompeedVisualStyle.EXPRESSIVE
+    val rowBrush = when {
+        isSelected -> Brush.verticalGradient(
+            listOf(primaryColor.copy(alpha = if (isExpressive) 0.26f else 0.22f), primaryColor.copy(alpha = 0.14f))
+        )
+        visualStyle == LompeedVisualStyle.EXPRESSIVE -> Brush.verticalGradient(
+            listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
+        )
+        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.15f), surfaceColor.copy(alpha = 0.86f), primaryColor.copy(alpha = 0.055f))
+        )
+        visualStyle == LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(
+            listOf(surfaceColor, surfaceColor.copy(alpha = 0.94f))
+        )
+        else -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+    }
+    val rowBorder = when {
+        isSelected -> primaryColor.copy(alpha = 0.95f)
+        visualStyle == LompeedVisualStyle.EXPRESSIVE -> textColor.copy(alpha = 0.055f)
+        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Color.White.copy(alpha = 0.22f)
+        visualStyle == LompeedVisualStyle.IOS_15 -> textColor.copy(alpha = 0.12f)
+        else -> Color.Transparent
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(
-                if (isSelected) Brush.verticalGradient(
-                    listOf(primaryColor.copy(alpha = if (isExpressive) 0.26f else 0.22f), primaryColor.copy(alpha = 0.14f))
-                ) else if (isExpressive) Brush.verticalGradient(
-                    listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
-                ) else Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
-            )
+            .background(rowBrush)
             .then(
-                if (isSelected) Modifier.border(1.5.dp, primaryColor, cardShape)
-                else if (isExpressive) Modifier.border(1.dp, textColor.copy(alpha = 0.055f), cardShape)
+                if (isSelected || visualStyle == LompeedVisualStyle.EXPRESSIVE ||
+                    visualStyle == LompeedVisualStyle.LIQUID_GLASS ||
+                    visualStyle == LompeedVisualStyle.IOS_15
+                ) Modifier.border(if (isSelected) 1.5.dp else 1.dp, rowBorder, cardShape)
                 else Modifier
             )
             .combinedClickable(
