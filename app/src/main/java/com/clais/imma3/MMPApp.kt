@@ -1820,6 +1820,7 @@ fun MMPApp(
                     primaryColor = primaryColor,
                     textColor = textColor,
                     surfaceColor = surfaceColor,
+                    visualStyle = themeConfig.visualStyle,
                     onDismiss = { showQueueSheet = false },
                     onSelectTrack = { playTrack(it); showQueueSheet = false },
                     onMoveTrack = { from, to ->
