@@ -45,6 +45,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import com.clais.imma3.data.local.*
 import com.clais.imma3.data.remote.*
 import com.clais.imma3.domain.*
@@ -70,6 +71,7 @@ import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 
+@OptIn(UnstableApi::class)
 @Composable
 fun MMPApp(
     onThemeLightChanged: (Boolean) -> Unit = {},
