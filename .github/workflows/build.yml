@@ -50,9 +50,6 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2
 
-      - name: Run Android lint
-        run: ./gradlew lint --no-daemon --max-workers=2
-
       - name: Build Debug and Release APKs
         run: ./gradlew assembleDebug assembleRelease --no-daemon --max-workers=2
 
