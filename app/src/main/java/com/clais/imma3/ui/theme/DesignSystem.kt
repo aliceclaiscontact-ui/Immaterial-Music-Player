@@ -92,14 +92,18 @@ fun Modifier.prismalDynamicGlassSurface(
                 density = density,
                 adaptiveLuminance = false
             ) {
-                colorControls(saturation = 1.65f, contrast = 1.04f)
+                // Keep the backdrop's natural colors. Strong saturation exaggerates
+                // every pixel behind the glass and creates dirty color bands.
+                colorControls(saturation = 1.04f, contrast = 1.015f)
             },
             onDrawSurface = {
+                // A restrained frosted veil keeps labels readable while preserving
+                // the soft optical depth seen on the Lyrics control.
                 drawRect(
-                    if (isLightMode) Color.White.copy(alpha = 0.16f)
-                    else surfaceColor.copy(alpha = 0.22f)
+                    if (isLightMode) Color.White.copy(alpha = 0.34f)
+                    else surfaceColor.copy(alpha = 0.42f)
                 )
-                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.035f else 0.07f))
+                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.025f else 0.045f))
             }
         )
         .border(
@@ -144,41 +148,25 @@ fun Modifier.liquidGlassSurface(
     isLightMode: Boolean,
     depth: Float = 1f
 ): Modifier {
-    val topTint = if (isLightMode) Color.White.copy(alpha = 0.66f) else Color(0xFFB9D9F5).copy(alpha = 0.20f)
-    val midTint = if (isLightMode) Color(0xFFEAF3FC).copy(alpha = 0.56f) else Color(0xFF243B56).copy(alpha = 0.54f)
-    val baseTint = if (isLightMode) Color(0xFFDCE8F4).copy(alpha = 0.72f) else Color(0xFF101B2A).copy(alpha = 0.78f)
+    val depthFactor = depth.coerceIn(0f, 1.5f) / 1.5f
+    val fill = if (isLightMode) {
+        Color.White.copy(alpha = 0.72f + depthFactor * 0.10f)
+    } else {
+        surfaceColor.copy(alpha = 0.86f + depthFactor * 0.08f)
+    }
     val rim = Brush.linearGradient(
         listOf(
-            Color.White.copy(alpha = if (isLightMode) 0.88f else 0.56f),
-            Color.White.copy(alpha = 0.10f),
-            primaryColor.copy(alpha = 0.34f),
-            Color.White.copy(alpha = 0.42f)
-        )
-    )
-    val depthFactor = depth.coerceIn(0f, 1.5f) / 1.5f
-    val innerGlow = Brush.radialGradient(
-        colors = listOf(
-            primaryColor.copy(alpha = if (isLightMode) 0.16f else 0.22f),
-            Color.Transparent
-        )
-    )
-    val specularSweep = Brush.linearGradient(
-        colorStops = arrayOf(
-            0.00f to Color.White.copy(alpha = if (isLightMode) 0.74f else 0.34f),
-            0.16f to Color.White.copy(alpha = if (isLightMode) 0.30f else 0.14f),
-            0.42f to Color.Transparent,
-            0.78f to primaryColor.copy(alpha = 0.045f + depthFactor * 0.07f),
-            1.00f to Color.White.copy(alpha = if (isLightMode) 0.16f else 0.10f)
+            Color.White.copy(alpha = if (isLightMode) 0.82f else 0.52f),
+            Color.White.copy(alpha = 0.12f),
+            primaryColor.copy(alpha = 0.20f + depthFactor * 0.08f),
+            Color.White.copy(alpha = if (isLightMode) 0.34f else 0.24f)
         )
     )
     return this
-        .shadow((9f + depth.coerceIn(0f, 1.5f) * 12f).dp, shape)
+        .shadow((5f + depthFactor * 7f).dp, shape)
         .clip(shape)
-        .background(Brush.verticalGradient(listOf(topTint, midTint, surfaceColor.copy(alpha = 0.20f), baseTint)), shape)
-        .background(innerGlow, shape)
-        .background(specularSweep, shape)
-        .border(1.2.dp, rim, shape)
-        .border(0.55.dp, Color.White.copy(alpha = if (isLightMode) 0.50f else 0.20f), shape)
+        .background(fill, shape)
+        .border(1.dp, rim, shape)
 }
 
 private data class NavDestination(
