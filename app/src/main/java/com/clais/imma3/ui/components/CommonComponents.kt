@@ -394,9 +394,22 @@ fun TrackListItem(
     onClick: () -> Unit
 ) {
     val isExpressive = visualStyle == LompeedVisualStyle.EXPRESSIVE
+    val selectedSurface by animateColorAsState(
+        targetValue = if (isSelected) primaryColor.copy(alpha = 0.25f) else surfaceColor.copy(alpha = 0.96f),
+        animationSpec = tween(190),
+        label = "track-row-selection-color"
+    )
+    val selectedScale by animateFloatAsState(
+        targetValue = if (isSelected && isExpressive) 1.008f else 1f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 620f),
+        label = "track-row-selection-scale"
+    )
     val rowBrush = when {
+        isSelected && isExpressive -> Brush.verticalGradient(
+            listOf(selectedSurface, selectedSurface.copy(alpha = 0.14f))
+        )
         isSelected -> Brush.verticalGradient(
-            listOf(primaryColor.copy(alpha = if (isExpressive) 0.26f else 0.22f), primaryColor.copy(alpha = 0.14f))
+            listOf(primaryColor.copy(alpha = 0.22f), primaryColor.copy(alpha = 0.14f))
         )
         visualStyle == LompeedVisualStyle.EXPRESSIVE -> Brush.verticalGradient(
             listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
@@ -419,6 +432,7 @@ fun TrackListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { scaleX = selectedScale; scaleY = selectedScale }
             .clip(cardShape)
             .background(rowBrush)
             .then(
