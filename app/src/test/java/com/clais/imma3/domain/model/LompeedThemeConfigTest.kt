@@ -85,7 +85,7 @@ class LompeedThemeConfigTest {
             "format":"lompeed-theme",
             "schemaVersion":2,
             "theme":{"name":"Broken","style":"EXPRESSIVE","mode":"DARK"},
-            "colors":{"primary":4284900966,"secondary":4284631410,"background":4279570968}
+            "colors":{"primary":4284960932,"secondary":4284636017,"background":4279505432}
         }"""
         assertNull(MMPThemeConfig.fromJson(incomplete))
     }
@@ -105,12 +105,12 @@ class LompeedThemeConfigTest {
         val invalidColor = """{
             "themeName":"Bad",
             "primaryHex":-1,
-            "secondaryHex":4284631410,
-            "bgHex":4279570968
+            "secondaryHex":4284636017,
+            "bgHex":4279505432
         }"""
         val invalidBlur = """{
             "themeName":"Bad",
-            "primaryHex":4284900966,
+            "primaryHex":4284960932,
             "secondaryHex":4284631410,
             "bgHex":4279570968,
             "blurIntensity":90
