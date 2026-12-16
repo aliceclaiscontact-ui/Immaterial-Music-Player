@@ -6,7 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.ExperimentalActivityApi
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -93,6 +94,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -230,6 +232,7 @@ fun QueueManagementSheet(
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var autoScrollDirection by remember { mutableIntStateOf(0) }
     val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.toPx() }
+    var backGestureProgress by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(draggingIndex, autoScrollDirection) {
         while (draggingIndex >= 0 && autoScrollDirection != 0) {
@@ -237,9 +240,34 @@ fun QueueManagementSheet(
             kotlinx.coroutines.delay(16)
         }
     }
-    BackHandler { onDismiss() }
+    PredictiveBackHandler {
+        progress ->
+        try {
+            progress.collect { event ->
+                backGestureProgress = event.progress.coerceIn(0f, 1f)
+            }
+            backGestureProgress = 1f
+            onDismiss()
+        } catch (cancelled: CancellationException) {
+            backGestureProgress = 0f
+        }
+    }
 
-    Box(Modifier.fillMaxSize().background(surfaceColor).clickable(onClick = {})) {
+    Box(
+        Modifier.fillMaxSize()
+            .graphicsLayer {
+                val progress = backGestureProgress.coerceIn(0f, 1f)
+                translationX = size.width * 0.82f * progress
+                val scale = 1f - 0.035f * progress
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                clip = true
+                shape = RoundedCornerShape(24.dp)
+            }
+            .background(surfaceColor)
+            .clickable(onClick = {})
+    ) {
         Column(
             Modifier.fillMaxSize()
                 .statusBarsPadding()
