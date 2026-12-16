@@ -38,7 +38,11 @@ data class LompeedThemeTokens(
             }
             val surface = when (config.visualStyle) {
                 LompeedVisualStyle.EXPRESSIVE -> if (isLightMode) Color(0xFFF0ECF4) else Color(0xFF211F26)
-                LompeedVisualStyle.LIQUID_GLASS -> if (isLightMode) Color(0xDDFBFDFF) else Color(0xCC243246)
+                LompeedVisualStyle.LIQUID_GLASS -> {
+                    val frostDensity = (0.44f + config.blurIntensity.coerceIn(0f, 32f) / 32f * 0.42f)
+                    if (isLightMode) Color.White.copy(alpha = frostDensity)
+                    else Color(0xFF243246).copy(alpha = frostDensity)
+                }
                 LompeedVisualStyle.MINIMALISM -> if (isLightMode) Color(0xFFF0F0F0) else Color(0xFF202020)
                 LompeedVisualStyle.IOS_15 -> if (isLightMode) Color(0xFFFFFFFF) else Color(0xFF1C1C1E)
             }

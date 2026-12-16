@@ -1146,6 +1146,9 @@ fun MMPApp(
         RoundedCornerShape(themeTokens.innerCornerRadiusDp.dp)
     }
     val neutralBackgroundHex = themeTokens.backgroundHex
+    val resolvedMotionDuration = (
+        themeConfig.motionDurationMs * themeConfig.motionScale.coerceIn(0f, 2f)
+    ).toInt().coerceIn(0, 1000)
     val effectivePrimaryHex = remember(
         themeConfig.themeMode,
         themeConfig.primaryHex,
@@ -1288,7 +1291,29 @@ fun MMPApp(
         )
     }
 
-    MaterialTheme(colorScheme = appColorScheme, shapes = expressiveShapes) {
+    val appTypography = remember(themeConfig.typographyScale) {
+        val base = Typography()
+        val scale = themeConfig.typographyScale.coerceIn(0.8f, 1.3f)
+        Typography(
+            displayLarge = base.displayLarge.copy(fontSize = base.displayLarge.fontSize * scale),
+            displayMedium = base.displayMedium.copy(fontSize = base.displayMedium.fontSize * scale),
+            displaySmall = base.displaySmall.copy(fontSize = base.displaySmall.fontSize * scale),
+            headlineLarge = base.headlineLarge.copy(fontSize = base.headlineLarge.fontSize * scale),
+            headlineMedium = base.headlineMedium.copy(fontSize = base.headlineMedium.fontSize * scale),
+            headlineSmall = base.headlineSmall.copy(fontSize = base.headlineSmall.fontSize * scale),
+            titleLarge = base.titleLarge.copy(fontSize = base.titleLarge.fontSize * scale),
+            titleMedium = base.titleMedium.copy(fontSize = base.titleMedium.fontSize * scale),
+            titleSmall = base.titleSmall.copy(fontSize = base.titleSmall.fontSize * scale),
+            bodyLarge = base.bodyLarge.copy(fontSize = base.bodyLarge.fontSize * scale),
+            bodyMedium = base.bodyMedium.copy(fontSize = base.bodyMedium.fontSize * scale),
+            bodySmall = base.bodySmall.copy(fontSize = base.bodySmall.fontSize * scale),
+            labelLarge = base.labelLarge.copy(fontSize = base.labelLarge.fontSize * scale),
+            labelMedium = base.labelMedium.copy(fontSize = base.labelMedium.fontSize * scale),
+            labelSmall = base.labelSmall.copy(fontSize = base.labelSmall.fontSize * scale)
+        )
+    }
+
+    MaterialTheme(colorScheme = appColorScheme, shapes = expressiveShapes, typography = appTypography) {
         Box(modifier = Modifier.fillMaxSize().background(bgColor)) {
             val hideDock = selectedBottomTab == 1 && (openedPlaylist != null || openedArtist != null || openedAlbum != null)
 
@@ -1298,7 +1323,7 @@ fun MMPApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(bottomStart = MMPShapeRadii.large, bottomEnd = MMPShapeRadii.large)),
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                    transitionSpec = { fadeIn(tween(resolvedMotionDuration)) togetherWith fadeOut(tween((resolvedMotionDuration * 0.72f).toInt())) },
                     label = ""
                 ) { tab ->
                     when (tab) {
@@ -1636,8 +1661,8 @@ fun MMPApp(
 
             AnimatedVisibility(
                 visible = showFullPlayerSheet && currentTrack != null,
-                enter = slideInVertically(initialOffsetY = { it }, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(250)),
-                exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(260)) + fadeOut(tween(200))
+                enter = slideInVertically(initialOffsetY = { it }, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(resolvedMotionDuration)),
+                exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(resolvedMotionDuration)) + fadeOut(tween((resolvedMotionDuration * 0.8f).toInt()))
             ) {
                 currentTrack?.let { activeTrack ->
                     val qIdx = currentQueue.indexOfFirst { it.id == activeTrack.id }

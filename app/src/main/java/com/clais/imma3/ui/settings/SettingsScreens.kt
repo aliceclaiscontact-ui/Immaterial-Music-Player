@@ -630,7 +630,7 @@ fun SettingsAndThemeEditor(
                                 ) {
                                     Text("Настройки стекла", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                     Text("Параметры используются для настройки глубины, преломляющих бликов и стеклянной поверхности.", color = textColor.copy(0.60f), fontSize = 12.sp)
-                                    Text("Мягкость поверхности", color = textColor, fontSize = 12.sp)
+                                    Text("Плотность матового слоя", color = textColor, fontSize = 12.sp)
                                     Slider(
                                         value = themeConfig.blurIntensity,
                                         onValueChange = { onThemeChange(themeConfig.copy(blurIntensity = it)) },
