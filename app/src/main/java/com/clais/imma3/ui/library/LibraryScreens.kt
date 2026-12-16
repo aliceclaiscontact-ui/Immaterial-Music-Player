@@ -845,7 +845,7 @@ fun LibraryScreen(
                             .clip(RoundedCornerShape(50.dp))
                             .background(
                                 when {
-                                    !selected -> Color.Transparent
+                                    !selected -> Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                                     visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.28f)))
                                     visualStyle == LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(textColor.copy(alpha = 0.10f), textColor.copy(alpha = 0.10f)))
                                     else -> Brush.verticalGradient(listOf(primaryColor, primaryColor.copy(alpha = 0.90f)))
