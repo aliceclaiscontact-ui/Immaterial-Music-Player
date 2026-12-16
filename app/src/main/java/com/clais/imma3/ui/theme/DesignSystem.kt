@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudQueue
@@ -31,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -160,6 +163,13 @@ private fun ExpandingNavigationDock(
                 animationSpec = tween(transitionDuration),
                 label = "lompeed-dock-content-$index"
             )
+            val interactionSource = remember(index) { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
+            val pressScale by animateFloatAsState(
+                targetValue = if (pressed) 0.965f else 1f,
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = 620f),
+                label = "lompeed-dock-press-$index"
+            )
             val iconScale by animateFloatAsState(
                 targetValue = if (selected) 1.08f else 1f,
                 animationSpec = spring(
@@ -170,6 +180,7 @@ private fun ExpandingNavigationDock(
             )
             Row(
                 modifier = Modifier.weight(weight).height(56.dp)
+                    .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
                     .shadow(if (selected) 5.dp else 0.dp, RoundedCornerShape(50.dp))
                     .clip(RoundedCornerShape(50.dp))
                     .background(
@@ -180,7 +191,12 @@ private fun ExpandingNavigationDock(
                             )
                         )
                     )
-                    .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab)
+                    .selectable(
+                        selected = selected,
+                        onClick = { onTabSelected(index) },
+                        role = Role.Tab,
+                        interactionSource = interactionSource
+                    )
                     .padding(horizontal = if (selected) 8.dp else 6.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
