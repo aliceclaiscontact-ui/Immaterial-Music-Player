@@ -74,7 +74,7 @@ dependencies {
     implementation("androidx.media:media:1.7.0")
 
     // Prismal records a live Compose backdrop and applies real AGSL lens refraction on API 33+.
-    implementation("com.github.styropyr0.PrismalAGSL:Prismal:v1.0.6")
+    implementation("com.github.styropyr0:Prismal:1.0.6")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
