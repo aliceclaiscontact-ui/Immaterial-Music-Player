@@ -1170,12 +1170,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     DropdownMenu(
                         expanded = showLyricsMenu,
                         onDismissRequest = { showLyricsMenu = false },
-                        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                            Modifier.liquidGlassSurface(
-                                shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
-                                primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.76f
-                            )
-                        } else Modifier.background(surfaceColor)
+                        modifier = Modifier.background(surfaceColor)
                     ) {
                         DropdownMenuItem(
                             text = { Text("Лупер по тексту", color = Color.White, fontWeight = FontWeight.Medium) },
