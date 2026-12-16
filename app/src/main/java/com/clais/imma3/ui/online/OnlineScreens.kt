@@ -131,9 +131,17 @@ fun YouTubeMusicScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(resultShape)
-                                .background(surfaceColor)
-                                .border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape)
+                                .then(
+                                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                        Modifier.liquidGlassSurface(
+                                            shape = resultShape, surfaceColor = surfaceColor,
+                                            primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
+                                        )
+                                    } else {
+                                        Modifier.clip(resultShape).background(surfaceColor)
+                                            .border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape)
+                                    }
+                                )
                                 .clickable { onPlayYtTrack(ytTrack, searchResults) }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -315,7 +323,13 @@ fun SoundCloudScreen(
             items(currentPlTracks, key = { it.id }) { scTrack ->
                 val isLiked = likedScTracks.any { kotlin.math.abs(it.id) == kotlin.math.abs(scTrack.id) }
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(resultShape).background(surfaceColor).border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape).clickable { onPlaySoundCloudTrack(scTrack, currentPlTracks) }.padding(12.dp),
+                    modifier = Modifier.fillMaxWidth().then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+                            shape = resultShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+                            isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
+                        ) else Modifier.clip(resultShape).background(surfaceColor)
+                            .border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape)
+                    ).clickable { onPlaySoundCloudTrack(scTrack, currentPlTracks) }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val dummyTrack = remember(scTrack) {
