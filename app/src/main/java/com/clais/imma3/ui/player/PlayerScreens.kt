@@ -1525,6 +1525,7 @@ fun CurvedSleepTimerDialog(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     onDismiss: () -> Unit,
     onApplyTimer: (Int, Boolean) -> Unit
 ) {
@@ -1533,8 +1534,12 @@ fun CurvedSleepTimerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+            shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+            isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
+        ) else Modifier,
         shape = cardShape,
-        containerColor = surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
         title = { Text("Таймер сна", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
