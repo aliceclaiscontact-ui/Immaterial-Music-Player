@@ -1635,7 +1635,7 @@ fun MMPApp(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .padding(horizontal = 12.dp, vertical = 14.dp)
                     .then(if (hideDock) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
