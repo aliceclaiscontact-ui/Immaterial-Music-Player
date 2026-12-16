@@ -684,14 +684,20 @@ fun CreateMenuSheet(cardShape: Shape, expressiveShape: Shape, primaryColor: Colo
 }
 
 @Composable
-fun CreatePlaylistDetailsDialog(cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color, selectedCoverUri: String?, onPickCoverClick: () -> Unit, onDismiss: () -> Unit, onCreate: (String, String, String?) -> Unit) {
+fun CreatePlaylistDetailsDialog(cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color, visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE, selectedCoverUri: String?, onPickCoverClick: () -> Unit, onDismiss: () -> Unit, onCreate: (String, String, String?) -> Unit) {
     var name by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
     val context = LocalContext.current
     val coverBitmap = run { if (selectedCoverUri != null) { try { context.contentResolver.openInputStream(Uri.parse(selectedCoverUri))?.use { BitmapFactory.decodeStream(it) } } catch (_: Exception) { null } } else null }
 
     AlertDialog(
-        onDismissRequest = onDismiss, shape = cardShape, containerColor = surfaceColor,
+        onDismissRequest = onDismiss,
+        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+            shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+            isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
+        ) else Modifier,
+        shape = cardShape,
+        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
         title = { Text("Новый плейлист", color = textColor, fontWeight = FontWeight.Black) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
