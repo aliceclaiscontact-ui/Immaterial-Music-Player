@@ -107,9 +107,10 @@ fun SettingsCategoryItem(
     textColor: Color,
     primaryColor: Color,
     onClick: () -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    shape: Shape = RoundedCornerShape(16.dp)
 ) {
-    val itemShape = RoundedCornerShape(16.dp)
+    val itemShape = shape
     val itemSurface = if (textColor.luminance() > 0.5f) Color(0xFF222A2D) else Color(0xFFE6ECEA)
     if (compact) {
         Row(
@@ -223,30 +224,30 @@ fun SettingsAndThemeEditor(
                 ) {
                     item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true, shape = expressiveShape)
                     }
                     item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.ColorLens, stringResource(R.string.settings_interface_themes), stringResource(R.string.settings_colors_appearance), textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.ColorLens, stringResource(R.string.settings_interface_themes), stringResource(R.string.settings_colors_appearance), textColor, primaryColor, { activeSettingsMenu = "UI" }, compact = true, shape = expressiveShape)
                     }
                     item { Text(stringResource(R.string.settings_section_playback), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_sound_equalizer), stringResource(R.string.settings_fade_eq_bass), textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_sound_equalizer), stringResource(R.string.settings_fade_eq_bass), textColor, primaryColor, { activeSettingsMenu = "SOUND" }, compact = true, shape = expressiveShape)
                     }
                     item {
-                        SettingsCategoryItem(Icons.Filled.Animation, stringResource(R.string.settings_animations), stringResource(R.string.settings_wave_progress_text_focus), textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.Animation, stringResource(R.string.settings_animations), stringResource(R.string.settings_wave_progress_text_focus), textColor, primaryColor, { activeSettingsMenu = "ANIMATIONS" }, compact = true, shape = expressiveShape)
                     }
                     item { Text("СТАТИСТИКА", color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.BarChart, "Статистика прослушиваний", "Время, любимые артисты и активные дни", textColor, primaryColor, { activeSettingsMenu = "STATISTICS" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.BarChart, "Статистика прослушиваний", "Время, любимые артисты и активные дни", textColor, primaryColor, { activeSettingsMenu = "STATISTICS" }, compact = true, shape = expressiveShape)
                     }
                     item { Text(stringResource(R.string.settings_section_library), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.FolderSpecial, stringResource(R.string.settings_library_folders), stringResource(R.string.settings_music_folders_filter), textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true)
+                        SettingsCategoryItem(Icons.Filled.FolderSpecial, stringResource(R.string.settings_library_folders), stringResource(R.string.settings_music_folders_filter), textColor, primaryColor, { activeSettingsMenu = "LIBRARY" }, compact = true, shape = expressiveShape)
                     }
                     if (!isBatteryIgnored) {
                         item {
-                            SettingsCategoryItem(Icons.Filled.BatteryChargingFull, stringResource(R.string.settings_background_operation), stringResource(R.string.settings_background_stability), textColor, primaryColor, { onRequestBatteryIgnore() }, compact = true)
+                            SettingsCategoryItem(Icons.Filled.BatteryChargingFull, stringResource(R.string.settings_background_operation), stringResource(R.string.settings_background_stability), textColor, primaryColor, { onRequestBatteryIgnore() }, compact = true, shape = expressiveShape)
                         }
                     }
                 }
