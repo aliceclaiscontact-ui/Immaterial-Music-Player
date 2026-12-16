@@ -33,6 +33,12 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import com.styropyr0.prismal.PrismalBackdrop
+import com.styropyr0.prismal.drawPrismalGlass
+import com.styropyr0.prismal.prismalGlassEffects
+import com.styropyr0.prismal.shapes.PrismalRoundedRectangle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,9 +53,67 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.domain.model.LompeedVisualStyle
+
+
+/** Live backdrop shared by floating glass controls. */
+val LocalLompeedGlassBackdrop = staticCompositionLocalOf<PrismalBackdrop?> { null }
+
+/**
+ * AGSL-backed liquid glass for floating surfaces. On Android 13+ Prismal samples
+ * the live screen layer and refracts it with an edge lens and chromatic dispersion.
+ * Older Android versions automatically fall back to blur/frost.
+ */
+@Composable
+fun Modifier.prismalDynamicGlassSurface(
+    shape: androidx.compose.ui.graphics.Shape,
+    cornerRadius: Dp,
+    surfaceColor: Color,
+    primaryColor: Color,
+    isLightMode: Boolean,
+    depth: Float = 1f
+): Modifier {
+    val backdrop = LocalLompeedGlassBackdrop.current
+    if (backdrop == null) {
+        return liquidGlassSurface(shape, surfaceColor, primaryColor, isLightMode, depth)
+    }
+    val density = LocalDensity.current
+    return this
+        .shadow((9f + depth.coerceIn(0f, 1.5f) * 12f).dp, shape)
+        .clip(shape)
+        .drawPrismalGlass(
+            backdrop = backdrop,
+            shape = { PrismalRoundedRectangle(cornerRadius) },
+            effects = prismalGlassEffects(
+                density = density,
+                adaptiveLuminance = false
+            ) {
+                colorControls(saturation = 1.65f, contrast = 1.04f)
+            },
+            onDrawSurface = {
+                drawRect(
+                    if (isLightMode) Color.White.copy(alpha = 0.16f)
+                    else surfaceColor.copy(alpha = 0.22f)
+                )
+                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.035f else 0.07f))
+            }
+        )
+        .border(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isLightMode) 0.82f else 0.48f),
+                    Color.White.copy(alpha = 0.10f),
+                    primaryColor.copy(alpha = 0.30f),
+                    Color.White.copy(alpha = 0.36f)
+                )
+            ),
+            shape
+        )
+}
 
 object Material3ExpressivePalette {
     const val Accent: Long = 0xFF6750A4L
@@ -319,8 +383,9 @@ private fun LiquidGlassNavigationDock(
 
     Row(
         modifier = Modifier.fillMaxWidth()
-            .liquidGlassSurface(
+            .prismalDynamicGlassSurface(
                 shape = shape,
+                cornerRadius = 28.dp,
                 surfaceColor = glassBottom,
                 primaryColor = primaryColor,
                 isLightMode = isLightMode,
