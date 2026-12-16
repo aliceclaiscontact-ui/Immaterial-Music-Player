@@ -1716,6 +1716,7 @@ fun MMPApp(
                         bgColor = bgColor,
                         textColor = textColor,
                         surfaceColor = surfaceColor,
+                        visualStyle = themeConfig.visualStyle,
                         onDismiss = { showFullPlayerSheet = false },
                         onAddToPlaylistClick = {
                             if (activeTrack.folderName == "SoundCloud" || activeTrack.folderName == "YouTube Music") onlineLibraryViewModel.saveTrackIfMissing(activeTrack)
