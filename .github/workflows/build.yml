@@ -1,4 +1,4 @@
-name: Build MMP Release APK
+name: Build Lompeed APK
 
 on:
   push:
@@ -47,8 +47,8 @@ jobs:
             echo "Release signing secrets are incomplete; using the CI debug key for this test build."
           fi
 
-      - name: Build Release APK
-        run: ./gradlew assembleRelease --no-daemon --max-workers=2
+      - name: Run unit tests, lint and build APKs
+        run: ./gradlew testDebugUnitTest lint assembleDebug assembleRelease --no-daemon --max-workers=2
 
       - name: Verify Release APK
         run: test -s app/build/outputs/apk/release/app-release.apk
@@ -56,7 +56,7 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: MMP-Release-APK
+          name: Lompeed-Release-APK
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30

@@ -1,28 +1,47 @@
 package com.clais.imma3.ui.theme
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.clais.imma3.domain.model.LompeedVisualStyle
 
 object Material3ExpressivePalette {
     const val Accent: Long = 0xFF6750A4L
@@ -40,6 +59,11 @@ object MMPShapeRadii {
     val large = 24.dp
 }
 
+private data class NavDestination(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val label: String
+)
+
 @Composable
 fun ExpressiveNavigationBar(
     selectedTab: Int,
@@ -47,43 +71,250 @@ fun ExpressiveNavigationBar(
     textColor: Color,
     surfaceColor: Color,
     isLightMode: Boolean,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
+    glassBend: Float = 0.18f,
+    glassDepth: Float = 0.22f,
+    glassDispersion: Float = 0.035f,
+    rimShine: Float = 0.55f,
     onTabSelected: (Int) -> Unit
 ) {
     val destinations = listOf(
-        Icons.Filled.Home to "Главная",
-        Icons.Filled.LibraryMusic to "Медиатека",
-        Icons.Filled.CloudQueue to "Стриминг",
-        Icons.Filled.Settings to "Настройки"
+        NavDestination(Icons.Filled.Home, "Главная"),
+        NavDestination(Icons.Filled.LibraryMusic, "Медиатека"),
+        NavDestination(Icons.Filled.CloudQueue, "Стриминг"),
+        NavDestination(Icons.Filled.Settings, "Настройки")
     )
 
-    // Match the compact 48dp icon-only category selector in Media Library.
+    when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> ExpandingNavigationDock(
+            destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
+        )
+        LompeedVisualStyle.LIQUID_GLASS -> LiquidGlassNavigationDock(
+            destinations, selectedTab, primaryColor, textColor, surfaceColor,
+            isLightMode, glassBend, glassDepth, glassDispersion, rimShine, onTabSelected
+        )
+        LompeedVisualStyle.MINIMALISM -> MinimalNavigationDock(
+            destinations, selectedTab, primaryColor, textColor, onTabSelected
+        )
+        LompeedVisualStyle.IOS_15 -> IOS15NavigationBar(
+            destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
+        )
+    }
+}
+
+@Composable
+private fun ExpandingNavigationDock(
+    destinations: List<NavDestination>,
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    onTabSelected: (Int) -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(50.dp))
-            .background(surfaceColor.copy(alpha = 0.72f))
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+            .background(surfaceColor.copy(alpha = 0.88f))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
-            Box(
-                modifier = Modifier.weight(1f)
+            val weight by animateFloatAsState(
+                targetValue = if (selected) 1.62f else 1f,
+                animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                label = "lompeed-dock-weight-$index"
+            )
+            val contentColor = if (selected) contentOn(primaryColor) else textColor
+            Row(
+                modifier = Modifier.weight(weight).height(56.dp)
                     .clip(RoundedCornerShape(50.dp))
                     .background(if (selected) primaryColor else Color.Transparent)
                     .clickable { onTabSelected(index) }
-                    .padding(horizontal = 2.dp, vertical = 10.dp),
+                    .padding(horizontal = if (selected) 14.dp else 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    destination.icon,
+                    contentDescription = destination.label,
+                    tint = contentColor,
+                    modifier = Modifier.size(22.dp)
+                )
+                AnimatedVisibility(
+                    visible = selected,
+                    enter = fadeIn(tween(130)) + slideInHorizontally(tween(180)) { it / 5 },
+                    exit = fadeOut(tween(90)) + slideOutHorizontally(tween(100)) { it / 5 }
+                ) {
+                    Text(
+                        destination.label,
+                        color = contentColor,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiquidGlassNavigationDock(
+    destinations: List<NavDestination>,
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    isLightMode: Boolean,
+    glassBend: Float,
+    glassDepth: Float,
+    glassDispersion: Float,
+    rimShine: Float,
+    onTabSelected: (Int) -> Unit
+) {
+    val shape = RoundedCornerShape(50.dp)
+    val glassTop = if (isLightMode) Color.White.copy(alpha = 0.78f) else Color(0xFF344154).copy(alpha = 0.82f)
+    val glassBottom = if (isLightMode) Color(0xFFDDE7F2).copy(alpha = 0.70f) else Color(0xFF111A28).copy(alpha = 0.88f)
+    val rim = (0.12f + rimShine.coerceIn(0f, 1f) * 0.36f).coerceIn(0.12f, 0.48f)
+    val dispersion = glassDispersion.coerceIn(0f, 0.2f)
+    val gloss = Brush.linearGradient(
+        listOf(
+            Color.White.copy(alpha = rim),
+            primaryColor.copy(alpha = dispersion + glassBend.coerceIn(0f, 1f) * 0.12f),
+            Color(0xFFB9E8FF).copy(alpha = dispersion + 0.06f),
+            Color.White.copy(alpha = rim * 0.36f)
+        )
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .shadow((7f + glassDepth.coerceIn(0f, 1f) * 14f).dp, shape)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(glassTop, surfaceColor.copy(alpha = 0.48f), glassBottom)))
+            .border(1.dp, gloss, shape)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            val selected = selectedTab == index
+            val itemWeight by animateFloatAsState(
+                if (selected) 1.5f else 1f,
+                spring(dampingRatio = 0.86f, stiffness = 440f),
+                label = "glass-dock-weight-$index"
+            )
+            val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.84f)
+            Row(
+                modifier = Modifier.weight(itemWeight).height(54.dp)
+                    .clip(RoundedCornerShape(50.dp))
+                    .background(
+                        if (selected) Brush.verticalGradient(
+                            listOf(primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.24f))
+                        ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                    )
+                    .border(if (selected) 1.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.30f) else Color.Transparent, RoundedCornerShape(50.dp))
+                    .clickable { onTabSelected(index) }
+                    .padding(horizontal = if (selected) 12.dp else 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(destination.icon, destination.label, tint = tint, modifier = Modifier.size(22.dp))
+                AnimatedVisibility(
+                    visible = selected,
+                    enter = fadeIn(tween(150)) + slideInHorizontally(tween(190)) { it / 5 },
+                    exit = fadeOut(tween(90)) + slideOutHorizontally(tween(100)) { it / 5 }
+                ) {
+                    Text(destination.label, color = tint, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MinimalNavigationDock(
+    destinations: List<NavDestination>,
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    onTabSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            val selected = selectedTab == index
+            val scale by animateFloatAsState(
+                if (selected) 1.08f else 1f,
+                spring(dampingRatio = 0.78f, stiffness = 600f),
+                label = "minimal-nav-scale-$index"
+            )
+            Box(
+                modifier = Modifier.weight(1f).height(48.dp)
+                    .clickable { onTabSelected(index) },
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.material3.Icon(
-                    imageVector = destination.first,
-                    contentDescription = destination.second,
-                    tint = if (selected) {
-                        if (primaryColor.luminance() > 0.45f) Color.Black else Color.White
-                    } else textColor,
-                    modifier = Modifier.size(22.dp)
+                androidx.compose.foundation.layout.Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Icon(
+                        destination.icon,
+                        contentDescription = destination.label,
+                        tint = if (selected) primaryColor else textColor.copy(alpha = 0.60f),
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Box(Modifier.width(if (selected) 16.dp else 4.dp).height(3.dp)
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(if (selected) primaryColor else Color.Transparent))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IOS15NavigationBar(
+    destinations: List<NavDestination>,
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    onTabSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(62.dp)
+            .background(surfaceColor),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            val selected = selectedTab == index
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier.weight(1f).clickable { onTabSelected(index) }.padding(vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Icon(
+                    destination.icon,
+                    contentDescription = destination.label,
+                    tint = if (selected) primaryColor else textColor.copy(alpha = 0.58f),
+                    modifier = Modifier.size(23.dp)
+                )
+                Text(
+                    destination.label,
+                    color = if (selected) primaryColor else textColor.copy(alpha = 0.58f),
+                    fontSize = 10.sp,
+                    maxLines = 1
                 )
             }
         }
     }
 }
+
+private fun contentOn(color: Color): Color =
+    if (color.luminance() > 0.45f) Color.Black else Color.White

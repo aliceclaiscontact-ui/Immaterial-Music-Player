@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Imma3</string>
+    <string name="app_name">Lompeed</string>
     <plurals name="track_count">
         <item quantity="one">%d трек</item>
         <item quantity="few">%d трека</item>
@@ -36,8 +36,9 @@
     <string name="settings_skip_short_audio">Пропускать короткие аудио</string>
     <string name="settings_short_audio_filter_description">Исключает голосовые сообщения, рингтоны и короткие сэмплы</string>
     <string name="settings_disable_folders_hint">Отключи папки, которые не нужно показывать в плеере:</string>
-    <string name="settings_customize_immaterial">Настрой внешний вид Immaterial</string>
+    <string name="settings_customize_immaterial">Настрой внешний вид Lompeed</string>
     <string name="settings_color">Цвет</string>
+    <string name="settings_style">Стиль</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_color_scheme">Цветовая схема</string>
     <string name="settings_theme_mode_accent_description">Режим оформления и акцентный цвет</string>
@@ -63,7 +64,7 @@
     <string name="settings_progress_wave">Волна прогресс-бара</string>
     <string name="settings_progress_wave_description">Живая волна при воспроизведении и прямая линия на паузе</string>
     <string name="settings_lyrics_text_effect">Эффект текста песни</string>
-    <string name="onboarding_welcome">Добро пожаловать в Imma3</string>
+    <string name="onboarding_welcome">Добро пожаловать в Lompeed</string>
     <string name="onboarding_gestures_controls">Жесты и управление</string>
     <string name="onboarding_choose_streaming">Выбери источник стриминга</string>
     <string name="onboarding_change_provider_later">Платформу всегда можно сменить в Настройках</string>

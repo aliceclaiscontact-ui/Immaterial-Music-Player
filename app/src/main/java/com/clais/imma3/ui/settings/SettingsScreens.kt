@@ -201,9 +201,9 @@ fun SettingsAndThemeEditor(
     )
 
     var showCustomColorPicker by remember { mutableStateOf(false) }
-    var customRed by remember { mutableFloatStateOf(((themeConfig.primaryHex shr 16) and 0xFF).toFloat()) }
-    var customGreen by remember { mutableFloatStateOf(((themeConfig.primaryHex shr 8) and 0xFF).toFloat()) }
-    var customBlue by remember { mutableFloatStateOf((themeConfig.primaryHex and 0xFF).toFloat()) }
+    var customRed by remember(themeConfig.primaryHex) { mutableFloatStateOf(((themeConfig.primaryHex shr 16) and 0xFF).toFloat()) }
+    var customGreen by remember(themeConfig.primaryHex) { mutableFloatStateOf(((themeConfig.primaryHex shr 8) and 0xFF).toFloat()) }
+    var customBlue by remember(themeConfig.primaryHex) { mutableFloatStateOf((themeConfig.primaryHex and 0xFF).toFloat()) }
 
     val foldersMap = remember(allRawTracks) { allRawTracks.groupBy { it.folderPath } }
 
@@ -457,7 +457,7 @@ fun SettingsAndThemeEditor(
                                 .padding(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            listOf(stringResource(R.string.settings_color), stringResource(R.string.settings_theme)).forEachIndexed { index, label ->
+                            listOf(stringResource(R.string.settings_color), stringResource(R.string.settings_style), stringResource(R.string.settings_theme_transfer)).forEachIndexed { index, label ->
                                 val selected = selectedAppearanceTab == index
                                 Box(
                                     Modifier.weight(1f)
@@ -577,6 +577,86 @@ fun SettingsAndThemeEditor(
                             }
                         }
                     }
+                    } else if (selectedAppearanceTab == 1) {
+                        item {
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(surfaceColor)
+                                    .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text("Стиль интерфейса", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "Стиль меняет навигацию, формы, поверхности и визуальный язык всего приложения.",
+                                    color = textColor.copy(0.62f),
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                )
+                                LompeedVisualStyle.entries.forEach { style ->
+                                    val selected = themeConfig.visualStyle == style
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(if (selected) primaryColor.copy(0.14f) else textColor.copy(0.035f))
+                                            .border(
+                                                if (selected) 1.5.dp else 1.dp,
+                                                if (selected) primaryColor else textColor.copy(0.08f),
+                                                RoundedCornerShape(16.dp)
+                                            )
+                                            .clickable { onThemeChange(themeConfig.copy(visualStyle = style)) }
+                                            .padding(13.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(style.title, color = if (selected) primaryColor else textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                            Text(style.description, color = textColor.copy(0.62f), fontSize = 11.sp, lineHeight = 15.sp)
+                                        }
+                                        if (selected) Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(21.dp))
+                                    }
+                                }
+                            }
+                        }
+                        if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            item {
+                                Column(
+                                    Modifier.fillMaxWidth()
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(surfaceColor)
+                                        .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                                        .padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text("Настройки стекла", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Параметры используются для настройки глубины, преломляющих бликов и стеклянной поверхности.", color = textColor.copy(0.60f), fontSize = 12.sp)
+                                    Text("Мягкость поверхности", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.blurIntensity,
+                                        onValueChange = { onThemeChange(themeConfig.copy(blurIntensity = it)) },
+                                        valueRange = 0f..32f
+                                    )
+                                    Text("Изгиб блика", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.glassBend,
+                                        onValueChange = { onThemeChange(themeConfig.copy(glassBend = it)) },
+                                        valueRange = 0f..1f
+                                    )
+                                    Text("Глубина стекла", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.glassDepth,
+                                        onValueChange = { onThemeChange(themeConfig.copy(glassDepth = it)) },
+                                        valueRange = 0f..1f
+                                    )
+                                    Text("Блики по краям", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.rimShine,
+                                        onValueChange = { onThemeChange(themeConfig.copy(rimShine = it)) },
+                                        valueRange = 0f..1f
+                                    )
+                                }
+                            }
+                        }
                     } else {
                         item {
                             Column(

@@ -1,0 +1,77 @@
+package com.clais.imma3.domain.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LompeedThemeConfigTest {
+    @Test
+    fun defaultStyleIsExpressive() {
+        assertEquals(LompeedVisualStyle.EXPRESSIVE, MMPThemeConfig().visualStyle)
+    }
+
+    @Test
+    fun everyVisualStyleIsAvailable() {
+        assertEquals(
+            listOf("EXPRESSIVE", "LIQUID_GLASS", "MINIMALISM", "IOS_15"),
+            LompeedVisualStyle.entries.map { it.name }
+        )
+    }
+
+    @Test
+    fun versionedThemeRoundTrips() {
+        val original = MMPThemeConfig(
+            themeName = "Glass test",
+            primaryHex = 0xFF54D9E6,
+            secondaryHex = 0xFF7188A8,
+            bgHex = 0xFF0C1420,
+            visualStyle = LompeedVisualStyle.LIQUID_GLASS,
+            blurIntensity = 24f,
+            glassBend = 0.42f,
+            glassDepth = 0.7f,
+            glassDispersion = 0.08f,
+            glassZoom = 1.06f,
+            rimShine = 0.8f,
+            motionScale = 0.9f,
+            motionDurationMs = 280
+        )
+
+        val restored = MMPThemeConfig.fromJson(original.toJson())
+        assertNotNull(restored)
+        assertEquals(original.visualStyle, restored!!.visualStyle)
+        assertEquals(original.primaryHex, restored.primaryHex)
+        assertEquals(original.bgHex, restored.bgHex)
+        assertEquals(original.blurIntensity, restored.blurIntensity)
+        assertEquals(original.glassBend, restored.glassBend)
+        assertEquals(original.glassDepth, restored.glassDepth)
+        assertEquals(original.motionDurationMs, restored.motionDurationMs)
+    }
+
+    @Test
+    fun legacyThemeStillImports() {
+        val legacy = """
+            {
+              "themeName": "Ocean",
+              "primaryHex": 4284661976,
+              "secondaryHex": 4284741848,
+              "bgHex": 4279571738,
+              "themeMode": "LIGHT",
+              "blurIntensity": 12.0
+            }
+        """.trimIndent()
+
+        val restored = MMPThemeConfig.fromJson(legacy)
+        assertNotNull(restored)
+        assertEquals("Ocean", restored!!.themeName)
+        assertEquals(ThemeMode.LIGHT, restored.themeMode)
+        assertEquals(LompeedVisualStyle.EXPRESSIVE, restored.visualStyle)
+        assertEquals(12f, restored.blurIntensity)
+    }
+
+    @Test
+    fun emptyOrUnknownThemeIsRejected() {
+        assertNull(MMPThemeConfig.fromJson("{}"))
+        assertNull(MMPThemeConfig.fromJson("""{"format":"not-lompeed","schemaVersion":2}"""))
+    }
+}

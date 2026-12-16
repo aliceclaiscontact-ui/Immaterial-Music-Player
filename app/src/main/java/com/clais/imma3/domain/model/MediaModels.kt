@@ -28,42 +28,146 @@ enum class ThemeMode(val label: String) {
     ADAPTIVE_LIGHT("Adaptive Светлая")
 }
 
+enum class LompeedVisualStyle(
+    val title: String,
+    val description: String
+) {
+    EXPRESSIVE("Expressive", "Material 3 Expressive: живые формы и расширяющаяся навигация"),
+    LIQUID_GLASS("Liquid Glass", "Полупрозрачные поверхности, световые грани и многослойное стекло"),
+    MINIMALISM("Minimalism", "Минимум декора, чистая типографика и спокойные поверхности"),
+    IOS_15("iOS 15", "Классическая эстетика iOS 15 с группированными карточками")
+}
+
 data class MMPThemeConfig(
-    val themeName: String = "Material 3 Expressive",
+    val themeName: String = "Lompeed Expressive",
     val primaryHex: Long = 0xFF6750A4,
     val secondaryHex: Long = 0xFF625B71,
     val bgHex: Long = 0xFF141218,
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val blurIntensity: Float = 18f
+    val blurIntensity: Float = 18f,
+    val visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
+    val cornerRadiusDp: Float = 24f,
+    val glassBend: Float = 0.18f,
+    val glassDepth: Float = 0.22f,
+    val glassDispersion: Float = 0.035f,
+    val glassZoom: Float = 1.025f,
+    val rimShine: Float = 0.55f,
+    val motionScale: Float = 1f,
+    val motionDurationMs: Int = 220
 ) {
     fun toJson(): String {
-        val json = JSONObject()
-        json.put("themeName", themeName)
-        json.put("primaryHex", primaryHex)
-        json.put("secondaryHex", secondaryHex)
-        json.put("bgHex", bgHex)
-        json.put("themeMode", themeMode.name)
-        json.put("blurIntensity", blurIntensity.toDouble())
-        return json.toString(4)
+        return JSONObject().apply {
+            put("format", THEME_FORMAT)
+            put("schemaVersion", SCHEMA_VERSION)
+            put("theme", JSONObject().apply {
+                put("name", themeName)
+                put("style", visualStyle.name)
+                put("mode", themeMode.name)
+            })
+            put("colors", JSONObject().apply {
+                put("primary", primaryHex)
+                put("secondary", secondaryHex)
+                put("background", bgHex)
+            })
+            put("shapes", JSONObject().apply {
+                put("cornerRadiusDp", cornerRadiusDp.toDouble())
+            })
+            put("effects", JSONObject().apply {
+                put("blurIntensity", blurIntensity.toDouble())
+                put("glassBend", glassBend.toDouble())
+                put("glassDepth", glassDepth.toDouble())
+                put("glassDispersion", glassDispersion.toDouble())
+                put("glassZoom", glassZoom.toDouble())
+                put("rimShine", rimShine.toDouble())
+            })
+            put("navigation", JSONObject().apply {
+                put("variant", visualStyle.name)
+                put("expandSelected", visualStyle == LompeedVisualStyle.EXPRESSIVE)
+                put("durationMs", motionDurationMs)
+            })
+            put("motion", JSONObject().apply {
+                put("scale", motionScale.toDouble())
+                put("durationMs", motionDurationMs)
+            })
+        }.toString(4)
     }
 
     companion object {
+        const val THEME_FORMAT = "lompeed-theme"
+        const val SCHEMA_VERSION = 2
+
         fun fromJson(jsonString: String): MMPThemeConfig? {
             return try {
-                val json = JSONObject(jsonString)
-                val modeName = json.optString("themeMode", "DARK")
-                val mode = ThemeMode.entries.find { it.name == modeName } ?: ThemeMode.DARK
+                val root = JSONObject(jsonString)
+                if (root.length() == 0) return null
+
+                if (root.optString("format") == THEME_FORMAT) {
+                    if (root.optInt("schemaVersion", -1) != SCHEMA_VERSION) return null
+                    val theme = root.optJSONObject("theme") ?: return null
+                    val colors = root.optJSONObject("colors") ?: return null
+                    if (!theme.has("name") || !theme.has("style") || !theme.has("mode") ||
+                        !colors.has("primary") || !colors.has("secondary") || !colors.has("background")
+                    ) return null
+
+                    val styleName = theme.optString("style")
+                    val style = LompeedVisualStyle.entries.firstOrNull { it.name == styleName } ?: return null
+                    val modeName = theme.optString("mode")
+                    val mode = ThemeMode.entries.firstOrNull { it.name == modeName } ?: return null
+                    val shapes = root.optJSONObject("shapes") ?: JSONObject()
+                    val effects = root.optJSONObject("effects") ?: JSONObject()
+                    val motion = root.optJSONObject("motion") ?: JSONObject()
+
+                    return MMPThemeConfig(
+                        themeName = theme.optString("name", "Lompeed"),
+                        primaryHex = colors.optLong("primary"),
+                        secondaryHex = colors.optLong("secondary"),
+                        bgHex = colors.optLong("background"),
+                        themeMode = mode,
+                        visualStyle = style,
+                        cornerRadiusDp = effectsafe(shapes, "cornerRadiusDp", 24f, 8f, 36f),
+                        blurIntensity = effectsafe(effects, "blurIntensity", 18f, 0f, 32f),
+                        glassBend = effectsafe(effects, "glassBend", 0.18f, 0f, 1f),
+                        glassDepth = effectsafe(effects, "glassDepth", 0.22f, 0f, 1f),
+                        glassDispersion = effectsafe(effects, "glassDispersion", 0.035f, 0f, 0.2f),
+                        glassZoom = effectsafe(effects, "glassZoom", 1.025f, 1f, 1.2f),
+                        rimShine = effectsafe(effects, "rimShine", 0.55f, 0f, 1f),
+                        motionScale = effectsafe(motion, "scale", 1f, 0f, 2f),
+                        motionDurationMs = motion.optInt("durationMs", 220).coerceIn(0, 1000)
+                    )
+                }
+
+                // Legacy .mmpui files (and saved_theme_v3 preferences) remain importable.
+                val requiredLegacyFields = listOf("themeName", "primaryHex", "secondaryHex", "bgHex")
+                if (!requiredLegacyFields.all(root::has)) return null
+                val styleName = root.optString("visualStyle", LompeedVisualStyle.EXPRESSIVE.name)
+                val style = LompeedVisualStyle.entries.firstOrNull { it.name == styleName }
+                    ?: LompeedVisualStyle.EXPRESSIVE
+                val modeName = root.optString("themeMode", ThemeMode.DARK.name)
+                val mode = ThemeMode.entries.firstOrNull { it.name == modeName } ?: ThemeMode.DARK
+
                 MMPThemeConfig(
-                    themeName = json.optString("themeName", "Material 3 Expressive"),
-                    primaryHex = json.optLong("primaryHex", 0xFF6750A4),
-                    secondaryHex = json.optLong("secondaryHex", 0xFF625B71),
-                    bgHex = json.optLong("bgHex", 0xFF141218),
+                    themeName = root.optString("themeName", "Lompeed Expressive"),
+                    primaryHex = root.optLong("primaryHex"),
+                    secondaryHex = root.optLong("secondaryHex"),
+                    bgHex = root.optLong("bgHex"),
                     themeMode = mode,
-                    blurIntensity = json.optDouble("blurIntensity", 18.0).toFloat()
+                    blurIntensity = effectsafe(root, "blurIntensity", 18f, 0f, 32f),
+                    visualStyle = style
                 )
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 null
             }
+        }
+
+        private fun effectsafe(
+            json: JSONObject,
+            key: String,
+            fallback: Float,
+            minimum: Float,
+            maximum: Float
+        ): Float {
+            val value = json.optDouble(key, fallback.toDouble())
+            return if (value.isFinite()) value.toFloat().coerceIn(minimum, maximum) else fallback
         }
     }
 }
