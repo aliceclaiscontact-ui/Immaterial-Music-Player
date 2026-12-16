@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.domain.model.LompeedVisualStyle
@@ -120,10 +121,20 @@ private fun ExpandingNavigationDock(
     onTabSelected: (Int) -> Unit
 ) {
     val transitionDuration = (motionDurationMs * motionScale.coerceIn(0f, 2f)).toInt().coerceIn(0, 1000)
+    val dockShape = RoundedCornerShape(50.dp)
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(50.dp))
-            .background(surfaceColor.copy(alpha = 0.88f))
+            .shadow(8.dp, dockShape)
+            .clip(dockShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        surfaceColor.copy(alpha = 0.98f),
+                        surfaceColor.copy(alpha = 0.90f)
+                    )
+                )
+            )
+            .border(1.dp, textColor.copy(alpha = 0.07f), dockShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -139,10 +150,23 @@ private fun ExpandingNavigationDock(
                 label = "lompeed-dock-weight-$index"
             )
             val contentColor = if (selected) contentOn(primaryColor) else textColor
+            val iconScale by animateFloatAsState(
+                targetValue = if (selected) 1.08f else 1f,
+                animationSpec = spring(
+                    dampingRatio = 0.72f,
+                    stiffness = 620f / motionScale.coerceIn(0.25f, 2f)
+                ),
+                label = "lompeed-dock-icon-$index"
+            )
             Row(
                 modifier = Modifier.weight(weight).height(56.dp)
+                    .shadow(if (selected) 5.dp else 0.dp, RoundedCornerShape(50.dp))
                     .clip(RoundedCornerShape(50.dp))
-                    .background(if (selected) primaryColor else Color.Transparent)
+                    .background(
+                        if (selected) Brush.verticalGradient(
+                            listOf(primaryColor, primaryColor.copy(alpha = 0.88f))
+                        ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                    )
                     .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab)
                     .padding(horizontal = if (selected) 14.dp else 8.dp),
                 horizontalArrangement = Arrangement.Center,
@@ -152,7 +176,10 @@ private fun ExpandingNavigationDock(
                     destination.icon,
                     contentDescription = destination.label,
                     tint = contentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(22.dp).graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
                 )
                 AnimatedVisibility(
                     visible = selected,
@@ -163,6 +190,7 @@ private fun ExpandingNavigationDock(
                         destination.label,
                         color = contentColor,
                         fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         modifier = Modifier.padding(start = 8.dp)
                     )
