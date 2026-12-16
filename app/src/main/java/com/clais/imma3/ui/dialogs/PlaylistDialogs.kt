@@ -274,7 +274,7 @@ fun QueueManagementSheet(
                 clip = true
                 shape = RoundedCornerShape(24.dp)
             }
-            .background(surfaceColor)
+            .background(surfaceColor.copy(alpha = 1f))
             .clickable(onClick = {})
     ) {
         Column(
@@ -315,12 +315,13 @@ fun QueueManagementSheet(
                     Modifier.fillMaxWidth()
                         .then(
                             if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                Modifier.liquidGlassSurface(
+                                Modifier.prismalDynamicGlassSurface(
                                     shape = currentTrackShape,
+                                    cornerRadius = if (expressiveQueue) 25.dp else 24.dp,
                                     surfaceColor = surfaceColor,
                                     primaryColor = primaryColor,
                                     isLightMode = textColor.luminance() < 0.5f,
-                                    depth = 0.92f
+                                    depth = 0.58f
                                 )
                             } else {
                                 Modifier.clip(currentTrackShape)
@@ -434,12 +435,13 @@ fun QueueManagementSheet(
                                         isDragging || isDropTarget -> Modifier.clip(rowShape)
                                             .background(if (isDragging) primaryColor.copy(0.18f) else primaryColor.copy(0.10f))
                                             .border(1.5.dp, primaryColor.copy(0.72f), rowShape)
-                                        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Modifier.liquidGlassSurface(
+                                        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Modifier.prismalDynamicGlassSurface(
                                             shape = rowShape,
+                                            cornerRadius = if (expressiveQueue) 19.dp else 22.dp,
                                             surfaceColor = surfaceColor,
                                             primaryColor = primaryColor,
                                             isLightMode = textColor.luminance() < 0.5f,
-                                            depth = 0.28f
+                                            depth = 0.34f
                                         )
                                         else -> Modifier.clip(rowShape)
                                             .background(if (expressiveQueue) surfaceColor.copy(alpha = 0.66f) else textColor.copy(0.045f))
