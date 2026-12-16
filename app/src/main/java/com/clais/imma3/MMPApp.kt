@@ -1177,7 +1177,7 @@ fun MMPApp(
     val textColor = themeTokens.textColor
     val surfaceColor = themeTokens.surfaceColor
 
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let { selectedUri ->
             val themeJson = themeConfig.toJson()
             scope.launch {
