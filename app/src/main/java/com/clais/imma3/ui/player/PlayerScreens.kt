@@ -270,6 +270,13 @@ fun FullScreenPlayerOverlay(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
+    val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
+    val transportShape = when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
+        LompeedVisualStyle.IOS_15 -> CircleShape
+    }
 
     var showFullLyricsOverlay by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -588,7 +595,12 @@ fun FullScreenPlayerOverlay(
             }
 
             val playCornerDp by animateDpAsState(
-                targetValue = if (expressivePlayer) { if (isPlaying) 26.dp else 34.dp } else { if (isPlaying) 24.dp else 44.dp },
+                targetValue = when (visualStyle) {
+                    LompeedVisualStyle.EXPRESSIVE -> if (isPlaying) 26.dp else 34.dp
+                    LompeedVisualStyle.LIQUID_GLASS -> if (isPlaying) 28.dp else 38.dp
+                    LompeedVisualStyle.MINIMALISM -> 10.dp
+                    LompeedVisualStyle.IOS_15 -> if (isPlaying) 24.dp else 44.dp
+                },
                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 420f),
                 label = "playMorph"
             )
@@ -601,14 +613,14 @@ fun FullScreenPlayerOverlay(
                 IconButton(
                     onClick = onToggleShuffle,
                     modifier = Modifier.size(40.dp)
-                        .clip(if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
+                        .clip(if (minimalPlayer) RoundedCornerShape(10.dp) else if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
                         .background(if (expressivePlayer && isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
                 ) {
                     Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
                 }
                 IconButton(
                     onClick = onPrev,
-                    modifier = Modifier.size(48.dp).clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape).background(primaryColor.copy(0.18f))
+                    modifier = Modifier.size(48.dp).clip(transportShape).background(primaryColor.copy(0.18f))
                 ) {
                     Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(28.dp))
                 }
