@@ -713,9 +713,21 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                            .background(surfaceColor)
-                            .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                            .then(
+                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                    Modifier.liquidGlassSurface(
+                                        shape = RoundedCornerShape(22.dp),
+                                        surfaceColor = surfaceColor,
+                                        primaryColor = primaryColor,
+                                        isLightMode = textColor.luminance() < 0.5f,
+                                        depth = 0.62f
+                                    )
+                                } else {
+                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                        .background(surfaceColor)
+                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                                }
+                            )
                             .clickable { onOpenQueueClick() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -733,9 +745,21 @@ fun FullScreenPlayerOverlay(
         if (isStreamLoading || !streamErrorMessage.isNullOrBlank()) {
             Box(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(surfaceColor.copy(alpha = 0.96f))
-                    .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                shape = RoundedCornerShape(24.dp),
+                                surfaceColor = surfaceColor,
+                                primaryColor = primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.78f
+                            )
+                        } else {
+                            Modifier.clip(RoundedCornerShape(22.dp))
+                                .background(surfaceColor.copy(alpha = 0.96f))
+                                .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                        }
+                    )
                     .padding(horizontal = 22.dp, vertical = 18.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -765,6 +789,7 @@ fun FullScreenPlayerOverlay(
                 speed = playbackSpeed,
                 pitch = playbackPitch,
                 cardShape = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) expressiveShape else cardShape,
+                visualStyle = visualStyle,
                 primaryColor = primaryColor,
                 textColor = textColor,
                 surfaceColor = surfaceColor,
@@ -817,6 +842,7 @@ fun SpeedPitchSheet(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     onDismiss: () -> Unit,
     onSpeedPitchChange: (Float, Float) -> Unit
 ) {
@@ -834,9 +860,21 @@ fun SpeedPitchSheet(
                 .fillMaxWidth()
                 .padding(16.dp)
                 .navigationBarsPadding()
-                .clip(cardShape)
-                .background(surfaceColor)
-                .border(1.dp, textColor.copy(0.14f), cardShape)
+                .then(
+                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        Modifier.liquidGlassSurface(
+                            shape = cardShape,
+                            surfaceColor = surfaceColor,
+                            primaryColor = primaryColor,
+                            isLightMode = textColor.luminance() < 0.5f,
+                            depth = 1.0f
+                        )
+                    } else {
+                        Modifier.clip(cardShape)
+                            .background(surfaceColor)
+                            .border(1.dp, textColor.copy(0.14f), cardShape)
+                    }
+                )
                 .clickable(onClick = {})
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
