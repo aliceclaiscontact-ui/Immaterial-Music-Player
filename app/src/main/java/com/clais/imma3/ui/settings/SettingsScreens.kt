@@ -632,12 +632,12 @@ fun SettingsAndThemeEditor(
                                                             .clip(previewShape)
                                                             .background(
                                                                 when (style) {
-                                                                    LompeedVisualStyle.EXPRESSIVE -> if (previewSelected) primaryColor else textColor.copy(0.10f)
+                                                                    LompeedVisualStyle.EXPRESSIVE -> Brush.verticalGradient(listOf(if (previewSelected) primaryColor else textColor.copy(0.10f), if (previewSelected) primaryColor else textColor.copy(0.10f)))
                                                                     LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
                                                                         listOf(Color.White.copy(alpha = if (previewSelected) 0.48f else 0.18f), primaryColor.copy(alpha = 0.18f))
                                                                     )
-                                                                    LompeedVisualStyle.MINIMALISM -> if (previewSelected) primaryColor else textColor.copy(0.16f)
-                                                                    LompeedVisualStyle.IOS_15 -> if (previewSelected) primaryColor.copy(0.20f) else surfaceColor
+                                                                    LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(if (previewSelected) primaryColor else textColor.copy(0.16f), if (previewSelected) primaryColor else textColor.copy(0.16f)))
+                                                                    LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(listOf(if (previewSelected) primaryColor.copy(0.20f) else surfaceColor, if (previewSelected) primaryColor.copy(0.20f) else surfaceColor))
                                                                 }
                                                             )
                                                             .then(
