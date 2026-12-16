@@ -1377,6 +1377,7 @@ fun MMPApp(
                             playlists = playlists,
                             cardShape = cardShape,
                             expressiveShape = expressiveShape,
+                            visualStyle = themeConfig.visualStyle,
                             primaryColor = primaryColor,
                             textColor = textColor,
                             surfaceColor = surfaceColor,
