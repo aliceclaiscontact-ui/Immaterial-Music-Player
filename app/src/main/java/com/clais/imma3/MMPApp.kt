@@ -1793,6 +1793,7 @@ fun MMPApp(
                     primaryColor = primaryColor,
                     textColor = textColor,
                     surfaceColor = surfaceColor,
+                    visualStyle = themeConfig.visualStyle,
                     onDismiss = { showSleepTimerDialog = false },
                     onApplyTimer = { mins, stopEnd ->
                         sleepTimerRemainingSec = mins * 60
@@ -1855,6 +1856,7 @@ fun MMPApp(
                     primaryColor = primaryColor,
                     textColor = textColor,
                     surfaceColor = surfaceColor,
+                    visualStyle = themeConfig.visualStyle,
                     selectedCoverUri = pendingTagCoverUri,
                     onPickCoverClick = { tagCoverPickerLauncher.launch(arrayOf("image/*")) },
                     onDismiss = { trackToEditTags = null },
@@ -1886,6 +1888,7 @@ fun MMPApp(
                     primaryColor = primaryColor,
                     textColor = textColor,
                     surfaceColor = surfaceColor,
+                    visualStyle = themeConfig.visualStyle,
                     selectedCoverUri = pendingPlaylistCoverUri,
                     onPickCoverClick = { coverPickerLauncher.launch(arrayOf("image/*")) },
                     onDismiss = { playlistToEdit = null },
