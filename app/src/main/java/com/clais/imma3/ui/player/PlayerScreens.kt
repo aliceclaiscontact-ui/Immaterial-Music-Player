@@ -607,7 +607,15 @@ fun FullScreenPlayerOverlay(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(
+                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        Modifier.liquidGlassSurface(
+                            RoundedCornerShape(34.dp), surfaceColor, primaryColor,
+                            isLightMode = textColor.luminance() < 0.5f,
+                            depth = 0.90f
+                        ).padding(horizontal = 5.dp, vertical = 4.dp)
+                    } else Modifier
+                ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
