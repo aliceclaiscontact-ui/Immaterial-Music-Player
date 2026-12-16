@@ -113,6 +113,19 @@ data class MMPThemeConfig(
                         !colors.has("primary") || !colors.has("secondary") || !colors.has("background")
                     ) return null
 
+                    val importedName = theme.optString("name").trim()
+                    if (importedName.isBlank() || importedName.length > 64) return null
+                    fun validArgb(key: String): Long? {
+                        val raw = colors.opt(key)
+                        val number = raw as? Number ?: return null
+                        val value = number.toLong()
+                        if (value < 0L || value > 0xFFFFFFFFL || number.toDouble() != value.toDouble()) return null
+                        return value
+                    }
+                    val importedPrimary = validArgb("primary") ?: return null
+                    val importedSecondary = validArgb("secondary") ?: return null
+                    val importedBackground = validArgb("background") ?: return null
+
                     val styleName = theme.optString("style")
                     val style = LompeedVisualStyle.entries.firstOrNull { it.name == styleName } ?: return null
                     val modeName = theme.optString("mode")
@@ -123,10 +136,10 @@ data class MMPThemeConfig(
                     val typography = root.optJSONObject("typography") ?: JSONObject()
 
                     return MMPThemeConfig(
-                        themeName = theme.optString("name", "Lompeed"),
-                        primaryHex = colors.optLong("primary"),
-                        secondaryHex = colors.optLong("secondary"),
-                        bgHex = colors.optLong("background"),
+                        themeName = importedName,
+                        primaryHex = importedPrimary,
+                        secondaryHex = importedSecondary,
+                        bgHex = importedBackground,
                         themeMode = mode,
                         visualStyle = style,
                         cornerRadiusDp = effectsafe(shapes, "cornerRadiusDp", 24f, 8f, 36f),
@@ -137,7 +150,7 @@ data class MMPThemeConfig(
                         glassZoom = effectsafe(effects, "glassZoom", 1.025f, 1f, 1.2f),
                         rimShine = effectsafe(effects, "rimShine", 0.55f, 0f, 1f),
                         motionScale = effectsafe(motion, "scale", 1f, 0f, 2f),
-                        motionDurationMs = motion.optInt("durationMs", 220).coerceIn(0, 1000),
+                        motionDurationMs = motion.optInt("durationMs", 220).takeIf { it in 0..1000 } ?: return null,
                         typographyScale = effectsafe(typography, "scale", 1f, 0.8f, 1.3f)
                     )
                 }
