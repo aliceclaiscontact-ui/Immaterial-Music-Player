@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1317,11 +1320,14 @@ fun MMPApp(
         )
     }
 
+    val liveGlassBackdrop = rememberPrismalGlassLayer()
+
+    CompositionLocalProvider(LocalLompeedGlassBackdrop provides liveGlassBackdrop) {
     MaterialTheme(colorScheme = appColorScheme, shapes = expressiveShapes, typography = appTypography) {
         Box(modifier = Modifier.fillMaxSize().background(bgColor)) {
             val hideDock = selectedBottomTab == 1 && (openedPlaylist != null || openedArtist != null || openedAlbum != null)
 
-            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (hideDock) 84.dp else 150.dp)) {
+            Column(modifier = Modifier.fillMaxSize().prismalGlassLayer(liveGlassBackdrop).windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (hideDock) 84.dp else 150.dp)) {
                 AnimatedContent(
                     targetState = selectedBottomTab,
                     modifier = Modifier
@@ -2077,5 +2083,6 @@ fun MMPApp(
                 )
             }
         }
+    }
     }
 }
