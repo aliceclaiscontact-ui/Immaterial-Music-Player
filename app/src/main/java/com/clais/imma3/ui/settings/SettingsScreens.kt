@@ -654,7 +654,57 @@ fun SettingsAndThemeEditor(
                                         onValueChange = { onThemeChange(themeConfig.copy(rimShine = it)) },
                                         valueRange = 0f..1f
                                     )
+                                    Text("Цветовая дисперсия", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.glassDispersion,
+                                        onValueChange = { onThemeChange(themeConfig.copy(glassDispersion = it)) },
+                                        valueRange = 0f..0.2f
+                                    )
+                                    Text("Увеличение линзы", color = textColor, fontSize = 12.sp)
+                                    Slider(
+                                        value = themeConfig.glassZoom,
+                                        onValueChange = { onThemeChange(themeConfig.copy(glassZoom = it)) },
+                                        valueRange = 1f..1.2f
+                                    )
                                 }
+                            }
+                        }
+                        item {
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(surfaceColor)
+                                    .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("Типографика и движение", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Эти параметры применяются ко всему интерфейсу и сохраняются вместе с темой.", color = textColor.copy(0.60f), fontSize = 12.sp)
+                                Text("Масштаб текста · ${(themeConfig.typographyScale * 100).toInt()}%", color = textColor, fontSize = 12.sp)
+                                Slider(
+                                    value = themeConfig.typographyScale,
+                                    onValueChange = { onThemeChange(themeConfig.copy(typographyScale = it)) },
+                                    valueRange = 0.8f..1.3f
+                                )
+                                Text("Интенсивность анимаций · ${(themeConfig.motionScale * 100).toInt()}%", color = textColor, fontSize = 12.sp)
+                                Slider(
+                                    value = themeConfig.motionScale,
+                                    onValueChange = { onThemeChange(themeConfig.copy(motionScale = it)) },
+                                    valueRange = 0f..2f
+                                )
+                                Text("Длительность анимаций · ${themeConfig.motionDurationMs} мс", color = textColor, fontSize = 12.sp)
+                                Slider(
+                                    value = themeConfig.motionDurationMs.toFloat(),
+                                    onValueChange = { onThemeChange(themeConfig.copy(motionDurationMs = it.toInt())) },
+                                    valueRange = 100f..500f,
+                                    steps = 15
+                                )
+                                Text("Скругление карточек · ${themeConfig.cornerRadiusDp.toInt()} dp", color = textColor, fontSize = 12.sp)
+                                Slider(
+                                    value = themeConfig.cornerRadiusDp,
+                                    onValueChange = { onThemeChange(themeConfig.copy(cornerRadiusDp = it)) },
+                                    valueRange = 8f..36f
+                                )
                             }
                         }
                     } else {
