@@ -105,6 +105,7 @@ fun EditPlaylistDialog(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     selectedCoverUri: String?,
     onPickCoverClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -122,8 +123,12 @@ fun EditPlaylistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+            shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+            isLightMode = textColor.luminance() < 0.5f, depth = 0.86f
+        ) else Modifier,
         shape = cardShape,
-        containerColor = surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
         title = { Text("Настройки плейлиста", color = textColor, fontWeight = FontWeight.Black, fontSize = 18.sp) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -154,6 +159,7 @@ fun EditTrackTagsDialog(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     selectedCoverUri: String?,
     onPickCoverClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -174,8 +180,12 @@ fun EditTrackTagsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+            shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+            isLightMode = textColor.luminance() < 0.5f, depth = 0.86f
+        ) else Modifier,
         shape = cardShape,
-        containerColor = surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
         title = { Text("Изменить сведения о треке", color = textColor, fontWeight = FontWeight.Black, fontSize = 18.sp) },
         text = {
             LazyColumn(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
