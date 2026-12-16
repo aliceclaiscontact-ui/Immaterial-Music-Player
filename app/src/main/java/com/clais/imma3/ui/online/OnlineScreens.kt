@@ -87,8 +87,8 @@ fun YouTubeMusicScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            ExpressiveFilterPill("Поиск музыки", activeTab == 0, primaryColor, textColor) { activeTab = 0 }
-            ExpressiveFilterPill("Понравившееся (${likedTracks.size})", activeTab == 1, primaryColor, textColor) { activeTab = 1 }
+            ExpressiveFilterPill("Поиск музыки", activeTab == 0, primaryColor, textColor, onClick = { activeTab = 0 }, visualStyle = visualStyle)
+            ExpressiveFilterPill("Понравившееся (${likedTracks.size})", activeTab == 1, primaryColor, textColor, onClick = { activeTab = 1 }, visualStyle = visualStyle)
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -408,16 +408,16 @@ fun SoundCloudScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            ExpressiveFilterPill("Поиск в сети", activeTab == 0, primaryColor, textColor) { activeTab = 0 }
-            ExpressiveFilterPill("Понравившееся (${likedScTracks.size})", activeTab == 1, primaryColor, textColor) { activeTab = 1 }
+            ExpressiveFilterPill("Поиск в сети", activeTab == 0, primaryColor, textColor, onClick = { activeTab = 0 }, visualStyle = visualStyle)
+            ExpressiveFilterPill("Понравившееся (${likedScTracks.size})", activeTab == 1, primaryColor, textColor, onClick = { activeTab = 1 }, visualStyle = visualStyle)
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
         if (activeTab == 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                ExpressiveFilterPill("Треки", searchType == 0, primaryColor, textColor) { searchType = 0 }
-                ExpressiveFilterPill("Плейлисты", searchType == 1, primaryColor, textColor) { searchType = 1 }
+                ExpressiveFilterPill("Треки", searchType == 0, primaryColor, textColor, onClick = { searchType = 0 }, visualStyle = visualStyle)
+                ExpressiveFilterPill("Плейлисты", searchType == 1, primaryColor, textColor, onClick = { searchType = 1 }, visualStyle = visualStyle)
             }
             Spacer(modifier = Modifier.height(12.dp))
             Row(
