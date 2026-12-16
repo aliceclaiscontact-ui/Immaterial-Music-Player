@@ -372,7 +372,7 @@ fun FullScreenPlayerOverlay(
                             Brush.linearGradient(
                                 listOf(Color.White.copy(alpha = 0.18f), surfaceColor, primaryColor.copy(alpha = 0.10f))
                             )
-                        } else surfaceColor
+                        } else Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                     )
                     .then(
                         if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
