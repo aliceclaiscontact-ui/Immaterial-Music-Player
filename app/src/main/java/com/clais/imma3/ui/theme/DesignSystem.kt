@@ -65,6 +65,36 @@ object MMPShapeRadii {
     val large = 24.dp
 }
 
+/**
+ * Layered Liquid Glass material used by cards and floating controls.
+ * The translucent tint, specular top edge and cool rim keep the surface
+ * readable while letting the screen's color field show through.
+ */
+fun Modifier.liquidGlassSurface(
+    shape: androidx.compose.ui.graphics.Shape,
+    surfaceColor: Color,
+    primaryColor: Color,
+    isLightMode: Boolean,
+    depth: Float = 1f
+): Modifier {
+    val topTint = if (isLightMode) Color.White.copy(alpha = 0.66f) else Color(0xFFB9D9F5).copy(alpha = 0.20f)
+    val midTint = if (isLightMode) Color(0xFFEAF3FC).copy(alpha = 0.56f) else Color(0xFF243B56).copy(alpha = 0.54f)
+    val baseTint = if (isLightMode) Color(0xFFDCE8F4).copy(alpha = 0.72f) else Color(0xFF101B2A).copy(alpha = 0.78f)
+    val rim = Brush.linearGradient(
+        listOf(
+            Color.White.copy(alpha = if (isLightMode) 0.88f else 0.56f),
+            Color.White.copy(alpha = 0.10f),
+            primaryColor.copy(alpha = 0.34f),
+            Color.White.copy(alpha = 0.42f)
+        )
+    )
+    return this
+        .shadow((8f + depth.coerceIn(0f, 1.5f) * 10f).dp, shape)
+        .clip(shape)
+        .background(Brush.verticalGradient(listOf(topTint, midTint, surfaceColor.copy(alpha = 0.24f), baseTint)))
+        .border(1.15.dp, rim, shape)
+}
+
 private data class NavDestination(
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val label: String
