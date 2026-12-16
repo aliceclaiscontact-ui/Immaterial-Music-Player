@@ -77,47 +77,10 @@ fun Modifier.prismalDynamicGlassSurface(
     isLightMode: Boolean,
     depth: Float = 1f
 ): Modifier {
-    val backdrop = LocalLompeedGlassBackdrop.current
-    if (backdrop == null) {
-        return liquidGlassSurface(shape, surfaceColor, primaryColor, isLightMode, depth)
-    }
-    val density = LocalDensity.current
-    return this
-        .shadow((9f + depth.coerceIn(0f, 1.5f) * 12f).dp, shape)
-        .clip(shape)
-        .drawPrismalGlass(
-            backdrop = backdrop,
-            shape = { PrismalRoundedRectangle(cornerRadius) },
-            effects = prismalGlassEffects(
-                density = density,
-                adaptiveLuminance = false
-            ) {
-                // Keep the backdrop's natural colors. Strong saturation exaggerates
-                // every pixel behind the glass and creates dirty color bands.
-                colorControls(saturation = 1.04f, contrast = 1.015f)
-            },
-            onDrawSurface = {
-                // A restrained frosted veil keeps labels readable while preserving
-                // the soft optical depth seen on the Lyrics control.
-                drawRect(
-                    if (isLightMode) Color.White.copy(alpha = 0.34f)
-                    else surfaceColor.copy(alpha = 0.42f)
-                )
-                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.025f else 0.045f))
-            }
-        )
-        .border(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    Color.White.copy(alpha = if (isLightMode) 0.82f else 0.48f),
-                    Color.White.copy(alpha = 0.10f),
-                    primaryColor.copy(alpha = 0.30f),
-                    Color.White.copy(alpha = 0.36f)
-                )
-            ),
-            shape
-        )
+    // Use the same stable, restrained surface treatment as the Lyrics control.
+    // Live backdrop sampling is temporarily bypassed here because it produced
+    // visible bleed-through and rectangular sampling artifacts in real screens.
+    return liquidGlassSurface(shape, surfaceColor, primaryColor, isLightMode, depth)
 }
 
 object Material3ExpressivePalette {
