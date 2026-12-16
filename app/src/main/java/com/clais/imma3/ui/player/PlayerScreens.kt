@@ -1091,7 +1091,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         shape = RoundedCornerShape(panelCorner),
                         surfaceColor = bgColor,
                         primaryColor = primaryColor,
-                        isLightMode = Color.White.luminance() < 0.5f,
+                        isLightMode = bgColor.luminance() > 0.5f,
                         depth = 1.05f
                     ) else Modifier.clip(RoundedCornerShape(panelCorner)).background(bgColor)
                 )
