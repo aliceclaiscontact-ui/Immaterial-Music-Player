@@ -34,7 +34,8 @@ class LompeedThemeConfigTest {
             glassZoom = 1.06f,
             rimShine = 0.8f,
             motionScale = 0.9f,
-            motionDurationMs = 280
+            motionDurationMs = 280,
+            typographyScale = 1.12f
         )
 
         val restored = MMPThemeConfig.fromJson(original.toJson())
@@ -46,6 +47,7 @@ class LompeedThemeConfigTest {
         assertEquals(original.glassBend, restored.glassBend)
         assertEquals(original.glassDepth, restored.glassDepth)
         assertEquals(original.motionDurationMs, restored.motionDurationMs)
+        assertEquals(original.typographyScale, restored.typographyScale)
     }
 
     @Test
@@ -67,6 +69,7 @@ class LompeedThemeConfigTest {
         assertEquals(ThemeMode.LIGHT, restored.themeMode)
         assertEquals(LompeedVisualStyle.EXPRESSIVE, restored.visualStyle)
         assertEquals(12f, restored.blurIntensity)
+        assertEquals(1f, restored.typographyScale)
     }
 
     @Test
