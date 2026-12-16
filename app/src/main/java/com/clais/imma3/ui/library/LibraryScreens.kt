@@ -862,7 +862,8 @@ fun LibraryScreen(
                                     } else {
                                         onPlayContext(sortedTracks, track)
                                     }
-                                }
+                                },
+                                visualStyle = visualStyle
                             )
                         }
                     }
