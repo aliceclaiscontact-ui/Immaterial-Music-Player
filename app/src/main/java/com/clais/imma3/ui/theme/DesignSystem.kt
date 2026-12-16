@@ -35,9 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.drawRect
 import com.styropyr0.prismal.PrismalBackdrop
 import com.styropyr0.prismal.drawPrismalGlass
 import com.styropyr0.prismal.prismalGlassEffects
+import com.styropyr0.prismal.effects.colorControls
 import com.styropyr0.prismal.shapes.PrismalRoundedRectangle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
