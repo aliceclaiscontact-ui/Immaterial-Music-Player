@@ -3,6 +3,7 @@ package com.clais.imma3.domain.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.json.JSONObject
 import org.junit.Test
 
 class LompeedThemeConfigTest {
@@ -93,10 +94,14 @@ class LompeedThemeConfigTest {
     @Test
     fun versionedThemeRejectsOutOfRangeValuesAndInvalidColors() {
         val valid = MMPThemeConfig().toJson()
-        val invalidBlur = valid.replace("\"blurIntensity\": 18.0", "\"blurIntensity\": 99.0")
+        val invalidBlur = JSONObject(valid).apply {
+            getJSONObject("effects").put("blurIntensity", 99.0)
+        }.toString()
         assertNull(MMPThemeConfig.fromJson(invalidBlur))
 
-        val invalidColor = valid.replace("\"primary\": 4284960932", "\"primary\": -1")
+        val invalidColor = JSONObject(valid).apply {
+            getJSONObject("colors").put("primary", -1)
+        }.toString()
         assertNull(MMPThemeConfig.fromJson(invalidColor))
     }
 
