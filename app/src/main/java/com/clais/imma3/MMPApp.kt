@@ -1647,6 +1647,7 @@ fun MMPApp(
                     primaryColor = primaryColor,
                     textColor = textColor,
                     surfaceColor = surfaceColor,
+                    visualStyle = themeConfig.visualStyle,
                     onBarClick = { if (currentTrack != null) showFullPlayerSheet = true },
                     onPlayPause = { togglePlayPause() },
                     onSwipeNext = { playNextTrack() },
