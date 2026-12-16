@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.domain.model.LompeedVisualStyle
@@ -129,8 +131,11 @@ private fun ExpandingNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val weight by animateFloatAsState(
-                targetValue = if (selected) 1f + 0.62f * motionScale.coerceIn(0f, 2f) else 1f,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                targetValue = if (selected) 1.62f else 1f,
+                animationSpec = if (motionScale <= 0f) androidx.compose.animation.core.snap() else spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 520f / motionScale.coerceIn(0.25f, 2f)
+                ),
                 label = "lompeed-dock-weight-$index"
             )
             val contentColor = if (selected) contentOn(primaryColor) else textColor
@@ -138,7 +143,7 @@ private fun ExpandingNavigationDock(
                 modifier = Modifier.weight(weight).height(56.dp)
                     .clip(RoundedCornerShape(50.dp))
                     .background(if (selected) primaryColor else Color.Transparent)
-                    .clickable { onTabSelected(index) }
+                    .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab)
                     .padding(horizontal = if (selected) 14.dp else 8.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
