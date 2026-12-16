@@ -97,6 +97,7 @@ fun HomeScreen(
                 LompeedVisualStyle.IOS_15 -> FontWeight.Bold
                 else -> FontWeight.Black
             },
+            letterSpacing = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) (-0.55).sp else 0.sp,
             color = textColor
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -222,7 +223,7 @@ fun HomeScreen(
                                 )
                                 Button(
                                     onClick = onStartMyWaveClick,
-                                    shape = RoundedCornerShape(50.dp),
+                                    shape = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) RoundedCornerShape(18.dp) else RoundedCornerShape(50.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.18f)),
                                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 11.dp)
                                 ) {
@@ -241,7 +242,13 @@ fun HomeScreen(
                     if (recentTracks.isNotEmpty()) {
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("Недавно добавлено", color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "Недавно добавлено",
+                                    color = textColor,
+                                    fontSize = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) 20.sp else 19.sp,
+                                    fontWeight = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) FontWeight.Black else FontWeight.Bold,
+                                    letterSpacing = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) (-0.3).sp else 0.sp
+                                )
                                 recentTracks.forEach { track ->
                                     TrackListItem(
                                         track = track,
