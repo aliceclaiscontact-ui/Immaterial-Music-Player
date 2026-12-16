@@ -804,19 +804,18 @@ fun LibraryScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .clip(categoryDockShape)
-                    .background(
-                        when (visualStyle) {
-                            LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.18f), surfaceColor.copy(alpha = 0.72f), surfaceColor.copy(alpha = 0.48f))
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                categoryDockShape, surfaceColor, primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.82f
                             )
-                            else -> Brush.verticalGradient(listOf(surfaceColor.copy(alpha = 0.90f), surfaceColor.copy(alpha = 0.82f)))
+                        } else {
+                            Modifier.clip(categoryDockShape)
+                                .background(Brush.verticalGradient(listOf(surfaceColor.copy(alpha = 0.90f), surfaceColor.copy(alpha = 0.82f))))
+                                .border(1.dp, textColor.copy(alpha = 0.055f), categoryDockShape)
                         }
-                    )
-                    .border(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) 1.2.dp else 1.dp,
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.White.copy(alpha = 0.28f) else textColor.copy(alpha = 0.055f),
-                        categoryDockShape
                     )
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
