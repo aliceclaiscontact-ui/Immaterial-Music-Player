@@ -581,11 +581,10 @@ fun FullScreenPlayerOverlay(
                         .clickable { onPlayPause() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        "Play/Pause",
-                        tint = if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
-                        modifier = Modifier.size(34.dp)
+                    PlaybackStateIcon(
+                        isPlaying,
+                        if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
+                        Modifier.size(34.dp)
                     )
                 }
                 IconButton(
