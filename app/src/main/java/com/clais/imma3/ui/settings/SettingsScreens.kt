@@ -596,58 +596,150 @@ fun SettingsAndThemeEditor(
                                 )
                                 LompeedVisualStyle.entries.forEach { style ->
                                     val selected = themeConfig.visualStyle == style
+                                    val previewShape = when (style) {
+                                        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(22.dp)
+                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
+                                        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(9.dp)
+                                        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
+                                    }
+                                    val previewBackground = when (style) {
+                                        LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
+                                            listOf(Color(0xFF241B35), Color(0xFF514078), Color(0xFF8B79C7))
+                                        )
+                                        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+                                            listOf(Color(0xFF14253C), Color(0xFF527B9D), Color(0xFFB4D7E9))
+                                        )
+                                        LompeedVisualStyle.MINIMALISM -> Brush.linearGradient(
+                                            listOf(Color(0xFF171717), Color(0xFF303030))
+                                        )
+                                        LompeedVisualStyle.IOS_15 -> Brush.linearGradient(
+                                            listOf(Color(0xFF20242C), Color(0xFF394B68))
+                                        )
+                                    }
+                                    val previewAccent = when (style) {
+                                        LompeedVisualStyle.EXPRESSIVE -> Color(0xFFC8B7FF)
+                                        LompeedVisualStyle.LIQUID_GLASS -> Color(0xFFDDF5FF)
+                                        LompeedVisualStyle.MINIMALISM -> Color(0xFFE8E8E8)
+                                        LompeedVisualStyle.IOS_15 -> Color(0xFF6EA8FF)
+                                    }
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .background(if (selected) primaryColor.copy(0.14f) else textColor.copy(0.035f))
+                                            .clip(RoundedCornerShape(20.dp))
+                                            .background(if (selected) primaryColor.copy(0.12f) else textColor.copy(0.035f))
                                             .border(
-                                                if (selected) 1.5.dp else 1.dp,
-                                                if (selected) primaryColor else textColor.copy(0.08f),
-                                                RoundedCornerShape(16.dp)
+                                                if (selected) 1.7.dp else 1.dp,
+                                                if (selected) primaryColor else textColor.copy(0.09f),
+                                                RoundedCornerShape(20.dp)
                                             )
                                             .clickable { onThemeChange(themeConfig.copy(visualStyle = style)) }
-                                            .padding(13.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(13.dp)
                                     ) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text(style.title, color = if (selected) primaryColor else textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                            Text(style.description, color = textColor.copy(0.62f), fontSize = 11.sp, lineHeight = 15.sp)
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth().padding(top = 7.dp).height(25.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                        Box(
+                                            modifier = Modifier.size(104.dp)
+                                                .clip(previewShape)
+                                                .background(previewBackground)
+                                                .border(1.dp, Color.White.copy(alpha = 0.16f), previewShape)
+                                        ) {
+                                            Column(
+                                                Modifier.fillMaxSize().padding(9.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                repeat(4) { previewIndex ->
-                                                    val previewSelected = previewIndex == 1
-                                                    val previewShape = when (style) {
-                                                        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(50.dp)
-                                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(50.dp)
-                                                        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(3.dp)
-                                                        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(7.dp)
-                                                    }
+                                                Row(
+                                                    Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Box(Modifier.size(7.dp).clip(CircleShape).background(previewAccent))
                                                     Box(
-                                                        Modifier
-                                                            .weight(if (style == LompeedVisualStyle.EXPRESSIVE && previewSelected) 1.65f else 1f)
-                                                            .height(if (style == LompeedVisualStyle.MINIMALISM) 3.dp else 19.dp)
-                                                            .clip(previewShape)
-                                                            .background(
-                                                                when (style) {
-                                                                    LompeedVisualStyle.EXPRESSIVE -> if (previewSelected) primaryColor else textColor.copy(alpha = 0.10f)
-                                                                    LompeedVisualStyle.LIQUID_GLASS -> Color.White.copy(alpha = if (previewSelected) 0.32f else 0.12f)
-                                                                    LompeedVisualStyle.MINIMALISM -> if (previewSelected) primaryColor else textColor.copy(alpha = 0.16f)
-                                                                    LompeedVisualStyle.IOS_15 -> if (previewSelected) primaryColor.copy(alpha = 0.20f) else surfaceColor
-                                                                }
-                                                            )
-                                                            .then(
-                                                                if (style == LompeedVisualStyle.LIQUID_GLASS) Modifier.border(
-                                                                    0.7.dp, Color.White.copy(alpha = 0.42f), previewShape
-                                                                ) else Modifier
-                                                            )
+                                                        Modifier.width(29.dp).height(4.dp).clip(CircleShape)
+                                                            .background(Color.White.copy(alpha = 0.82f))
                                                     )
+                                                    Spacer(Modifier.weight(1f))
+                                                    Box(Modifier.size(9.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.26f)))
+                                                }
+                                                Text(
+                                                    "~~~~~",
+                                                    color = Color.White.copy(alpha = 0.88f),
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    letterSpacing = 1.3.sp,
+                                                    maxLines = 1,
+                                                    modifier = Modifier.blur(3.dp)
+                                                )
+                                                Box(
+                                                    Modifier.fillMaxWidth().weight(1f)
+                                                        .clip(if (style == LompeedVisualStyle.MINIMALISM) RoundedCornerShape(4.dp) else RoundedCornerShape(12.dp))
+                                                        .background(
+                                                            Brush.linearGradient(
+                                                                listOf(previewAccent.copy(alpha = 0.72f), previewAccent.copy(alpha = 0.18f))
+                                                            )
+                                                        )
+                                                )
+                                                Row(
+                                                    Modifier.fillMaxWidth().height(12.dp)
+                                                        .clip(RoundedCornerShape(50.dp))
+                                                        .background(Color.Black.copy(alpha = if (style == LompeedVisualStyle.LIQUID_GLASS) 0.20f else 0.28f))
+                                                        .padding(horizontal = 7.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    repeat(4) { index ->
+                                                        Box(
+                                                            Modifier.width(if (style == LompeedVisualStyle.EXPRESSIVE && index == 1) 17.dp else 7.dp)
+                                                                .height(4.dp)
+                                                                .clip(RoundedCornerShape(50.dp))
+                                                                .background(if (index == 1) previewAccent else Color.White.copy(alpha = 0.42f))
+                                                        )
+                                                    }
                                                 }
                                             }
+                                            if (style == LompeedVisualStyle.LIQUID_GLASS) {
+                                                Box(
+                                                    Modifier.fillMaxSize()
+                                                        .background(
+                                                            Brush.linearGradient(
+                                                                listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.White.copy(alpha = 0.08f))
+                                                            )
+                                                        )
+                                                )
+                                            }
                                         }
-                                        if (selected) Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(21.dp))
+                                        Column(
+                                            Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Text(
+                                                style.title,
+                                                color = if (selected) primaryColor else textColor,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 14.sp
+                                            )
+                                            Text(
+                                                style.description,
+                                                color = textColor.copy(0.66f),
+                                                fontSize = 11.sp,
+                                                lineHeight = 15.sp
+                                            )
+                                            if (selected) {
+                                                Text(
+                                                    "Выбрано",
+                                                    color = primaryColor,
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier.padding(top = 2.dp)
+                                                )
+                                            }
+                                        }
+                                        if (selected) {
+                                            Icon(
+                                                Icons.Filled.CheckCircle,
+                                                contentDescription = "Выбранный стиль",
+                                                tint = primaryColor,
+                                                modifier = Modifier.size(21.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
