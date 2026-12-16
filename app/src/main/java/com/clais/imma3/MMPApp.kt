@@ -24,6 +24,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -86,6 +88,7 @@ fun MMPApp(
     var selectedProviderInUi by remember { mutableStateOf(activeStreamingProvider) }
 
     var themeConfig by remember { mutableStateOf(StorageHelper.loadTheme(prefs)) }
+    var pendingImportedTheme by remember { mutableStateOf<MMPThemeConfig?>(null) }
     val deviceLibraryViewModel: DeviceLibraryViewModel = viewModel()
     val rawDeviceTracks by deviceLibraryViewModel.tracks.collectAsState()
 
@@ -1221,9 +1224,7 @@ fun MMPApp(
                     }
                 }
                 result.onSuccess { loaded ->
-                    themeConfig = loaded
-                    StorageHelper.saveTheme(prefs, loaded)
-                    Toast.makeText(context, "Тема применена!", Toast.LENGTH_SHORT).show()
+                    pendingImportedTheme = loaded
                 }.onFailure {
                     Toast.makeText(context, "Не удалось импортировать тему", Toast.LENGTH_SHORT).show()
                 }
@@ -1977,6 +1978,55 @@ fun MMPApp(
                     }
                     showCreateStep2Dialog = false
                 })
+            }
+
+            pendingImportedTheme?.let { imported ->
+                AlertDialog(
+                    onDismissRequest = { pendingImportedTheme = null },
+                    title = { Text("Предпросмотр темы") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(imported.themeName, fontWeight = FontWeight.SemiBold)
+                            Text(imported.visualStyle.title, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                when (imported.visualStyle) {
+                                    LompeedVisualStyle.EXPRESSIVE -> "Material 3 Expressive с расширяющейся навигацией"
+                                    LompeedVisualStyle.LIQUID_GLASS -> "Полупрозрачные поверхности и световые акценты"
+                                    LompeedVisualStyle.MINIMALISM -> "Минималистичный интерфейс"
+                                    LompeedVisualStyle.IOS_15 -> "Классический стиль iOS 15"
+                                },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                listOf(imported.primaryHex, imported.secondaryHex, imported.bgHex).forEach { colorHex ->
+                                    Box(
+                                        Modifier.size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(colorHex))
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                    )
+                                }
+                                Text("Палитра", style = MaterialTheme.typography.labelMedium)
+                            }
+                            Text(
+                                "Тема будет применена ко всему интерфейсу. Настройки воспроизведения не изменятся.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            themeConfig = imported
+                            StorageHelper.saveTheme(prefs, imported)
+                            pendingImportedTheme = null
+                            Toast.makeText(context, "Тема применена!", Toast.LENGTH_SHORT).show()
+                        }) { Text("Применить") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { pendingImportedTheme = null }) { Text("Отмена") }
+                    }
+                )
             }
 
             if (showOnboarding) {
