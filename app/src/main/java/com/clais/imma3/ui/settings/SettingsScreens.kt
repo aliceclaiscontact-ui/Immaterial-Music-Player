@@ -108,17 +108,18 @@ fun SettingsCategoryItem(
     primaryColor: Color,
     onClick: () -> Unit,
     compact: Boolean = false,
-    shape: Shape = RoundedCornerShape(16.dp)
+    shape: Shape = RoundedCornerShape(16.dp),
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
     val itemShape = shape
     val itemSurface = if (textColor.luminance() > 0.5f) Color(0xFF222A2D) else Color(0xFFE6ECEA)
+    val itemMaterial = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(itemShape, itemSurface, primaryColor, textColor.luminance() < 0.5f, 0.42f) else Modifier.clip(itemShape).background(itemSurface)
     if (compact) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
-                .clip(itemShape)
-                .background(itemSurface)
+                .then(itemMaterial)
                 .clickable { onClick() }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -144,8 +145,7 @@ fun SettingsCategoryItem(
         }
     } else {
         Row(
-            modifier = Modifier.fillMaxWidth().clip(itemShape)
-                .background(itemSurface)
+            modifier = Modifier.fillMaxWidth().then(itemMaterial)
                 .clickable { onClick() }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -224,7 +224,7 @@ fun SettingsAndThemeEditor(
                 ) {
                     item { Text(stringResource(R.string.settings_section_connections), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
-                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true, shape = expressiveShape)
+                        SettingsCategoryItem(Icons.Filled.CloudQueue, stringResource(R.string.settings_streaming), "Активно: ${selectedStreamState.title}", textColor, primaryColor, { activeSettingsMenu = "STREAMING" }, compact = true, shape = expressiveShape, visualStyle = themeConfig.visualStyle)
                     }
                     item { Text(stringResource(R.string.settings_section_appearance), color = textColor.copy(0.48f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp) }
                     item {
