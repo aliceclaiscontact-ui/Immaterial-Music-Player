@@ -149,8 +149,8 @@ private fun ExpandingNavigationDock(
             val weight by animateFloatAsState(
                 targetValue = if (selected) 1.55f else 0.95f,
                 animationSpec = if (motionScale <= 0f) androidx.compose.animation.core.snap() else spring(
-                    dampingRatio = 1.0f,
-                    stiffness = 760f / motionScale.coerceIn(0.5f, 2f)
+                    dampingRatio = 0.82f,
+                    stiffness = 520f / motionScale.coerceIn(0.5f, 2f)
                 ),
                 label = "lompeed-dock-weight-$index"
             )
@@ -174,8 +174,8 @@ private fun ExpandingNavigationDock(
             val iconScale by animateFloatAsState(
                 targetValue = if (selected) 1.08f else 1f,
                 animationSpec = spring(
-                    dampingRatio = 1.0f,
-                    stiffness = 820f / motionScale.coerceIn(0.5f, 2f)
+                    dampingRatio = 0.72f,
+                    stiffness = 620f / motionScale.coerceIn(0.5f, 2f)
                 ),
                 label = "lompeed-dock-icon-$index"
             )
@@ -199,7 +199,7 @@ private fun ExpandingNavigationDock(
                         role = Role.Tab,
                         onClick = { onTabSelected(index) }
                     )
-                    .padding(horizontal = if (selected) 8.dp else 6.dp),
+                    .padding(horizontal = if (selected) 12.dp else 4.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -207,15 +207,15 @@ private fun ExpandingNavigationDock(
                     destination.icon,
                     contentDescription = destination.label,
                     tint = contentColor,
-                    modifier = Modifier.size(22.dp).graphicsLayer {
+                    modifier = Modifier.size(21.dp).graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
                     }
                 )
                 AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(tween(transitionDuration)),
-                    exit = fadeOut(tween((transitionDuration * 0.72f).toInt()))
+                    enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
+                    exit = fadeOut(tween(120)) + shrinkHorizontally(tween(160))
                 ) {
                     Text(
                         destination.label,
