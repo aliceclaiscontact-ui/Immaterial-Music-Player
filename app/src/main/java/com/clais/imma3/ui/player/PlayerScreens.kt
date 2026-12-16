@@ -152,28 +152,29 @@ fun MiniPlayerBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(miniPlayerShape)
-            .background(
-                when (visualStyle) {
-                    LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
-                        listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
+            .then(
+                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                    Modifier.liquidGlassSurface(
+                        miniPlayerShape, surfaceColor, primaryColor,
+                        isLightMode = textColor.luminance() < 0.5f,
+                        depth = 0.72f
                     )
-                    LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.16f), surfaceColor.copy(alpha = 0.76f), surfaceColor.copy(alpha = 0.58f))
-                    )
-                    LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(
-                        listOf(surfaceColor, surfaceColor)
-                    )
-                    LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(
-                        listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f))
+                } else {
+                    Modifier.clip(miniPlayerShape).background(
+                        when (visualStyle) {
+                            LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
+                                listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
+                            )
+                            LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                            LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f)))
+                            LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                        }
                     )
                 }
             )
-            .then(if (minimalMiniPlayer) Modifier else Modifier.border(
+            .then(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier else Modifier.border(
                 1.dp,
-                if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f)
-                else if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.White.copy(0.28f)
-                else textColor.copy(0.12f),
+                if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f) else textColor.copy(0.12f),
                 miniPlayerShape
             ))
             .pointerInput(track?.id) {
