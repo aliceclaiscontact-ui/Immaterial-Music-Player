@@ -144,6 +144,8 @@ data class MMPThemeConfig(
                     return value.toLong()
                 }
 
+                if (root.has("format") && root.optString("format") != THEME_FORMAT) return null
+
                 if (root.optString("format") == THEME_FORMAT) {
                     if (root.optInt("schemaVersion", -1) != SCHEMA_VERSION) return null
                     val theme = requiredObject(root, "theme")
