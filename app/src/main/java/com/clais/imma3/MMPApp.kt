@@ -1654,6 +1654,10 @@ fun MMPApp(
                         glassDepth = themeConfig.glassDepth,
                         glassDispersion = themeConfig.glassDispersion,
                         rimShine = themeConfig.rimShine,
+                        glassZoom = themeConfig.glassZoom,
+                        blurIntensity = themeConfig.blurIntensity,
+                        motionScale = themeConfig.motionScale,
+                        motionDurationMs = themeConfig.motionDurationMs,
                         onTabSelected = { selectedBottomTab = it }
                     )
                 }
