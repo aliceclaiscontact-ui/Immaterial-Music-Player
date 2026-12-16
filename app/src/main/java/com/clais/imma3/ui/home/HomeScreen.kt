@@ -253,6 +253,7 @@ fun HomeScreen(
                                         showCoverThumb = true,
                                         isSelected = false,
                                         isSelectionMode = false,
+                                        visualStyle = themeConfig.visualStyle,
                                         onAddToPlaylist = { onAddTrackToPlaylistClick(track) },
                                         onLongClick = {},
                                         onClick = { onTrackClick(track) }
