@@ -142,7 +142,7 @@ private fun ExpandingNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val weight by animateFloatAsState(
-                targetValue = if (selected) 1.62f else 1f,
+                targetValue = if (selected) 1.9f else 0.9f,
                 animationSpec = if (motionScale <= 0f) androidx.compose.animation.core.snap() else spring(
                     dampingRatio = 0.82f,
                     stiffness = 520f / motionScale.coerceIn(0.25f, 2f)
@@ -168,7 +168,7 @@ private fun ExpandingNavigationDock(
                         ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                     )
                     .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab)
-                    .padding(horizontal = if (selected) 14.dp else 8.dp),
+                    .padding(horizontal = if (selected) 8.dp else 6.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -189,9 +189,10 @@ private fun ExpandingNavigationDock(
                     Text(
                         destination.label,
                         color = contentColor,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
