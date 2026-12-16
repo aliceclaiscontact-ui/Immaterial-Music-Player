@@ -246,6 +246,7 @@ fun FullScreenPlayerOverlay(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
 
     var showFullLyricsOverlay by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -563,7 +564,6 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
-            val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
             val playCornerDp by animateDpAsState(
                 targetValue = if (expressivePlayer) { if (isPlaying) 26.dp else 34.dp } else { if (isPlaying) 24.dp else 44.dp },
                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 420f),
