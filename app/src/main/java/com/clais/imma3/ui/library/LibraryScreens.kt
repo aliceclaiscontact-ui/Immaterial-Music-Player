@@ -141,7 +141,8 @@ fun CleanHeaderLayout(
     showAddButton: Boolean = true,
     albumRepeatEnabled: Boolean = false,
     onToggleAlbumRepeat: (() -> Unit)? = null,
-    isArtistPage: Boolean = false
+    isArtistPage: Boolean = false,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
@@ -355,7 +356,12 @@ fun CleanHeaderLayout(
         } else {
             items(tracks, key = { trackStableKey(it) }) { track ->
                 Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    TrackListItem(track, RoundedCornerShape(16.dp), expressiveShape, primaryColor, textColor, surfaceColor, null, true, false, false, onToggleTrackInPlaylist != null, { (onToggleTrackInPlaylist ?: onAddTrackToPlaylistClick)(track) }, {}) { onPlayContext(tracks, track) }
+                    TrackListItem(
+                        track, RoundedCornerShape(20.dp), expressiveShape, primaryColor, textColor,
+                        surfaceColor, null, true, false, false, onToggleTrackInPlaylist != null,
+                        { (onToggleTrackInPlaylist ?: onAddTrackToPlaylistClick)(track) }, {},
+                        visualStyle = visualStyle
+                    ) { onPlayContext(tracks, track) }
                 }
             }
         }
@@ -615,7 +621,8 @@ fun LibraryScreen(
             onAddTrackToPlaylistClick = onAddTrackToPlaylistClick,
             onAddMultipleTracksToPlaylist = onAddMultipleTracksToPlaylist,
             showAddButton = true,
-            isArtistPage = true
+            isArtistPage = true,
+            visualStyle = visualStyle
         )
         return
     }
@@ -623,7 +630,7 @@ fun LibraryScreen(
     if (openedPlaylist != null) {
         val currentPl = playlists.find { it.id == openedPlaylist.id } ?: openedPlaylist
         val plTracks = remember(currentPl, tracks) { resolvePlaylistTracks(currentPl, tracks) }
-        CleanHeaderLayout(currentPl.name, if (currentPl.description.isNotBlank()) currentPl.description else "Плейлист • ${context.resources.getQuantityString(R.plurals.track_count, plTracks.size, plTracks.size)}", plTracks, currentPl.coverUri, primaryColor, textColor, surfaceColor, bgColor, expressiveShape, currentTrack, isPlaying, isShuffleEnabled, { onSetOpenedPlaylist(null) }, { onEditPlaylist(currentPl) }, onPlayContext, onTogglePlay, onToggleShuffle, onAddTrackToPlaylistClick, onAddMultipleTracksToPlaylist, { onOpenPlaylistTrackPicker(currentPl) }, { onToggleTrackInPlaylist(currentPl, it) })
+        CleanHeaderLayout(currentPl.name, if (currentPl.description.isNotBlank()) currentPl.description else "Плейлист • ${context.resources.getQuantityString(R.plurals.track_count, plTracks.size, plTracks.size)}", plTracks, currentPl.coverUri, primaryColor, textColor, surfaceColor, bgColor, expressiveShape, currentTrack, isPlaying, isShuffleEnabled, { onSetOpenedPlaylist(null) }, { onEditPlaylist(currentPl) }, onPlayContext, onTogglePlay, onToggleShuffle, onAddTrackToPlaylistClick, onAddMultipleTracksToPlaylist, { onOpenPlaylistTrackPicker(currentPl) }, { onToggleTrackInPlaylist(currentPl, it) }, visualStyle = visualStyle)
         return
     }
 
@@ -652,7 +659,8 @@ fun LibraryScreen(
             onAddMultipleTracksToPlaylist,
             showAddButton = false,
             albumRepeatEnabled = albumRepeatEnabled,
-            onToggleAlbumRepeat = onToggleAlbumRepeat
+            onToggleAlbumRepeat = onToggleAlbumRepeat,
+            visualStyle = visualStyle
         )
         return
     }
