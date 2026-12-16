@@ -270,8 +270,17 @@ private fun LiquidGlassNavigationDock(
         modifier = Modifier.fillMaxWidth()
             .shadow((7f + glassDepth.coerceIn(0f, 1f) * 14f).dp, shape)
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(glassTop, surfaceColor.copy(alpha = 0.48f), glassBottom)))
-            .border(1.dp, gloss, shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (isLightMode) 0.72f else 0.28f),
+                        glassTop.copy(alpha = 0.88f),
+                        surfaceColor.copy(alpha = 0.34f),
+                        glassBottom.copy(alpha = 0.82f)
+                    )
+                )
+            )
+            .border(1.2.dp, gloss, shape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -280,7 +289,7 @@ private fun LiquidGlassNavigationDock(
             val selected = selectedTab == index
             val itemWeight by animateFloatAsState(
                 if (selected) 1f + 0.5f * motionScale.coerceIn(0f, 2f) else 1f,
-                spring(dampingRatio = 0.86f, stiffness = 440f),
+                spring(dampingRatio = 1.0f, stiffness = 720f),
                 label = "glass-dock-weight-$index"
             )
             val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.84f)
@@ -306,8 +315,8 @@ private fun LiquidGlassNavigationDock(
                 Icon(destination.icon, destination.label, tint = tint, modifier = Modifier.size(22.dp))
                 AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(tween(transitionDuration)) + slideInHorizontally(tween(transitionDuration)) { it / 5 },
-                    exit = fadeOut(tween(transitionDuration)) + slideOutHorizontally(tween(transitionDuration)) { it / 5 }
+                    enter = fadeIn(tween(transitionDuration)),
+                    exit = fadeOut(tween((transitionDuration * 0.72f).toInt()))
                 ) {
                     Text(destination.label, color = tint, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp))
                 }
