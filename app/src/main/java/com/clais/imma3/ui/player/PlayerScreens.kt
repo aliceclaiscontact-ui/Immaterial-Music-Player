@@ -132,6 +132,7 @@ fun MiniPlayerBar(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     onBarClick: () -> Unit,
     onPlayPause: () -> Unit,
     onSwipeNext: () -> Unit,
@@ -139,13 +140,19 @@ fun MiniPlayerBar(
 ) {
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
+    val expressiveMiniPlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
+    val miniPlayerShape = if (expressiveMiniPlayer) RoundedCornerShape(25.dp) else cardShape
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape)
-            .background(surfaceColor.copy(0.96f))
-            .border(1.dp, textColor.copy(0.12f), cardShape)
+            .clip(miniPlayerShape)
+            .background(
+                if (expressiveMiniPlayer) Brush.linearGradient(
+                    listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
+                ) else Brush.verticalGradient(listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f)))
+            )
+            .border(1.dp, if (expressiveMiniPlayer) primaryColor.copy(0.17f) else textColor.copy(0.12f), miniPlayerShape)
             .pointerInput(track?.id) {
                 detectDragGestures(
                     onDragStart = { dragX = 0f; dragY = 0f },
@@ -167,7 +174,7 @@ fun MiniPlayerBar(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(46.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(48.dp).clip(if (expressiveMiniPlayer) RoundedCornerShape(15.dp) else RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
             val validArt = metadata.coverArt?.takeIf { !it.isRecycled }
             if (validArt != null) Image(validArt.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             else Icon(Icons.Filled.MusicNote, null, tint = primaryColor)
@@ -184,7 +191,7 @@ fun MiniPlayerBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp).clip(expressiveShape).background(primaryColor)) {
+        IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp).clip(if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
             PlaybackStateIcon(isPlaying, Color.Black)
         }
     }
