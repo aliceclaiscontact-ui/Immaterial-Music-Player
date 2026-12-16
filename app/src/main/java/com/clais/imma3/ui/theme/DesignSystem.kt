@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -149,7 +150,16 @@ private fun ExpandingNavigationDock(
                 ),
                 label = "lompeed-dock-weight-$index"
             )
-            val contentColor = if (selected) contentOn(primaryColor) else textColor
+            val selectedContainerColor by animateColorAsState(
+                targetValue = if (selected) primaryColor else Color.Transparent,
+                animationSpec = tween(transitionDuration),
+                label = "lompeed-dock-container-$index"
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) contentOn(primaryColor) else textColor,
+                animationSpec = tween(transitionDuration),
+                label = "lompeed-dock-content-$index"
+            )
             val iconScale by animateFloatAsState(
                 targetValue = if (selected) 1.08f else 1f,
                 animationSpec = spring(
@@ -163,9 +173,12 @@ private fun ExpandingNavigationDock(
                     .shadow(if (selected) 5.dp else 0.dp, RoundedCornerShape(50.dp))
                     .clip(RoundedCornerShape(50.dp))
                     .background(
-                        if (selected) Brush.verticalGradient(
-                            listOf(primaryColor, primaryColor.copy(alpha = 0.88f))
-                        ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                        Brush.verticalGradient(
+                            listOf(
+                                selectedContainerColor,
+                                selectedContainerColor.copy(alpha = selectedContainerColor.alpha * 0.88f)
+                            )
+                        )
                     )
                     .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab)
                     .padding(horizontal = if (selected) 8.dp else 6.dp),
