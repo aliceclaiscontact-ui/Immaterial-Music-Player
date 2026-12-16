@@ -282,6 +282,7 @@ fun CleanHeaderLayout(
                             DropdownMenu(
                                 expanded = showArtistPhotoMenu,
                                 onDismissRequest = { showArtistPhotoMenu = false },
+                        containerColor = Color.Transparent,
                                 modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                                     Modifier.liquidGlassSurface(
                                         shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
@@ -776,7 +777,8 @@ fun LibraryScreen(
                         IconButton(onClick = { showSortMenu = true }, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) {
                             Icon(Icons.Filled.Sort, "Сортировка", tint = primaryColor, modifier = Modifier.size(20.dp))
                         }
-                        DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
+                        containerColor = Color.Transparent, modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                                 Modifier.liquidGlassSurface(
                                     shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
                                     primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.72f
