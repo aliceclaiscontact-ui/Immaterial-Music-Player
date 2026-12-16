@@ -577,7 +577,8 @@ fun LibraryScreen(
     onCreateNewPlaylistClick: () -> Unit,
     onRescanClick: () -> Unit,
     albumRepeatEnabled: Boolean = false,
-    onToggleAlbumRepeat: (() -> Unit)? = null
+    onToggleAlbumRepeat: (() -> Unit)? = null,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
     val context = LocalContext.current
     var category by remember { mutableIntStateOf(0) }
@@ -719,7 +720,13 @@ fun LibraryScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Медиатека", fontSize = 26.sp, fontWeight = FontWeight.Black, color = textColor)
+                Text(
+                    "Медиатека",
+                    fontSize = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 28.sp else 26.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) (-0.45).sp else 0.sp,
+                    color = textColor
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onRescanClick, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) {
                         Icon(Icons.Filled.Refresh, "Рескан", tint = primaryColor, modifier = Modifier.size(20.dp))
@@ -762,9 +769,10 @@ fun LibraryScreen(
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(50.dp))
-                    .background(surfaceColor.copy(alpha = 0.72f))
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    .background(surfaceColor.copy(alpha = 0.82f))
+                    .border(1.dp, textColor.copy(alpha = 0.055f), RoundedCornerShape(50.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
@@ -774,21 +782,49 @@ fun LibraryScreen(
                     Triple(Icons.Filled.Album, "Альбомы", 3)
                 ).forEach { (tabIcon, label, index) ->
                     val selected = category == index
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
+                    val expressive = visualStyle == LompeedVisualStyle.EXPRESSIVE
+                    val tabWeight by animateFloatAsState(
+                        targetValue = if (expressive && selected) 1.62f else 1f,
+                        animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                        label = "library-category-weight-$index"
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (selected) 1.08f else 1f,
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 620f),
+                        label = "library-category-icon-$index"
+                    )
+                    Row(
+                        modifier = Modifier.weight(tabWeight).height(42.dp)
                             .clip(RoundedCornerShape(50.dp))
                             .background(if (selected) primaryColor else Color.Transparent)
                             .clickable { category = index }
-                            .padding(horizontal = 2.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.Center
+                            .padding(horizontal = if (selected && expressive) 12.dp else 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = tabIcon,
                             contentDescription = label,
                             tint = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(21.dp).graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                            }
                         )
+                        AnimatedVisibility(
+                            visible = selected && expressive,
+                            enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
+                            exit = fadeOut(tween(120)) + shrinkHorizontally(tween(160))
+                        ) {
+                            Text(
+                                label,
+                                color = if (primaryColor.luminance() > 0.45f) Color.Black else Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(start = 6.dp)
+                            )
+                        }
                     }
                 }
             }
