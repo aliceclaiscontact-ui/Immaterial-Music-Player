@@ -154,8 +154,11 @@ fun MiniPlayerBar(
             .fillMaxWidth()
             .then(
                 if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                    Modifier.liquidGlassSurface(
-                        miniPlayerShape, surfaceColor, primaryColor,
+                    Modifier.prismalDynamicGlassSurface(
+                        shape = miniPlayerShape,
+                        cornerRadius = 28.dp,
+                        surfaceColor = surfaceColor,
+                        primaryColor = primaryColor,
                         isLightMode = textColor.luminance() < 0.5f,
                         depth = 0.72f
                     )
