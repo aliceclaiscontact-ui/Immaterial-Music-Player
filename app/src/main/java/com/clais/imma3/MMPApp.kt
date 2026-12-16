@@ -71,7 +71,7 @@ import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 
-@OptIn(UnstableApi::class)
+@UnstableApi
 @Composable
 fun MMPApp(
     onThemeLightChanged: (Boolean) -> Unit = {},
