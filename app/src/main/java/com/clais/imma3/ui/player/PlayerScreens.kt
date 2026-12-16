@@ -591,7 +591,7 @@ fun FullScreenPlayerOverlay(
                 }
                 Box(
                     modifier = Modifier
-                        .size(if (expressivePlayer) 76.dp else 64.dp)
+                        .then(if (expressivePlayer) Modifier.size(76.dp) else Modifier.width(64.dp).height(76.dp))
                         .clip(RoundedCornerShape(playCornerDp))
                         .background(primaryColor)
                         .clickable { onPlayPause() },
