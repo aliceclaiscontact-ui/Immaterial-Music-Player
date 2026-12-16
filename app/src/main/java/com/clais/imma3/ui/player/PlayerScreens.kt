@@ -141,18 +141,41 @@ fun MiniPlayerBar(
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
     val expressiveMiniPlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
-    val miniPlayerShape = if (expressiveMiniPlayer) RoundedCornerShape(25.dp) else cardShape
+    val minimalMiniPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
+    val miniPlayerShape = when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(25.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(28.dp)
+        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(13.dp)
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(miniPlayerShape)
             .background(
-                if (expressiveMiniPlayer) Brush.linearGradient(
-                    listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
-                ) else Brush.verticalGradient(listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f)))
+                when (visualStyle) {
+                    LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
+                        listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
+                    )
+                    LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.16f), surfaceColor.copy(alpha = 0.76f), surfaceColor.copy(alpha = 0.58f))
+                    )
+                    LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(
+                        listOf(surfaceColor, surfaceColor)
+                    )
+                    LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(
+                        listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f))
+                    )
+                }
             )
-            .border(1.dp, if (expressiveMiniPlayer) primaryColor.copy(0.17f) else textColor.copy(0.12f), miniPlayerShape)
+            .then(if (minimalMiniPlayer) Modifier else Modifier.border(
+                1.dp,
+                if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f)
+                else if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.White.copy(0.28f)
+                else textColor.copy(0.12f),
+                miniPlayerShape
+            ))
             .pointerInput(track?.id) {
                 detectDragGestures(
                     onDragStart = { dragX = 0f; dragY = 0f },
@@ -191,7 +214,7 @@ fun MiniPlayerBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp).clip(if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
+        IconButton(onClick = onPlayPause, modifier = Modifier.size(if (minimalMiniPlayer) 40.dp else 44.dp).clip(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.IOS_15) CircleShape else if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
             PlaybackStateIcon(isPlaying, Color.Black)
         }
     }
