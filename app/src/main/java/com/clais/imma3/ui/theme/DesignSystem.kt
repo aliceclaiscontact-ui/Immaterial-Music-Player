@@ -90,11 +90,30 @@ fun Modifier.liquidGlassSurface(
             Color.White.copy(alpha = 0.42f)
         )
     )
+    val depthFactor = depth.coerceIn(0f, 1.5f) / 1.5f
+    val innerGlow = Brush.radialGradient(
+        colors = listOf(
+            primaryColor.copy(alpha = if (isLightMode) 0.16f else 0.22f),
+            Color.Transparent
+        )
+    )
+    val specularSweep = Brush.linearGradient(
+        colorStops = arrayOf(
+            0.00f to Color.White.copy(alpha = if (isLightMode) 0.74f else 0.34f),
+            0.16f to Color.White.copy(alpha = if (isLightMode) 0.30f else 0.14f),
+            0.42f to Color.Transparent,
+            0.78f to primaryColor.copy(alpha = 0.045f + depthFactor * 0.07f),
+            1.00f to Color.White.copy(alpha = if (isLightMode) 0.16f else 0.10f)
+        )
+    )
     return this
-        .shadow((8f + depth.coerceIn(0f, 1.5f) * 10f).dp, shape)
+        .shadow((9f + depth.coerceIn(0f, 1.5f) * 12f).dp, shape)
         .clip(shape)
-        .background(Brush.verticalGradient(listOf(topTint, midTint, surfaceColor.copy(alpha = 0.24f), baseTint)))
-        .border(1.15.dp, rim, shape)
+        .background(Brush.verticalGradient(listOf(topTint, midTint, surfaceColor.copy(alpha = 0.20f), baseTint)), shape)
+        .background(innerGlow, shape)
+        .background(specularSweep, shape)
+        .border(1.2.dp, rim, shape)
+        .border(0.55.dp, Color.White.copy(alpha = if (isLightMode) 0.50f else 0.20f), shape)
 }
 
 private data class NavDestination(
@@ -300,19 +319,25 @@ private fun LiquidGlassNavigationDock(
 
     Row(
         modifier = Modifier.fillMaxWidth()
-            .shadow((7f + glassDepth.coerceIn(0f, 1f) * 14f).dp, shape)
-            .clip(shape)
+            .liquidGlassSurface(
+                shape = shape,
+                surfaceColor = glassBottom,
+                primaryColor = primaryColor,
+                isLightMode = isLightMode,
+                depth = 0.85f + glassDepth.coerceIn(0f, 1f) * 0.55f
+            )
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (isLightMode) 0.72f else 0.28f),
-                        glassTop.copy(alpha = 0.88f),
-                        surfaceColor.copy(alpha = 0.34f),
-                        glassBottom.copy(alpha = 0.82f)
+                        Color.White.copy(alpha = if (isLightMode) 0.18f else 0.12f),
+                        glassTop.copy(alpha = 0.10f),
+                        Color.Transparent,
+                        glassBottom.copy(alpha = 0.16f)
                     )
-                )
+                ),
+                shape
             )
-            .border(1.2.dp, gloss, shape)
+            .border(0.8.dp, gloss, shape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -320,15 +345,15 @@ private fun LiquidGlassNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val itemWeight by animateFloatAsState(
-                if (selected) 1f + 0.5f * motionScale.coerceIn(0f, 2f) else 1f,
-                spring(dampingRatio = 1.0f, stiffness = 720f),
+                if (selected) 1.42f else 1f,
+                spring(dampingRatio = 0.86f, stiffness = 430f / motionScale.coerceIn(0.65f, 1.6f)),
                 label = "glass-dock-weight-$index"
             )
             val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.84f)
             Row(
                 modifier = Modifier.weight(itemWeight).height(54.dp)
                     .graphicsLayer {
-                        val zoom = if (selected) glassZoom.coerceIn(1f, 1.2f) else 1f
+                        val zoom = if (selected) glassZoom.coerceIn(1f, 1.12f) else 1f
                         scaleX = zoom
                         scaleY = zoom
                     }
