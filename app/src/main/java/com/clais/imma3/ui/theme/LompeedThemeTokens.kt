@@ -1,7 +1,7 @@
 package com.clais.imma3.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import com.clais.imma3.domain.model.LompeedThemeConfig
+import com.clais.imma3.domain.model.MMPThemeConfig
 import com.clais.imma3.domain.model.LompeedVisualStyle
 import com.clais.imma3.domain.model.ThemeMode
 
@@ -19,7 +19,7 @@ data class LompeedThemeTokens(
     val usesGlassSurfaces: Boolean
 ) {
     companion object {
-        fun resolve(config: LompeedThemeConfig, isLightMode: Boolean): LompeedThemeTokens {
+        fun resolve(config: MMPThemeConfig, isLightMode: Boolean): LompeedThemeTokens {
             val background = when (config.visualStyle) {
                 LompeedVisualStyle.EXPRESSIVE -> when (config.themeMode) {
                     ThemeMode.ADAPTIVE -> 0xFF141218
