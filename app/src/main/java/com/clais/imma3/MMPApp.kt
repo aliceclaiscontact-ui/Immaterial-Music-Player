@@ -1368,7 +1368,13 @@ fun MMPApp(
                             onTrackClick = { playTrack(it, deviceTracks, sourceLabel = "Моя Медиатека") },
                             onAddTrackToPlaylistClick = { tracksToAddToPlaylist = listOf(it) },
                             onStartMyWaveClick = { startMyWave5050() },
-                            onExportTheme = { exportLauncher.launch("${themeConfig.themeName}.mmpui") },
+                            onExportTheme = {
+                                val safeThemeName = themeConfig.themeName
+                                    .replace(Regex("[^A-Za-z0-9А-Яа-я_-]+"), "-")
+                                    .trim('-')
+                                    .ifBlank { "Lompeed-Theme" }
+                                exportLauncher.launch("$safeThemeName.mmpui")
+                            },
                             onImportTheme = { importLauncher.launch(arrayOf("*/*")) },
                             settingsOnly = tab == 3
                         )
