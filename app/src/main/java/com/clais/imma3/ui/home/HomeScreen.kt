@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -170,6 +171,37 @@ fun HomeScreen(
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
+                            if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                Box(
+                                    Modifier.fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.28f),
+                                                    Color.White.copy(alpha = 0.045f),
+                                                    Color.Transparent,
+                                                    primaryColor.copy(alpha = 0.12f)
+                                                )
+                                            )
+                                        )
+                                )
+                                Box(
+                                    Modifier.align(Alignment.TopStart)
+                                        .offset(x = (-42).dp, y = (-74).dp)
+                                        .size(250.dp)
+                                        .clip(CircleShape)
+                                        .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.42f), Color.Transparent)))
+                                        .blur(36.dp)
+                                )
+                                Box(
+                                    Modifier.align(Alignment.BottomEnd)
+                                        .offset(x = 58.dp, y = 58.dp)
+                                        .size(230.dp)
+                                        .clip(CircleShape)
+                                        .background(Brush.radialGradient(listOf(primaryColor.copy(alpha = 0.48f), Color.Transparent)))
+                                        .blur(42.dp)
+                                )
+                            }
                             if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE || themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                             Box(
                                 Modifier.align(Alignment.Center).offset(x = (-56).dp, y = 12.dp)
