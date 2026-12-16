@@ -147,7 +147,7 @@ data class MMPThemeConfig(
                 if (root.has("format") && root.optString("format") != THEME_FORMAT) return null
 
                 if (root.optString("format") == THEME_FORMAT) {
-                    if (root.optInt("schemaVersion", -1) != SCHEMA_VERSION) return null
+                    if (requiredInt(root, "schemaVersion", SCHEMA_VERSION, SCHEMA_VERSION) != SCHEMA_VERSION) return null
                     val theme = requiredObject(root, "theme")
                     val colors = requiredObject(root, "colors")
                     val shapes = requiredObject(root, "shapes")
