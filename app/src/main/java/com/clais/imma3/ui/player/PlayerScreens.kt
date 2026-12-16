@@ -363,7 +363,12 @@ fun FullScreenPlayerOverlay(
                     DropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
-                        modifier = Modifier.background(surfaceColor)
+                        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
+                                primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.76f
+                            )
+                        } else Modifier.background(surfaceColor)
                     ) {
                         DropdownMenuItem(
                             text = { Text("Повтор фрагмента", color = textColor, fontWeight = FontWeight.Medium) },
