@@ -199,6 +199,7 @@ fun FullScreenPlayerOverlay(
     bgColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     onDismiss: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onEditTagsClick: () -> Unit,
@@ -356,8 +357,32 @@ fun FullScreenPlayerOverlay(
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .padding((1f - coverScale).dp * 70)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(surfaceColor)
+                    .clip(
+                        RoundedCornerShape(
+                            when (visualStyle) {
+                                LompeedVisualStyle.EXPRESSIVE -> 24.dp
+                                LompeedVisualStyle.LIQUID_GLASS -> 34.dp
+                                LompeedVisualStyle.MINIMALISM -> 8.dp
+                                LompeedVisualStyle.IOS_15 -> 13.dp
+                            }
+                        )
+                    )
+                    .background(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Brush.linearGradient(
+                                listOf(Color.White.copy(alpha = 0.18f), surfaceColor, primaryColor.copy(alpha = 0.10f))
+                            )
+                        } else surfaceColor
+                    )
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.border(
+                                1.dp,
+                                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f), primaryColor.copy(alpha = 0.30f))),
+                                RoundedCornerShape(34.dp)
+                            )
+                        } else Modifier
+                    )
                     .onGloballyPositioned { coverWidthPx = it.size.width.toFloat().coerceAtLeast(1f) }
                     .pointerInput(track.id) {
                         detectDragGestures(
