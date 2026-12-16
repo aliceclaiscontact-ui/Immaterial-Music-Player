@@ -366,6 +366,7 @@ fun FullScreenPlayerOverlay(
                     DropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
+                        containerColor = Color.Transparent,
                         modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                             Modifier.prismalDynamicGlassSurface(
                                 shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
