@@ -596,6 +596,11 @@ fun SettingsAndThemeEditor(
                                 )
                                 LompeedVisualStyle.entries.forEach { style ->
                                     val selected = themeConfig.visualStyle == style
+                                    val selectionScale by animateFloatAsState(
+                                        targetValue = if (selected) 1.012f else 1f,
+                                        animationSpec = spring(dampingRatio = 0.78f, stiffness = 620f),
+                                        label = "theme-card-selection-${style.name}"
+                                    )
                                     val previewShape = when (style) {
                                         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(22.dp)
                                         LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
@@ -624,6 +629,7 @@ fun SettingsAndThemeEditor(
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
+                                            .graphicsLayer { scaleX = selectionScale; scaleY = selectionScale }
                                             .clip(RoundedCornerShape(20.dp))
                                             .background(if (selected) primaryColor.copy(0.12f) else textColor.copy(0.035f))
                                             .border(
