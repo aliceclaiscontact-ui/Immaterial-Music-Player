@@ -1502,6 +1502,8 @@ fun MMPApp(
                                     onlineLibraryViewModel.saveTrackIfMissing(trkObj)
                                     tracksToAddToPlaylist = listOf(trkObj)
                                 }
+                            ,
+                                visualStyle = themeConfig.visualStyle
                             )
                         } else {
                             SoundCloudScreen(
@@ -1621,6 +1623,8 @@ fun MMPApp(
                                     onlineLibraryViewModel.saveTrackIfMissing(trkObj)
                                     tracksToAddToPlaylist = listOf(trkObj)
                                 }
+                            ,
+                                visualStyle = themeConfig.visualStyle
                             )
                         }
                     }
