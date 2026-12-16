@@ -260,7 +260,7 @@ object StorageHelper {
 
         return if (isUntouchedLegacyDefault || isGeneratedPurpleImmaDefault || isUntouchedImmaOneDefault) {
             stored.copy(
-                themeName = "Material 3 Expressive",
+                themeName = "Lompeed Expressive",
                 primaryHex = 0xFF6750A4L,
                 secondaryHex = 0xFF625B71L,
                 bgHex = 0xFF141218L

@@ -648,24 +648,6 @@ fun SettingsAndThemeEditor(
                                         onValueChange = { onThemeChange(themeConfig.copy(glassDepth = it)) },
                                         valueRange = 0f..1f
                                     )
-                                    Text("Цветовая дисперсия", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassDispersion,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassDispersion = it)) },
-                                        valueRange = 0f..0.2f
-                                    )
-                                    Text("Увеличение линзы", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassZoom,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassZoom = it)) },
-                                        valueRange = 1f..1.2f
-                                    )
-                                    Text("Радиус углов", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.cornerRadiusDp,
-                                        onValueChange = { onThemeChange(themeConfig.copy(cornerRadiusDp = it)) },
-                                        valueRange = 20f..34f
-                                    )
                                     Text("Блики по краям", color = textColor, fontSize = 12.sp)
                                     Slider(
                                         value = themeConfig.rimShine,
@@ -676,36 +658,6 @@ fun SettingsAndThemeEditor(
                             }
                         }
                     } else {
-                        item {
-                            Column(
-                                Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(surfaceColor)
-                                    .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text("Типографика и анимации", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Размер шрифта", color = textColor, fontSize = 12.sp)
-                                Slider(
-                                    value = themeConfig.typographyScale,
-                                    onValueChange = { onThemeChange(themeConfig.copy(typographyScale = it)) },
-                                    valueRange = 0.8f..1.3f
-                                )
-                                Text("Интенсивность анимации", color = textColor, fontSize = 12.sp)
-                                Slider(
-                                    value = themeConfig.motionScale,
-                                    onValueChange = { onThemeChange(themeConfig.copy(motionScale = it)) },
-                                    valueRange = 0f..1.5f
-                                )
-                                Text("Длительность перехода", color = textColor, fontSize = 12.sp)
-                                Slider(
-                                    value = themeConfig.motionDurationMs.toFloat(),
-                                    onValueChange = { onThemeChange(themeConfig.copy(motionDurationMs = it.toInt())) },
-                                    valueRange = 80f..500f
-                                )
-                            }
-                        }
                         item {
                             Column(
                                 Modifier.fillMaxWidth()
