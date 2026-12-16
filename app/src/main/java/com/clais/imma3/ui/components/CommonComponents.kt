@@ -434,13 +434,25 @@ fun TrackListItem(
             .fillMaxWidth()
             .graphicsLayer { scaleX = selectedScale; scaleY = selectedScale }
             .clip(cardShape)
-            .background(rowBrush)
             .then(
-                if (isSelected || visualStyle == LompeedVisualStyle.EXPRESSIVE ||
-                    visualStyle == LompeedVisualStyle.LIQUID_GLASS ||
-                    visualStyle == LompeedVisualStyle.IOS_15
-                ) Modifier.border(if (isSelected) 1.5.dp else 1.dp, rowBorder, cardShape)
-                else Modifier
+                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS && !isSelected) {
+                    Modifier.liquidGlassSurface(
+                        shape = cardShape,
+                        surfaceColor = surfaceColor,
+                        primaryColor = primaryColor,
+                        isLightMode = textColor.luminance() < 0.5f,
+                        depth = 0.34f
+                    )
+                } else {
+                    Modifier.background(rowBrush)
+                        .then(
+                            if (isSelected || visualStyle == LompeedVisualStyle.EXPRESSIVE ||
+                                visualStyle == LompeedVisualStyle.LIQUID_GLASS ||
+                                visualStyle == LompeedVisualStyle.IOS_15
+                            ) Modifier.border(if (isSelected) 1.5.dp else 1.dp, rowBorder, cardShape)
+                            else Modifier
+                        )
+                }
             )
             .combinedClickable(
                 onClick = onClick,
