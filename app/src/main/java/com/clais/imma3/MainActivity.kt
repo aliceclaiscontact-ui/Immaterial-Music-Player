@@ -9,7 +9,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.clais.imma3.data.remote.SoundCloudDiagnostics
 import com.clais.imma3.playback.MediaPlaybackService
+import androidx.media3.common.util.UnstableApi
 
+@UnstableApi
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
