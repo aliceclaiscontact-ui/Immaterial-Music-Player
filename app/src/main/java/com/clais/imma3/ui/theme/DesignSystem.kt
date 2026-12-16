@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,10 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clais.imma3.domain.model.LompeedVisualStyle
@@ -76,6 +75,10 @@ fun ExpressiveNavigationBar(
     glassDepth: Float = 0.22f,
     glassDispersion: Float = 0.035f,
     rimShine: Float = 0.55f,
+    glassZoom: Float = 1.025f,
+    blurIntensity: Float = 18f,
+    motionScale: Float = 1f,
+    motionDurationMs: Int = 220,
     onTabSelected: (Int) -> Unit
 ) {
     val destinations = listOf(
@@ -87,11 +90,13 @@ fun ExpressiveNavigationBar(
 
     when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> ExpandingNavigationDock(
-            destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
+            destinations, selectedTab, primaryColor, textColor, surfaceColor,
+            motionScale, motionDurationMs, onTabSelected
         )
         LompeedVisualStyle.LIQUID_GLASS -> LiquidGlassNavigationDock(
             destinations, selectedTab, primaryColor, textColor, surfaceColor,
-            isLightMode, glassBend, glassDepth, glassDispersion, rimShine, onTabSelected
+            isLightMode, glassBend, glassDepth, glassDispersion, rimShine,
+            glassZoom, blurIntensity, motionScale, motionDurationMs, onTabSelected
         )
         LompeedVisualStyle.MINIMALISM -> MinimalNavigationDock(
             destinations, selectedTab, primaryColor, textColor, onTabSelected
@@ -109,8 +114,11 @@ private fun ExpandingNavigationDock(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    motionScale: Float,
+    motionDurationMs: Int,
     onTabSelected: (Int) -> Unit
 ) {
+    val transitionDuration = (motionDurationMs * motionScale.coerceIn(0f, 2f)).toInt().coerceIn(0, 1000)
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(50.dp))
@@ -122,7 +130,7 @@ private fun ExpandingNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val weight by animateFloatAsState(
-                targetValue = if (selected) 1.62f else 1f,
+                targetValue = if (selected) 1f + 0.62f * motionScale.coerceIn(0f, 2f) else 1f,
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
                 label = "lompeed-dock-weight-$index"
             )
@@ -144,8 +152,8 @@ private fun ExpandingNavigationDock(
                 )
                 AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(tween(130)) + slideInHorizontally(tween(180)) { it / 5 },
-                    exit = fadeOut(tween(90)) + slideOutHorizontally(tween(100)) { it / 5 }
+                    enter = fadeIn(tween(transitionDuration)) + slideInHorizontally(tween(transitionDuration)) { it / 5 },
+                    exit = fadeOut(tween(transitionDuration)) + slideOutHorizontally(tween(transitionDuration)) { it / 5 }
                 ) {
                     Text(
                         destination.label,
@@ -172,11 +180,17 @@ private fun LiquidGlassNavigationDock(
     glassDepth: Float,
     glassDispersion: Float,
     rimShine: Float,
+    glassZoom: Float,
+    blurIntensity: Float,
+    motionScale: Float,
+    motionDurationMs: Int,
     onTabSelected: (Int) -> Unit
 ) {
     val shape = RoundedCornerShape(50.dp)
-    val glassTop = if (isLightMode) Color.White.copy(alpha = 0.78f) else Color(0xFF344154).copy(alpha = 0.82f)
-    val glassBottom = if (isLightMode) Color(0xFFDDE7F2).copy(alpha = 0.70f) else Color(0xFF111A28).copy(alpha = 0.88f)
+    val transitionDuration = (motionDurationMs * motionScale.coerceIn(0f, 2f)).toInt().coerceIn(0, 1000)
+    val frost = (blurIntensity / 32f).coerceIn(0f, 1f)
+    val glassTop = if (isLightMode) Color.White.copy(alpha = 0.48f + frost * 0.36f) else Color(0xFF344154).copy(alpha = 0.50f + frost * 0.36f)
+    val glassBottom = if (isLightMode) Color(0xFFDDE7F2).copy(alpha = 0.42f + frost * 0.42f) else Color(0xFF111A28).copy(alpha = 0.48f + frost * 0.42f)
     val rim = (0.12f + rimShine.coerceIn(0f, 1f) * 0.36f).coerceIn(0.12f, 0.48f)
     val dispersion = glassDispersion.coerceIn(0f, 0.2f)
     val gloss = Brush.linearGradient(
@@ -201,13 +215,18 @@ private fun LiquidGlassNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val itemWeight by animateFloatAsState(
-                if (selected) 1.5f else 1f,
+                if (selected) 1f + 0.5f * motionScale.coerceIn(0f, 2f) else 1f,
                 spring(dampingRatio = 0.86f, stiffness = 440f),
                 label = "glass-dock-weight-$index"
             )
             val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.84f)
             Row(
                 modifier = Modifier.weight(itemWeight).height(54.dp)
+                    .graphicsLayer {
+                        val zoom = if (selected) glassZoom.coerceIn(1f, 1.2f) else 1f
+                        scaleX = zoom
+                        scaleY = zoom
+                    }
                     .clip(RoundedCornerShape(50.dp))
                     .background(
                         if (selected) Brush.verticalGradient(
@@ -223,8 +242,8 @@ private fun LiquidGlassNavigationDock(
                 Icon(destination.icon, destination.label, tint = tint, modifier = Modifier.size(22.dp))
                 AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(tween(150)) + slideInHorizontally(tween(190)) { it / 5 },
-                    exit = fadeOut(tween(90)) + slideOutHorizontally(tween(100)) { it / 5 }
+                    enter = fadeIn(tween(transitionDuration)) + slideInHorizontally(tween(transitionDuration)) { it / 5 },
+                    exit = fadeOut(tween(transitionDuration)) + slideOutHorizontally(tween(transitionDuration)) { it / 5 }
                 ) {
                     Text(destination.label, color = tint, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp))
                 }
@@ -255,6 +274,7 @@ private fun MinimalNavigationDock(
             )
             Box(
                 modifier = Modifier.weight(1f).height(48.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
                     .clickable { onTabSelected(index) },
                 contentAlignment = Alignment.Center
             ) {
