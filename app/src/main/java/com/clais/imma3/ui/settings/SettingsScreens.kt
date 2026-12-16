@@ -406,7 +406,7 @@ fun SettingsAndThemeEditor(
                         }
                     }
                     item {
-                        Column(modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(16.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.58f) else Modifier.clip(cardShape).background(surfaceColor)).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                 Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -493,10 +493,7 @@ fun SettingsAndThemeEditor(
                     if (selectedAppearanceTab == 0) {
                         item {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                                .background(surfaceColor)
-                                .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
-                                .padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -766,11 +763,7 @@ fun SettingsAndThemeEditor(
                         if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                             item {
                                 Column(
-                                    Modifier.fillMaxWidth()
-                                        .clip(RoundedCornerShape(24.dp))
-                                        .background(surfaceColor)
-                                        .border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
-                                        .padding(14.dp),
+                                    Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text("Настройки стекла", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
