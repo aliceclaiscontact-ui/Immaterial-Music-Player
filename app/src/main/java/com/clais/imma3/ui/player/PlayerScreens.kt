@@ -556,26 +556,35 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
-            val playCornerDp by animateDpAsState(targetValue = if (isPlaying) 24.dp else 44.dp, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "playMorph")
+            val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
+            val playCornerDp by animateDpAsState(
+                targetValue = if (expressivePlayer) { if (isPlaying) 26.dp else 34.dp } else { if (isPlaying) 24.dp else 44.dp },
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 420f),
+                label = "playMorph"
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onToggleShuffle, modifier = Modifier.size(40.dp)) {
+                IconButton(
+                    onClick = onToggleShuffle,
+                    modifier = Modifier.size(40.dp)
+                        .clip(if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
+                        .background(if (expressivePlayer && isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
+                ) {
                     Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
                 }
                 IconButton(
                     onClick = onPrev,
-                    modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                    modifier = Modifier.size(48.dp).clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape).background(primaryColor.copy(0.18f))
                 ) {
                     Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(28.dp))
                 }
                 Box(
                     modifier = Modifier
-                        .width(64.dp)
-                        .height(76.dp)
+                        .size(if (expressivePlayer) 76.dp else 64.dp)
                         .clip(RoundedCornerShape(playCornerDp))
                         .background(primaryColor)
                         .clickable { onPlayPause() },
@@ -589,7 +598,7 @@ fun FullScreenPlayerOverlay(
                 }
                 IconButton(
                     onClick = onNext,
-                    modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                    modifier = Modifier.size(48.dp).clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape).background(primaryColor.copy(0.18f))
                 ) {
                     Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(28.dp))
                 }
@@ -597,7 +606,12 @@ fun FullScreenPlayerOverlay(
                     RepeatMode.OFF -> textColor.copy(0.65f)
                     RepeatMode.ALL, RepeatMode.ONE -> primaryColor
                 }
-                IconButton(onClick = onToggleRepeat, modifier = Modifier.size(40.dp)) {
+                IconButton(
+                    onClick = onToggleRepeat,
+                    modifier = Modifier.size(40.dp)
+                        .clip(if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
+                        .background(if (expressivePlayer && repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
+                ) {
                     Icon(
                         if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
                         "Repeat",
@@ -631,8 +645,9 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
                             .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
+                            .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
                             .clickable { showFullLyricsOverlay = true },
                         contentAlignment = Alignment.Center
                     ) {
@@ -647,8 +662,9 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
                             .background(surfaceColor)
+                            .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
                             .clickable { onOpenQueueClick() },
                         contentAlignment = Alignment.Center
                     ) {
