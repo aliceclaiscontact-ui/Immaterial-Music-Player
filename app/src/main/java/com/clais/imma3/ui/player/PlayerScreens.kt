@@ -1016,8 +1016,10 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     onNext: () -> Unit,
     onPrev: () -> Unit,
     onSeek: (Long) -> Unit,
-    onSearchLyricsByQuery: (String?) -> Unit
+    onSearchLyricsByQuery: (String?) -> Unit,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
+    val isLiquidGlass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
     val lyricsPositionState = rememberUpdatedState(syncedPosMs)
@@ -1084,8 +1086,15 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 .align(Alignment.Center)
                 .width(panelWidth)
                 .height(panelHeight)
-                .clip(RoundedCornerShape(panelCorner))
-                .background(bgColor)
+                .then(
+                    if (isLiquidGlass) Modifier.liquidGlassSurface(
+                        shape = RoundedCornerShape(panelCorner),
+                        surfaceColor = bgColor,
+                        primaryColor = primaryColor,
+                        isLightMode = Color.White.luminance() < 0.5f,
+                        depth = 1.05f
+                    ) else Modifier.clip(RoundedCornerShape(panelCorner)).background(bgColor)
+                )
                 .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow))
         ) {
             if (!isLyricsExpanded) {
