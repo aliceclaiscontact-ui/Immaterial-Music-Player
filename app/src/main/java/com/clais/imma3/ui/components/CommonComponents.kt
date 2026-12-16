@@ -348,8 +348,29 @@ fun PlaylistThumb(playlist: PlaylistItem, allTracks: List<Track>, expressiveShap
 }
 @Composable
 fun ExpressiveFilterPill(text: String, selected: Boolean, primaryColor: Color, textColor: Color = Color.White, onClick: () -> Unit) {
-    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (selected) primaryColor else textColor.copy(0.08f)).border(1.dp, if (selected) primaryColor else textColor.copy(0.16f), RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(text, color = if (selected) Color.Black else textColor, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, softWrap = false)
+    val pillScale by animateFloatAsState(
+        targetValue = if (selected) 1.035f else 1f,
+        animationSpec = spring(dampingRatio = 0.68f, stiffness = 620f),
+        label = "expressive-filter-pill-scale"
+    )
+    val pillShape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
+            .clip(pillShape)
+            .background(if (selected) primaryColor else textColor.copy(0.08f))
+            .border(1.dp, if (selected) primaryColor else textColor.copy(0.16f), pillShape)
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text,
+            color = if (selected) Color.Black else textColor,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize = 12.sp,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 
