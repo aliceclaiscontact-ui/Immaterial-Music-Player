@@ -373,7 +373,19 @@ fun ListeningStatisticsContent(
     ) {
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                statsShape, surfaceColor, primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.62f
+                            )
+                        } else {
+                            Modifier.clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape)
+                        }
+                    )
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("ВСЕГО ПРОСЛУШАНО", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
@@ -383,7 +395,19 @@ fun ListeningStatisticsContent(
         }
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                statsShape, surfaceColor, primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.62f
+                            )
+                        } else {
+                            Modifier.clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape)
+                        }
+                    )
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("По дням недели", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -418,7 +442,19 @@ fun ListeningStatisticsContent(
         if (topArtists.isNotEmpty()) {
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                statsShape, surfaceColor, primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.62f
+                            )
+                        } else {
+                            Modifier.clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape)
+                        }
+                    )
+                    .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Любимые артисты", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -435,7 +471,19 @@ fun ListeningStatisticsContent(
         if (topTracks.isNotEmpty()) {
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                    .then(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            Modifier.liquidGlassSurface(
+                                statsShape, surfaceColor, primaryColor,
+                                isLightMode = textColor.luminance() < 0.5f,
+                                depth = 0.62f
+                            )
+                        } else {
+                            Modifier.clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape)
+                        }
+                    )
+                    .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Часто включаемые треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
