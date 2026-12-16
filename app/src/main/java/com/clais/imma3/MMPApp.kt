@@ -1132,33 +1132,19 @@ fun MMPApp(
         }
     }
 
-    val styleCornerRadius = when (themeConfig.visualStyle) {
-        LompeedVisualStyle.EXPRESSIVE -> 24f
-        LompeedVisualStyle.LIQUID_GLASS -> themeConfig.cornerRadiusDp.coerceIn(20f, 34f)
-        LompeedVisualStyle.MINIMALISM -> 12f
-        LompeedVisualStyle.IOS_15 -> 13f
-    }
-    val cardShape = remember(themeConfig.visualStyle, themeConfig.cornerRadiusDp) {
-        RoundedCornerShape(styleCornerRadius.dp)
-    }
-    val expressiveShape = remember(themeConfig.visualStyle, themeConfig.cornerRadiusDp) {
-        RoundedCornerShape((styleCornerRadius * 0.72f).dp)
-    }
     val isAdaptiveMode = themeConfig.themeMode == ThemeMode.ADAPTIVE ||
         themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
     val isLightMode = themeConfig.themeMode == ThemeMode.LIGHT ||
         themeConfig.themeMode == ThemeMode.ADAPTIVE_LIGHT
     LaunchedEffect(isLightMode) { onThemeLightChanged(isLightMode) }
-    val neutralBackgroundHex = when (themeConfig.visualStyle) {
-        LompeedVisualStyle.EXPRESSIVE -> when (themeConfig.themeMode) {
-            ThemeMode.ADAPTIVE -> 0xFF141218
-            ThemeMode.ADAPTIVE_LIGHT -> 0xFFF7F4FA
-            else -> themeConfig.bgHex
-        }
-        LompeedVisualStyle.LIQUID_GLASS -> if (isLightMode) 0xFFF0F4F9 else 0xFF0B111B
-        LompeedVisualStyle.MINIMALISM -> if (isLightMode) 0xFFFAFAFA else 0xFF101010
-        LompeedVisualStyle.IOS_15 -> if (isLightMode) 0xFFF2F2F7 else 0xFF000000
+    val themeTokens = LompeedThemeTokens.resolve(themeConfig, isLightMode)
+    val cardShape = remember(themeConfig.visualStyle, themeConfig.cornerRadiusDp) {
+        RoundedCornerShape(themeTokens.cardCornerRadiusDp.dp)
     }
+    val expressiveShape = remember(themeConfig.visualStyle, themeConfig.cornerRadiusDp) {
+        RoundedCornerShape(themeTokens.innerCornerRadiusDp.dp)
+    }
+    val neutralBackgroundHex = themeTokens.backgroundHex
     val effectivePrimaryHex = remember(
         themeConfig.themeMode,
         themeConfig.primaryHex,
@@ -1184,18 +1170,8 @@ fun MMPApp(
         tween(420, easing = FastOutSlowInEasing),
         label = "lompeed-background"
     )
-    val textColor = when (themeConfig.visualStyle) {
-        LompeedVisualStyle.EXPRESSIVE -> if (isLightMode) Color(0xFF1D1B20) else Color(0xFFE6E1E9)
-        LompeedVisualStyle.LIQUID_GLASS -> if (isLightMode) Color(0xFF17202B) else Color(0xFFF0F5FC)
-        LompeedVisualStyle.MINIMALISM -> if (isLightMode) Color(0xFF171717) else Color(0xFFF0F0F0)
-        LompeedVisualStyle.IOS_15 -> if (isLightMode) Color(0xFF000000) else Color(0xFFF5F5F7)
-    }
-    val surfaceColor = when (themeConfig.visualStyle) {
-        LompeedVisualStyle.EXPRESSIVE -> if (isLightMode) Color(0xFFF0ECF4) else Color(0xFF211F26)
-        LompeedVisualStyle.LIQUID_GLASS -> if (isLightMode) Color(0xDDFBFDFF) else Color(0xCC243246)
-        LompeedVisualStyle.MINIMALISM -> if (isLightMode) Color(0xFFF0F0F0) else Color(0xFF202020)
-        LompeedVisualStyle.IOS_15 -> if (isLightMode) Color(0xFFFFFFFF) else Color(0xFF1C1C1E)
-    }
+    val textColor = themeTokens.textColor
+    val surfaceColor = themeTokens.surfaceColor
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         uri?.let { selectedUri ->
