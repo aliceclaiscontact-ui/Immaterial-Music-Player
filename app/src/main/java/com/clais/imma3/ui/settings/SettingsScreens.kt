@@ -284,9 +284,15 @@ fun SettingsAndThemeEditor(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(cardShape)
-                                .background(surfaceColor)
-                                .border(if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) primaryColor else textColor.copy(0.12f), cardShape)
+                                .then(
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                        Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
+                                    } else {
+                                        Modifier.clip(cardShape).background(surfaceColor)
+                                            .border(if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) primaryColor else textColor.copy(0.12f), cardShape)
+                                    }
+                                )
+                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS && selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
                                 .clickable {
                                     selectedStreamState = StreamingProvider.YOUTUBE_MUSIC
                                     onStreamingProviderSelected(StreamingProvider.YOUTUBE_MUSIC)
@@ -320,9 +326,15 @@ fun SettingsAndThemeEditor(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(cardShape)
-                                .background(surfaceColor)
-                                .border(if (selectedStreamState == StreamingProvider.SOUNDCLOUD) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.SOUNDCLOUD) primaryColor else textColor.copy(0.12f), cardShape)
+                                .then(
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                        Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
+                                    } else {
+                                        Modifier.clip(cardShape).background(surfaceColor)
+                                            .border(if (selectedStreamState == StreamingProvider.SOUNDCLOUD) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.SOUNDCLOUD) primaryColor else textColor.copy(0.12f), cardShape)
+                                    }
+                                )
+                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS && selectedStreamState == StreamingProvider.SOUNDCLOUD) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
                                 .clickable {
                                     selectedStreamState = StreamingProvider.SOUNDCLOUD
                                     onStreamingProviderSelected(StreamingProvider.SOUNDCLOUD)
