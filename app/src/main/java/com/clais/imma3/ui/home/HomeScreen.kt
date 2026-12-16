@@ -321,8 +321,23 @@ fun ListeningStatisticsContent(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
-    cardShape: Shape
+    cardShape: Shape,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
+    val statsShape = when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(24.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(28.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
+        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(16.dp)
+    }
+    val statsBackground = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) {
+        Brush.verticalGradient(listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.86f)))
+    } else {
+        Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+    }
+    val statsBorder = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) {
+        textColor.copy(alpha = 0.07f)
+    } else Color.Transparent
     val weekdays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
     val secondsByWeekday = remember(dailyStats) {
         val totals = IntArray(7)
@@ -351,7 +366,7 @@ fun ListeningStatisticsContent(
     ) {
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("ВСЕГО ПРОСЛУШАНО", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
@@ -361,7 +376,7 @@ fun ListeningStatisticsContent(
         }
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("По дням недели", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -396,7 +411,7 @@ fun ListeningStatisticsContent(
         if (topArtists.isNotEmpty()) {
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                    modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Любимые артисты", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -413,7 +428,7 @@ fun ListeningStatisticsContent(
         if (topTracks.isNotEmpty()) {
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).padding(18.dp),
+                    modifier = Modifier.fillMaxWidth().clip(statsShape).background(statsBackground).border(1.dp, statsBorder, statsShape).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Часто включаемые треки", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
