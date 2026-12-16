@@ -612,6 +612,42 @@ fun SettingsAndThemeEditor(
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(style.title, color = if (selected) primaryColor else textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                             Text(style.description, color = textColor.copy(0.62f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(top = 7.dp).height(25.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                repeat(4) { previewIndex ->
+                                                    val previewSelected = previewIndex == 1
+                                                    val previewShape = when (style) {
+                                                        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(50.dp)
+                                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(50.dp)
+                                                        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(3.dp)
+                                                        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(7.dp)
+                                                    }
+                                                    Box(
+                                                        Modifier
+                                                            .weight(if (style == LompeedVisualStyle.EXPRESSIVE && previewSelected) 1.65f else 1f)
+                                                            .height(if (style == LompeedVisualStyle.MINIMALISM) 3.dp else 19.dp)
+                                                            .clip(previewShape)
+                                                            .background(
+                                                                when (style) {
+                                                                    LompeedVisualStyle.EXPRESSIVE -> if (previewSelected) primaryColor else textColor.copy(0.10f)
+                                                                    LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
+                                                                        listOf(Color.White.copy(alpha = if (previewSelected) 0.48f else 0.18f), primaryColor.copy(alpha = 0.18f))
+                                                                    )
+                                                                    LompeedVisualStyle.MINIMALISM -> if (previewSelected) primaryColor else textColor.copy(0.16f)
+                                                                    LompeedVisualStyle.IOS_15 -> if (previewSelected) primaryColor.copy(0.20f) else surfaceColor
+                                                                }
+                                                            )
+                                                            .then(
+                                                                if (style == LompeedVisualStyle.LIQUID_GLASS) Modifier.border(
+                                                                    0.7.dp, Color.White.copy(alpha = 0.42f), previewShape
+                                                                ) else Modifier
+                                                            )
+                                                    )
+                                                }
+                                            }
                                         }
                                         if (selected) Icon(Icons.Filled.CheckCircle, null, tint = primaryColor, modifier = Modifier.size(21.dp))
                                     }
