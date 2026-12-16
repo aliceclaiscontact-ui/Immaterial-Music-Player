@@ -105,89 +105,133 @@ data class MMPThemeConfig(
                 val root = JSONObject(jsonString)
                 if (root.length() == 0) return null
 
+                fun requiredObject(parent: JSONObject, key: String): JSONObject =
+                    parent.optJSONObject(key) ?: throw IllegalArgumentException("Missing $key")
+
+                fun requiredString(parent: JSONObject, key: String): String {
+                    if (!parent.has(key) || parent.isNull(key)) throw IllegalArgumentException("Missing $key")
+                    return parent.getString(key).trim().takeIf { it.isNotEmpty() }
+                        ?: throw IllegalArgumentException("Empty $key")
+                }
+
+                fun requiredNumber(parent: JSONObject, key: String): Double {
+                    if (!parent.has(key) || parent.isNull(key)) throw IllegalArgumentException("Missing $key")
+                    val raw = parent.get(key)
+                    val number = raw as? Number ?: throw IllegalArgumentException("Invalid $key")
+                    return number.toDouble().takeIf { it.isFinite() }
+                        ?: throw IllegalArgumentException("Non-finite $key")
+                }
+
+                fun requiredFloat(parent: JSONObject, key: String, minimum: Float, maximum: Float): Float {
+                    val value = requiredNumber(parent, key)
+                    if (value < minimum || value > maximum) throw IllegalArgumentException("Out of range $key")
+                    return value.toFloat()
+                }
+
+                fun requiredInt(parent: JSONObject, key: String, minimum: Int, maximum: Int): Int {
+                    val value = requiredNumber(parent, key)
+                    if (value % 1.0 != 0.0 || value < minimum || value > maximum) {
+                        throw IllegalArgumentException("Out of range $key")
+                    }
+                    return value.toInt()
+                }
+
+                fun requiredArgb(parent: JSONObject, key: String): Long {
+                    val value = requiredNumber(parent, key)
+                    if (value % 1.0 != 0.0 || value < 0.0 || value > 4294967295.0) {
+                        throw IllegalArgumentException("Invalid ARGB $key")
+                    }
+                    return value.toLong()
+                }
+
                 if (root.optString("format") == THEME_FORMAT) {
                     if (root.optInt("schemaVersion", -1) != SCHEMA_VERSION) return null
-                    val theme = root.optJSONObject("theme") ?: return null
-                    val colors = root.optJSONObject("colors") ?: return null
-                    if (!theme.has("name") || !theme.has("style") || !theme.has("mode") ||
-                        !colors.has("primary") || !colors.has("secondary") || !colors.has("background")
+                    val theme = requiredObject(root, "theme")
+                    val colors = requiredObject(root, "colors")
+                    val shapes = requiredObject(root, "shapes")
+                    val effects = requiredObject(root, "effects")
+                    val navigation = requiredObject(root, "navigation")
+                    val motion = requiredObject(root, "motion")
+                    val typography = requiredObject(root, "typography")
+
+                    val importedName = requiredString(theme, "name").takeIf { it.length <= 64 } ?: return null
+                    val style = LompeedVisualStyle.entries.firstOrNull {
+                        it.name == requiredString(theme, "style")
+                    } ?: return null
+                    val mode = ThemeMode.entries.firstOrNull {
+                        it.name == requiredString(theme, "mode")
+                    } ?: return null
+
+                    val navigationStyle = requiredString(navigation, "variant")
+                    if (navigationStyle != style.name) return null
+                    if (!navigation.has("expandSelected") || navigation.getBoolean("expandSelected") !=
+                        (style == LompeedVisualStyle.EXPRESSIVE)
                     ) return null
-
-                    val importedName = theme.optString("name").trim()
-                    if (importedName.isBlank() || importedName.length > 64) return null
-                    fun validArgb(key: String): Long? {
-                        val raw = colors.opt(key)
-                        val number = raw as? Number ?: return null
-                        val value = number.toLong()
-                        if (value < 0L || value > 0xFFFFFFFFL || number.toDouble() != value.toDouble()) return null
-                        return value
-                    }
-                    val importedPrimary = validArgb("primary") ?: return null
-                    val importedSecondary = validArgb("secondary") ?: return null
-                    val importedBackground = validArgb("background") ?: return null
-
-                    val styleName = theme.optString("style")
-                    val style = LompeedVisualStyle.entries.firstOrNull { it.name == styleName } ?: return null
-                    val modeName = theme.optString("mode")
-                    val mode = ThemeMode.entries.firstOrNull { it.name == modeName } ?: return null
-                    val shapes = root.optJSONObject("shapes") ?: JSONObject()
-                    val effects = root.optJSONObject("effects") ?: JSONObject()
-                    val motion = root.optJSONObject("motion") ?: JSONObject()
-                    val typography = root.optJSONObject("typography") ?: JSONObject()
+                    val navigationDuration = requiredInt(navigation, "durationMs", 0, 1000)
+                    val motionDuration = requiredInt(motion, "durationMs", 0, 1000)
+                    if (navigationDuration != motionDuration) return null
 
                     return MMPThemeConfig(
                         themeName = importedName,
-                        primaryHex = importedPrimary,
-                        secondaryHex = importedSecondary,
-                        bgHex = importedBackground,
+                        primaryHex = requiredArgb(colors, "primary"),
+                        secondaryHex = requiredArgb(colors, "secondary"),
+                        bgHex = requiredArgb(colors, "background"),
                         themeMode = mode,
                         visualStyle = style,
-                        cornerRadiusDp = effectsafe(shapes, "cornerRadiusDp", 24f, 8f, 36f),
-                        blurIntensity = effectsafe(effects, "blurIntensity", 18f, 0f, 32f),
-                        glassBend = effectsafe(effects, "glassBend", 0.18f, 0f, 1f),
-                        glassDepth = effectsafe(effects, "glassDepth", 0.22f, 0f, 1f),
-                        glassDispersion = effectsafe(effects, "glassDispersion", 0.035f, 0f, 0.2f),
-                        glassZoom = effectsafe(effects, "glassZoom", 1.025f, 1f, 1.2f),
-                        rimShine = effectsafe(effects, "rimShine", 0.55f, 0f, 1f),
-                        motionScale = effectsafe(motion, "scale", 1f, 0f, 2f),
-                        motionDurationMs = motion.optInt("durationMs", 220).takeIf { it in 0..1000 } ?: return null,
-                        typographyScale = effectsafe(typography, "scale", 1f, 0.8f, 1.3f)
+                        cornerRadiusDp = requiredFloat(shapes, "cornerRadiusDp", 8f, 36f),
+                        blurIntensity = requiredFloat(effects, "blurIntensity", 0f, 32f),
+                        glassBend = requiredFloat(effects, "glassBend", 0f, 1f),
+                        glassDepth = requiredFloat(effects, "glassDepth", 0f, 1f),
+                        glassDispersion = requiredFloat(effects, "glassDispersion", 0f, 0.2f),
+                        glassZoom = requiredFloat(effects, "glassZoom", 1f, 1.2f),
+                        rimShine = requiredFloat(effects, "rimShine", 0f, 1f),
+                        motionScale = requiredFloat(motion, "scale", 0f, 2f),
+                        motionDurationMs = motionDuration,
+                        typographyScale = requiredFloat(typography, "scale", 0.8f, 1.3f)
                     )
                 }
 
-                // Legacy .mmpui files (and saved_theme_v3 preferences) remain importable.
+                // Legacy .mmpui files and saved_theme_v3 preferences remain importable.
                 val requiredLegacyFields = listOf("themeName", "primaryHex", "secondaryHex", "bgHex")
                 if (!requiredLegacyFields.all(root::has)) return null
-                val styleName = root.optString("visualStyle", LompeedVisualStyle.EXPRESSIVE.name)
-                val style = LompeedVisualStyle.entries.firstOrNull { it.name == styleName }
-                    ?: LompeedVisualStyle.EXPRESSIVE
-                val modeName = root.optString("themeMode", ThemeMode.DARK.name)
-                val mode = ThemeMode.entries.firstOrNull { it.name == modeName } ?: ThemeMode.DARK
+                val legacyName = requiredString(root, "themeName").takeIf { it.length <= 64 } ?: return null
+                val legacyStyleName = root.optString("visualStyle", LompeedVisualStyle.EXPRESSIVE.name)
+                val legacyStyle = LompeedVisualStyle.entries.firstOrNull { it.name == legacyStyleName } ?: return null
+                val legacyModeName = root.optString("themeMode", ThemeMode.DARK.name)
+                val legacyMode = ThemeMode.entries.firstOrNull { it.name == legacyModeName } ?: return null
+
+                fun legacyFloat(key: String, default: Float, minimum: Float, maximum: Float): Float {
+                    if (!root.has(key)) return default
+                    val value = requiredNumber(root, key)
+                    if (value < minimum || value > maximum) throw IllegalArgumentException("Out of range $key")
+                    return value.toFloat()
+                }
 
                 MMPThemeConfig(
-                    themeName = root.optString("themeName", "Lompeed Expressive"),
-                    primaryHex = root.optLong("primaryHex"),
-                    secondaryHex = root.optLong("secondaryHex"),
-                    bgHex = root.optLong("bgHex"),
-                    themeMode = mode,
-                    blurIntensity = effectsafe(root, "blurIntensity", 18f, 0f, 32f),
-                    visualStyle = style,
-                    typographyScale = effectsafe(root, "typographyScale", 1f, 0.8f, 1.3f)
+                    themeName = legacyName,
+                    primaryHex = requiredArgb(root, "primaryHex"),
+                    secondaryHex = requiredArgb(root, "secondaryHex"),
+                    bgHex = requiredArgb(root, "bgHex"),
+                    themeMode = legacyMode,
+                    blurIntensity = legacyFloat("blurIntensity", 18f, 0f, 32f),
+                    visualStyle = legacyStyle,
+                    cornerRadiusDp = legacyFloat("cornerRadiusDp", 24f, 8f, 36f),
+                    glassBend = legacyFloat("glassBend", 0.18f, 0f, 1f),
+                    glassDepth = legacyFloat("glassDepth", 0.22f, 0f, 1f),
+                    glassDispersion = legacyFloat("glassDispersion", 0.035f, 0f, 0.2f),
+                    glassZoom = legacyFloat("glassZoom", 1.025f, 1f, 1.2f),
+                    rimShine = legacyFloat("rimShine", 0.55f, 0f, 1f),
+                    motionScale = legacyFloat("motionScale", 1f, 0f, 2f),
+                    motionDurationMs = if (root.has("motionDurationMs")) {
+                        val duration = requiredNumber(root, "motionDurationMs")
+                        if (duration % 1.0 != 0.0 || duration < 0.0 || duration > 1000.0) return null
+                        duration.toInt()
+                    } else 220,
+                    typographyScale = legacyFloat("typographyScale", 1f, 0.8f, 1.3f)
                 )
             } catch (_: Exception) {
                 null
             }
-        }
-
-        private fun effectsafe(
-            json: JSONObject,
-            key: String,
-            fallback: Float,
-            minimum: Float,
-            maximum: Float
-        ): Float {
-            val value = json.optDouble(key, fallback.toDouble())
-            return if (value.isFinite()) value.toFloat().coerceIn(minimum, maximum) else fallback
         }
     }
 }
