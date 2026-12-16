@@ -173,6 +173,19 @@ fun CleanHeaderLayout(
     var heroBitmap by remember(artworkKey, userArtistPhotoUri) { mutableStateOf<Bitmap?>(null) }
     val isContextActive = currentTrack != null && tracks.any { it.id == currentTrack.id }
     val isContextPlaying = isContextActive && isPlaying
+    val actionShape = RoundedCornerShape(
+        when (visualStyle) {
+            LompeedVisualStyle.EXPRESSIVE -> 18.dp
+            LompeedVisualStyle.LIQUID_GLASS -> 24.dp
+            LompeedVisualStyle.MINIMALISM -> 10.dp
+            LompeedVisualStyle.IOS_15 -> 14.dp
+        }
+    )
+    val shuffleContainer by animateColorAsState(
+        targetValue = if (isShuffleEnabled) primaryColor.copy(alpha = 0.22f) else surfaceColor,
+        animationSpec = tween(220),
+        label = "library-shuffle-surface"
+    )
 
     LaunchedEffect(artworkKey, userArtistPhotoUri) {
         if (isArtistPage) {
@@ -305,27 +318,36 @@ fun CleanHeaderLayout(
                 }
 
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    Text(title, color = textColor, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(title, color = textColor, fontSize = if (visualStyle == LompeedVisualStyle.IOS_15) 34.sp else 28.sp, fontWeight = if (visualStyle == LompeedVisualStyle.MINIMALISM) FontWeight.SemiBold else FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(subtitle, color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
+                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(actionShape).background(shuffleContainer).clickable {
                             onToggleShuffle()
                             if (!isContextActive && tracks.isNotEmpty()) onPlayContext(tracks.shuffled(), tracks.random())
                         }, contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(24.dp))
                         }
-                        Box(modifier = Modifier.weight(1.55f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(primaryColor).clickable {
+                        Box(modifier = Modifier.weight(1.55f).height(54.dp).clip(actionShape).background(primaryColor).clickable {
                             if (isContextActive) onTogglePlay() else if (tracks.isNotEmpty()) onPlayContext(tracks, tracks.first())
                         }, contentAlignment = Alignment.Center) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Icon(
-                                    if (isContextPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                    if (isContextPlaying) "Пауза" else "Играть",
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                                AnimatedContent(
+                                    targetState = isContextPlaying,
+                                    transitionSpec = {
+                                        (fadeIn(tween(150)) + scaleIn(initialScale = 0.78f))
+                                            .togetherWith(fadeOut(tween(110)) + scaleOut(targetScale = 0.78f))
+                                    },
+                                    label = "playlist-play-pause"
+                                ) { playing ->
+                                    Icon(
+                                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                        if (playing) "Пауза" else "Играть",
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
                                 Text(
                                     if (isContextPlaying) "Пауза" else "Играть",
                                     color = Color.Black,
@@ -335,7 +357,7 @@ fun CleanHeaderLayout(
                             }
                         }
                         if (showAddButton) {
-                            Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable {
+                            Box(Modifier.weight(1f).height(52.dp).clip(actionShape).background(surfaceColor).clickable {
                                 if (onOpenPlaylistTrackPicker != null) onOpenPlaylistTrackPicker() else if (tracks.isNotEmpty()) onAddMultipleTracksToPlaylist(tracks)
                             }, contentAlignment = Alignment.Center) {
                                 Icon(Icons.Filled.Add, "Добавить треки", tint = textColor, modifier = Modifier.size(24.dp))
