@@ -52,6 +52,17 @@ jobs:
             echo "Release signing secrets are incomplete; using the CI debug key for this test build."
           fi
 
+      - name: Query JitPack build diagnostics
+        run: |
+          for endpoint in \
+            "https://jitpack.io/api/builds/com.github.styropyr0/PrismalAGSL/v1.0.6" \
+            "https://jitpack.io/api/builds/com.github.styropyr0.PrismalAGSL/Prismal/v1.0.6" \
+            "https://jitpack.io/com/github/styropyr0/PrismalAGSL/v1.0.6/build.log" \
+            "https://jitpack.io/com/github/styropyr0/PrismalAGSL/Prismal/v1.0.6/build.log"; do
+            echo "=== $endpoint ==="
+            curl -L --max-time 45 -sS -w "\\nHTTP_STATUS=%{http_code}\\n" "$endpoint" | head -c 12000 || true
+            echo
+          done
       - name: Inspect resolved Prismal artifact
         run: |
           ./gradlew :app:dependencies --configuration debugCompileClasspath --no-daemon --max-workers=2
