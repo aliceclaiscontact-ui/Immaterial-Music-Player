@@ -301,10 +301,24 @@ fun QueueManagementSheet(
             Spacer(Modifier.height(18.dp))
 
             if (currentTrack != null) {
+                val currentTrackShape = RoundedCornerShape(if (expressiveQueue) 25.dp else 24.dp)
                 Row(
-                    Modifier.fillMaxWidth().clip(if (expressiveQueue) RoundedCornerShape(25.dp) else RoundedCornerShape(24.dp))
-                        .background(primaryColor.copy(0.14f))
-                        .then(if (expressiveQueue) Modifier.border(1.dp, primaryColor.copy(0.18f), RoundedCornerShape(25.dp)) else Modifier)
+                    Modifier.fillMaxWidth()
+                        .then(
+                            if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                Modifier.liquidGlassSurface(
+                                    shape = currentTrackShape,
+                                    surfaceColor = surfaceColor,
+                                    primaryColor = primaryColor,
+                                    isLightMode = textColor.luminance() < 0.5f,
+                                    depth = 0.92f
+                                )
+                            } else {
+                                Modifier.clip(currentTrackShape)
+                                    .background(primaryColor.copy(0.14f))
+                                    .then(if (expressiveQueue) Modifier.border(1.dp, primaryColor.copy(0.18f), currentTrackShape) else Modifier)
+                            }
+                        )
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -406,18 +420,21 @@ fun QueueManagementSheet(
                                     scaleY = if (isDragging) 1.025f else 1f
                                     shadowElevation = if (isDragging) 15.dp.toPx() else 0f
                                 }
-                                .clip(rowShape)
-                                .background(
+                                .then(
                                     when {
-                                        isDragging -> primaryColor.copy(0.18f)
-                                        isDropTarget -> primaryColor.copy(0.10f)
-                                        else -> if (expressiveQueue) surfaceColor.copy(alpha = 0.66f) else textColor.copy(0.045f)
+                                        isDragging || isDropTarget -> Modifier.clip(rowShape)
+                                            .background(if (isDragging) primaryColor.copy(0.18f) else primaryColor.copy(0.10f))
+                                            .border(1.5.dp, primaryColor.copy(0.72f), rowShape)
+                                        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Modifier.liquidGlassSurface(
+                                            shape = rowShape,
+                                            surfaceColor = surfaceColor,
+                                            primaryColor = primaryColor,
+                                            isLightMode = textColor.luminance() < 0.5f,
+                                            depth = 0.28f
+                                        )
+                                        else -> Modifier.clip(rowShape)
+                                            .background(if (expressiveQueue) surfaceColor.copy(alpha = 0.66f) else textColor.copy(0.045f))
                                     }
-                                )
-                                .border(
-                                    if (isDragging || isDropTarget) 1.5.dp else 0.dp,
-                                    if (isDragging || isDropTarget) primaryColor.copy(0.72f) else Color.Transparent,
-                                    rowShape
                                 )
                                 .clickable(enabled = draggingIndex < 0) { onSelectTrack(track) }
                                 .padding(horizontal = 9.dp, vertical = 7.dp),
