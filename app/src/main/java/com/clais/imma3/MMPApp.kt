@@ -1291,24 +1291,25 @@ fun MMPApp(
         )
     }
 
-    val appTypography = remember(themeConfig.typographyScale) {
+    val appTypography = remember(themeConfig.typographyScale, themeConfig.visualStyle) {
         val base = Typography()
         val scale = themeConfig.typographyScale.coerceIn(0.8f, 1.3f)
+        val expressive = themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE
         Typography(
-            displayLarge = base.displayLarge.copy(fontSize = base.displayLarge.fontSize * scale),
-            displayMedium = base.displayMedium.copy(fontSize = base.displayMedium.fontSize * scale),
-            displaySmall = base.displaySmall.copy(fontSize = base.displaySmall.fontSize * scale),
-            headlineLarge = base.headlineLarge.copy(fontSize = base.headlineLarge.fontSize * scale),
-            headlineMedium = base.headlineMedium.copy(fontSize = base.headlineMedium.fontSize * scale),
-            headlineSmall = base.headlineSmall.copy(fontSize = base.headlineSmall.fontSize * scale),
-            titleLarge = base.titleLarge.copy(fontSize = base.titleLarge.fontSize * scale),
-            titleMedium = base.titleMedium.copy(fontSize = base.titleMedium.fontSize * scale),
-            titleSmall = base.titleSmall.copy(fontSize = base.titleSmall.fontSize * scale),
+            displayLarge = base.displayLarge.copy(fontSize = base.displayLarge.fontSize * scale, fontWeight = if (expressive) FontWeight.Bold else base.displayLarge.fontWeight),
+            displayMedium = base.displayMedium.copy(fontSize = base.displayMedium.fontSize * scale, fontWeight = if (expressive) FontWeight.Bold else base.displayMedium.fontWeight),
+            displaySmall = base.displaySmall.copy(fontSize = base.displaySmall.fontSize * scale, fontWeight = if (expressive) FontWeight.Bold else base.displaySmall.fontWeight),
+            headlineLarge = base.headlineLarge.copy(fontSize = base.headlineLarge.fontSize * scale, fontWeight = if (expressive) FontWeight.Bold else base.headlineLarge.fontWeight, letterSpacing = if (expressive) (-0.35f).sp else base.headlineLarge.letterSpacing),
+            headlineMedium = base.headlineMedium.copy(fontSize = base.headlineMedium.fontSize * scale, fontWeight = if (expressive) FontWeight.SemiBold else base.headlineMedium.fontWeight, letterSpacing = if (expressive) (-0.2f).sp else base.headlineMedium.letterSpacing),
+            headlineSmall = base.headlineSmall.copy(fontSize = base.headlineSmall.fontSize * scale, fontWeight = if (expressive) FontWeight.SemiBold else base.headlineSmall.fontWeight),
+            titleLarge = base.titleLarge.copy(fontSize = base.titleLarge.fontSize * scale, fontWeight = if (expressive) FontWeight.SemiBold else base.titleLarge.fontWeight),
+            titleMedium = base.titleMedium.copy(fontSize = base.titleMedium.fontSize * scale, fontWeight = if (expressive) FontWeight.Medium else base.titleMedium.fontWeight),
+            titleSmall = base.titleSmall.copy(fontSize = base.titleSmall.fontSize * scale, fontWeight = if (expressive) FontWeight.Medium else base.titleSmall.fontWeight),
             bodyLarge = base.bodyLarge.copy(fontSize = base.bodyLarge.fontSize * scale),
             bodyMedium = base.bodyMedium.copy(fontSize = base.bodyMedium.fontSize * scale),
             bodySmall = base.bodySmall.copy(fontSize = base.bodySmall.fontSize * scale),
-            labelLarge = base.labelLarge.copy(fontSize = base.labelLarge.fontSize * scale),
-            labelMedium = base.labelMedium.copy(fontSize = base.labelMedium.fontSize * scale),
+            labelLarge = base.labelLarge.copy(fontSize = base.labelLarge.fontSize * scale, fontWeight = if (expressive) FontWeight.SemiBold else base.labelLarge.fontWeight),
+            labelMedium = base.labelMedium.copy(fontSize = base.labelMedium.fontSize * scale, fontWeight = if (expressive) FontWeight.Medium else base.labelMedium.fontWeight),
             labelSmall = base.labelSmall.copy(fontSize = base.labelSmall.fontSize * scale)
         )
     }
