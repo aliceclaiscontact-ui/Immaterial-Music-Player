@@ -147,10 +147,10 @@ private fun ExpandingNavigationDock(
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
             val weight by animateFloatAsState(
-                targetValue = if (selected) 1.9f else 0.9f,
+                targetValue = if (selected) 1.55f else 0.95f,
                 animationSpec = if (motionScale <= 0f) androidx.compose.animation.core.snap() else spring(
-                    dampingRatio = 0.82f,
-                    stiffness = 520f / motionScale.coerceIn(0.25f, 2f)
+                    dampingRatio = 1.0f,
+                    stiffness = 760f / motionScale.coerceIn(0.5f, 2f)
                 ),
                 label = "lompeed-dock-weight-$index"
             )
@@ -174,8 +174,8 @@ private fun ExpandingNavigationDock(
             val iconScale by animateFloatAsState(
                 targetValue = if (selected) 1.08f else 1f,
                 animationSpec = spring(
-                    dampingRatio = 0.72f,
-                    stiffness = 620f / motionScale.coerceIn(0.25f, 2f)
+                    dampingRatio = 1.0f,
+                    stiffness = 820f / motionScale.coerceIn(0.5f, 2f)
                 ),
                 label = "lompeed-dock-icon-$index"
             )
@@ -214,8 +214,8 @@ private fun ExpandingNavigationDock(
                 )
                 AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(tween(transitionDuration)) + slideInHorizontally(tween(transitionDuration)) { it / 5 },
-                    exit = fadeOut(tween(transitionDuration)) + slideOutHorizontally(tween(transitionDuration)) { it / 5 }
+                    enter = fadeIn(tween(transitionDuration)),
+                    exit = fadeOut(tween((transitionDuration * 0.72f).toInt()))
                 ) {
                     Text(
                         destination.label,
