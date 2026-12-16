@@ -76,5 +76,46 @@ class LompeedThemeConfigTest {
     fun emptyOrUnknownThemeIsRejected() {
         assertNull(MMPThemeConfig.fromJson("{}"))
         assertNull(MMPThemeConfig.fromJson("""{"format":"not-lompeed","schemaVersion":2}"""))
+        assertNull(MMPThemeConfig.fromJson("{broken"))
+    }
+
+    @Test
+    fun versionedThemeRejectsMissingRequiredSections() {
+        val incomplete = """{
+            "format":"lompeed-theme",
+            "schemaVersion":2,
+            "theme":{"name":"Broken","style":"EXPRESSIVE","mode":"DARK"},
+            "colors":{"primary":4284900966,"secondary":4284631410,"background":4279570968}
+        }"""
+        assertNull(MMPThemeConfig.fromJson(incomplete))
+    }
+
+    @Test
+    fun versionedThemeRejectsOutOfRangeValuesAndInvalidColors() {
+        val valid = MMPThemeConfig().toJson()
+        val invalidBlur = valid.replace("\"blurIntensity\": 18.0", "\"blurIntensity\": 99.0")
+        assertNull(MMPThemeConfig.fromJson(invalidBlur))
+
+        val invalidColor = valid.replace("\"primary\": 4284900966", "\"primary\": -1")
+        assertNull(MMPThemeConfig.fromJson(invalidColor))
+    }
+
+    @Test
+    fun legacyThemeRejectsInvalidColorAndOutOfRangeValues() {
+        val invalidColor = """{
+            "themeName":"Bad",
+            "primaryHex":-1,
+            "secondaryHex":4284631410,
+            "bgHex":4279570968
+        }"""
+        val invalidBlur = """{
+            "themeName":"Bad",
+            "primaryHex":4284900966,
+            "secondaryHex":4284631410,
+            "bgHex":4279570968,
+            "blurIntensity":90
+        }"""
+        assertNull(MMPThemeConfig.fromJson(invalidColor))
+        assertNull(MMPThemeConfig.fromJson(invalidBlur))
     }
 }
