@@ -369,8 +369,8 @@ fun TrackListItem(
     isInPlaylist: Boolean = false,
     onAddToPlaylist: (() -> Unit)? = null,
     onLongClick: () -> Unit = {},
-    onClick: () -> Unit,
-    visualStyle: LompeedVisualStyle? = null
+    visualStyle: LompeedVisualStyle? = null,
+    onClick: () -> Unit
 ) {
     val isExpressive = visualStyle == LompeedVisualStyle.EXPRESSIVE
     Row(
