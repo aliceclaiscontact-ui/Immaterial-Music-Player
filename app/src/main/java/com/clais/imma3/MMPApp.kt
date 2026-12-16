@@ -1501,8 +1501,7 @@ fun MMPApp(
                                     val trkObj = YouTubeMusicClient.toTrack(ytTrack, "ytm://${ytTrack.videoId}")
                                     onlineLibraryViewModel.saveTrackIfMissing(trkObj)
                                     tracksToAddToPlaylist = listOf(trkObj)
-                                }
-                            ,
+                                },
                                 visualStyle = themeConfig.visualStyle
                             )
                         } else {
@@ -1622,8 +1621,7 @@ fun MMPApp(
                                     val trkObj = SoundCloudClient.toTrack(scTrack, progUrl)
                                     onlineLibraryViewModel.saveTrackIfMissing(trkObj)
                                     tracksToAddToPlaylist = listOf(trkObj)
-                                }
-                            ,
+                                },
                                 visualStyle = themeConfig.visualStyle
                             )
                         }
