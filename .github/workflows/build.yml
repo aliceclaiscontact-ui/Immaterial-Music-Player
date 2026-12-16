@@ -52,6 +52,29 @@ jobs:
             echo "Release signing secrets are incomplete; using the CI debug key for this test build."
           fi
 
+      - name: Inspect resolved Prismal artifact
+        run: |
+          ./gradlew :app:dependencies --configuration debugCompileClasspath --no-daemon --max-workers=2
+          find "$HOME/.gradle/caches/modules-2/files-2.1" -type f | grep -i prismal | while read -r artifact; do
+            echo "=== $artifact ==="
+            case "$artifact" in
+              *.aar)
+                unzip -p "$artifact" classes.jar > /tmp/prismal-classes.jar 2>/dev/null || true
+                if [ -s /tmp/prismal-classes.jar ]; then
+                  jar tf /tmp/prismal-classes.jar | grep -E 'com/styropyr0/prismal|com/matrix/prismal' | head -80 || true
+                else
+                  echo "AAR has no classes.jar"
+                fi
+                ;;
+              *.jar)
+                jar tf "$artifact" | grep -E 'com/styropyr0/prismal|com/matrix/prismal' | head -80 || true
+                ;;
+              *.pom)
+                sed -n '1,100p' "$artifact"
+                ;;
+            esac
+          done
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2
 
