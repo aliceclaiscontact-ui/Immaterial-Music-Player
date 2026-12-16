@@ -99,6 +99,29 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
+private fun PlaybackStateIcon(
+    isPlaying: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    AnimatedContent(
+        targetState = isPlaying,
+        transitionSpec = {
+            (fadeIn(tween(150)) + scaleIn(initialScale = 0.78f))
+                .togetherWith(fadeOut(tween(110)) + scaleOut(targetScale = 0.78f))
+        },
+        label = "lompeed-play-pause-icon"
+    ) { playing ->
+        Icon(
+            if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+            contentDescription = if (playing) "Пауза" else "Воспроизвести",
+            tint = tint,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
 fun MiniPlayerBar(
     track: Track?,
     metadata: DetailedMetadata,
@@ -162,7 +185,7 @@ fun MiniPlayerBar(
             )
         }
         IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp).clip(expressiveShape).background(primaryColor)) {
-            Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.Black)
+            PlaybackStateIcon(isPlaying, Color.Black)
         }
     }
 }
@@ -1363,7 +1386,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             onClick = onPlayPause,
                             modifier = Modifier.size(40.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor)
                         ) {
-                            Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(24.dp))
+                            PlaybackStateIcon(isPlaying, Color.Black, Modifier.size(24.dp))
                         }
                         IconButton(onClick = onNext, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Filled.SkipNext, null, tint = Color.White, modifier = Modifier.size(24.dp))
