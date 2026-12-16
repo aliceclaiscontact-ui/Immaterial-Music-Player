@@ -479,8 +479,8 @@ fun FullScreenPlayerOverlay(
                         Text(
                             track.title,
                             color = textColor,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = if (expressivePlayer) 24.sp else 22.sp,
+                            fontWeight = if (expressivePlayer) FontWeight.Black else FontWeight.Medium,
                             maxLines = 1,
                             modifier = Modifier.basicMarquee()
                         )
@@ -497,7 +497,7 @@ fun FullScreenPlayerOverlay(
                     Spacer(modifier = Modifier.width(12.dp))
                     IconButton(
                         onClick = onAddToPlaylistClick,
-                        modifier = Modifier.size(44.dp).clip(CircleShape).background(primaryColor.copy(0.14f))
+                        modifier = Modifier.size(44.dp).clip(if (expressivePlayer) RoundedCornerShape(15.dp) else CircleShape).background(primaryColor.copy(0.14f))
                     ) {
                         Icon(Icons.Filled.Add, "Добавить в плейлист", tint = primaryColor, modifier = Modifier.size(24.dp))
                     }
@@ -508,9 +508,9 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
-                            .clip(RoundedCornerShape(50))
+                            .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(50))
                             .background(primaryColor.copy(0.16f))
-                            .border(1.dp, primaryColor.copy(0.45f), RoundedCornerShape(50))
+                            .border(1.dp, primaryColor.copy(0.35f), if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(50))
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -720,7 +720,7 @@ fun FullScreenPlayerOverlay(
             SpeedPitchSheet(
                 speed = playbackSpeed,
                 pitch = playbackPitch,
-                cardShape = cardShape,
+                cardShape = if (visualStyle == LompeedVisualStyle.EXPRESSIVE) expressiveShape else cardShape,
                 primaryColor = primaryColor,
                 textColor = textColor,
                 surfaceColor = surfaceColor,
