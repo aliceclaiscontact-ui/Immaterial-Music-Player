@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
@@ -14,7 +15,7 @@ val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
 
 android {
     namespace = "com.clais.imma3"
-    compileSdk = 34
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.mmp"
@@ -36,18 +37,10 @@ android {
     }
 
     buildTypes {
-        debug {
-            isMinifyEnabled = false
-        }
-
+        debug { isMinifyEnabled = false }
         release {
-            // Keep shrinking disabled until the reflection-heavy media and metadata paths
-            // have dedicated release-build coverage.
             isMinifyEnabled = false
             isShrinkResources = false
-
-            // Use one persistent signing identity when CI secrets are configured.
-            // The debug fallback is only for test builds until the private key is supplied.
             signingConfig = if (hasReleaseSigning) signingConfigs.getByName("persistentRelease")
                 else signingConfigs.getByName("debug")
         }
@@ -57,18 +50,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-    buildFeatures {
-        compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
-    }
+    kotlinOptions { jvmTarget = "17" }
+    buildFeatures { compose = true }
 }
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
     implementation("androidx.media3:media3-exoplayer:1.3.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.3.1")
@@ -78,12 +66,15 @@ dependencies {
 
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.activity:activity-compose:1.8.2")
-    implementation("androidx.compose.ui:ui:1.6.0")
-    implementation("androidx.compose.ui:ui-graphics:1.6.0")
-    implementation("androidx.compose.material3:material3:1.2.0")
-    implementation("androidx.compose.material:material-icons-extended:1.6.0")
-    implementation("androidx.compose.animation:animation:1.6.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.media:media:1.7.0")
+
+    // Prismal records a live Compose backdrop and applies real AGSL lens refraction on API 33+.
+    implementation("com.github.styropyr0:PrismalAGSL:Prismal:v1.0.6")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
