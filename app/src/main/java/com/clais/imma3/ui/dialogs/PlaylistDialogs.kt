@@ -376,7 +376,7 @@ fun QueueManagementSheet(
                         val rowShape = if (expressiveQueue) RoundedCornerShape(19.dp) else RoundedCornerShape(22.dp)
 
                         Row(
-                            Modifier.animateItemPlacement().fillMaxWidth()
+                            Modifier.animateItem().fillMaxWidth()
                                 .zIndex(if (isDragging) 1f else 0f)
                                 .pointerInput(index, trackStableKey(track)) {
                                     detectDragGesturesAfterLongPress(
