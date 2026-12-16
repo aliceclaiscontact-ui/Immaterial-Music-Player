@@ -208,6 +208,7 @@ fun QueueManagementSheet(
     primaryColor: Color,
     textColor: Color,
     surfaceColor: Color,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
     onDismiss: () -> Unit,
     onSelectTrack: (Track) -> Unit,
     onMoveTrack: (Int, Int) -> Unit,
@@ -215,6 +216,7 @@ fun QueueManagementSheet(
 ) {
     // Show only items after the active song. Keep original indexes so move/remove
     // callbacks continue to address the source queue, not the filtered display list.
+    val expressiveQueue = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val upcomingEntries = remember(queue, currentTrack?.id) {
         val activeIndex = queue.indexOfFirst { it.id == currentTrack?.id }
         queue.mapIndexedNotNull { index, track ->
@@ -247,7 +249,13 @@ fun QueueManagementSheet(
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Очередь", color = textColor, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        "Очередь",
+                        color = textColor,
+                        fontSize = if (expressiveQueue) 28.sp else 24.sp,
+                        fontWeight = if (expressiveQueue) FontWeight.Black else FontWeight.Medium,
+                        letterSpacing = if (expressiveQueue) (-0.5).sp else 0.sp
+                    )
                     Text(
                         when (upcomingEntries.size) {
                             0 -> "Нет следующих треков"
@@ -266,8 +274,10 @@ fun QueueManagementSheet(
 
             if (currentTrack != null) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                        .background(primaryColor.copy(0.14f)).padding(12.dp),
+                    Modifier.fillMaxWidth().clip(if (expressiveQueue) RoundedCornerShape(25.dp) else RoundedCornerShape(24.dp))
+                        .background(primaryColor.copy(0.14f))
+                        .then(if (expressiveQueue) Modifier.border(1.dp, primaryColor.copy(0.18f), RoundedCornerShape(25.dp)) else Modifier)
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrackCoverThumb(currentTrack, RoundedCornerShape(14.dp), primaryColor, 46)
@@ -312,7 +322,7 @@ fun QueueManagementSheet(
                         val track = entry.second
                         val isDragging = draggingIndex == index
                         val isDropTarget = dropTargetIndex == index && draggingIndex >= 0 && !isDragging
-                        val rowShape = RoundedCornerShape(22.dp)
+                        val rowShape = if (expressiveQueue) RoundedCornerShape(19.dp) else RoundedCornerShape(22.dp)
 
                         Row(
                             Modifier.animateItemPlacement().fillMaxWidth()
@@ -373,7 +383,7 @@ fun QueueManagementSheet(
                                     when {
                                         isDragging -> primaryColor.copy(0.18f)
                                         isDropTarget -> primaryColor.copy(0.10f)
-                                        else -> textColor.copy(0.045f)
+                                        else -> if (expressiveQueue) surfaceColor.copy(alpha = 0.66f) else textColor.copy(0.045f)
                                     }
                                 )
                                 .border(
