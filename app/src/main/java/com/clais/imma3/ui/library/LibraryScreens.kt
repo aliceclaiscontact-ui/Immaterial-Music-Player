@@ -796,11 +796,28 @@ fun LibraryScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            val categoryDockShape = when (visualStyle) {
+                LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(50.dp)
+                LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(30.dp)
+                LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(12.dp)
+                LompeedVisualStyle.IOS_15 -> RoundedCornerShape(14.dp)
+            }
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(50.dp))
-                    .background(surfaceColor.copy(alpha = 0.82f))
-                    .border(1.dp, textColor.copy(alpha = 0.055f), RoundedCornerShape(50.dp))
+                    .clip(categoryDockShape)
+                    .background(
+                        when (visualStyle) {
+                            LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.18f), surfaceColor.copy(alpha = 0.72f), surfaceColor.copy(alpha = 0.48f))
+                            )
+                            else -> Brush.verticalGradient(listOf(surfaceColor.copy(alpha = 0.90f), surfaceColor.copy(alpha = 0.82f)))
+                        }
+                    )
+                    .border(
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) 1.2.dp else 1.dp,
+                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.White.copy(alpha = 0.28f) else textColor.copy(alpha = 0.055f),
+                        categoryDockShape
+                    )
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -826,7 +843,15 @@ fun LibraryScreen(
                     Row(
                         modifier = Modifier.weight(tabWeight).height(42.dp)
                             .clip(RoundedCornerShape(50.dp))
-                            .background(if (selected) primaryColor else Color.Transparent)
+                            .background(
+                                when {
+                                    !selected -> Color.Transparent
+                                    visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.28f)))
+                                    visualStyle == LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(textColor.copy(alpha = 0.10f), textColor.copy(alpha = 0.10f)))
+                                    else -> Brush.verticalGradient(listOf(primaryColor, primaryColor.copy(alpha = 0.90f)))
+                                }
+                            )
+                            .then(if (selected && visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.border(1.dp, Color.White.copy(alpha = 0.36f), RoundedCornerShape(50.dp)) else Modifier)
                             .clickable { category = index }
                             .padding(horizontal = if (selected && expressive) 12.dp else 4.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -835,7 +860,7 @@ fun LibraryScreen(
                         Icon(
                             imageVector = tabIcon,
                             contentDescription = label,
-                            tint = if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
+                            tint = if (selected && visualStyle == LompeedVisualStyle.MINIMALISM) textColor else if (selected) { if (primaryColor.luminance() > 0.45f) Color.Black else Color.White } else textColor,
                             modifier = Modifier.size(21.dp).graphicsLayer {
                                 scaleX = iconScale
                                 scaleY = iconScale
