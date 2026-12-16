@@ -378,8 +378,9 @@ fun TrackListItem(
             .fillMaxWidth()
             .clip(cardShape)
             .background(
-                if (isSelected) primaryColor.copy(if (isExpressive) 0.20f else 0.22f)
-                else if (isExpressive) Brush.verticalGradient(
+                if (isSelected) Brush.verticalGradient(
+                    listOf(primaryColor.copy(alpha = if (isExpressive) 0.26f else 0.22f), primaryColor.copy(alpha = 0.14f))
+                ) else if (isExpressive) Brush.verticalGradient(
                     listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
                 ) else Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
             )
