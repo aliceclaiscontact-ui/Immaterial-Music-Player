@@ -618,7 +618,9 @@ fun FullScreenPlayerOverlay(
                 modifier = Modifier.fillMaxWidth().then(
                     if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                         Modifier.prismalDynamicGlassSurface(
-                            RoundedCornerShape(34.dp), surfaceColor, primaryColor,
+                            shape = RoundedCornerShape(34.dp),
+                            surfaceColor = surfaceColor,
+                            primaryColor = primaryColor,
                             isLightMode = textColor.luminance() < 0.5f,
                             depth = 0.90f
                         ).padding(horizontal = 5.dp, vertical = 4.dp)
