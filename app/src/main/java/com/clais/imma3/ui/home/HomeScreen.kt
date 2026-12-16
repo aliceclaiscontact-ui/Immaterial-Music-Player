@@ -85,8 +85,17 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             if (settingsOnly) "Настройки" else "Главная",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Black,
+            fontSize = when (themeConfig.visualStyle) {
+                LompeedVisualStyle.MINIMALISM -> 30.sp
+                LompeedVisualStyle.IOS_15 -> 34.sp
+                LompeedVisualStyle.LIQUID_GLASS -> 29.sp
+                LompeedVisualStyle.EXPRESSIVE -> 26.sp
+            },
+            fontWeight = when (themeConfig.visualStyle) {
+                LompeedVisualStyle.MINIMALISM -> FontWeight.SemiBold
+                LompeedVisualStyle.IOS_15 -> FontWeight.Bold
+                else -> FontWeight.Black
+            },
             color = textColor
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -118,14 +127,48 @@ fun HomeScreen(
                     item {
                         Box(
                             modifier = Modifier.fillMaxWidth().height(330.dp)
-                                .clip(RoundedCornerShape(34.dp))
+                                .clip(
+                                    when (themeConfig.visualStyle) {
+                                        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(18.dp)
+                                        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(22.dp)
+                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(38.dp)
+                                        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(34.dp)
+                                    }
+                                )
                                 .background(
-                                    Brush.linearGradient(
-                                        listOf(Color(0xFF09080F), Color(0xFF171126), Color(0xFF09080F))
-                                    )
+                                    when (themeConfig.visualStyle) {
+                                        LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
+                                            listOf(Color(0xFF09080F), primaryColor.copy(alpha = 0.72f), Color(0xFF171126))
+                                        )
+                                        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+                                            listOf(Color(0xFFB8D8F2).copy(alpha = 0.30f), Color(0xFF182B43), Color(0xFF101827))
+                                        )
+                                        LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(
+                                            listOf(surfaceColor, surfaceColor)
+                                        )
+                                        LompeedVisualStyle.IOS_15 -> Brush.linearGradient(
+                                            listOf(Color(0xFF3478F6), Color(0xFF1554C8))
+                                        )
+                                    }
+                                )
+                                .then(
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                        Modifier.border(
+                                            1.dp,
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.70f * themeConfig.rimShine),
+                                                    Color.White.copy(alpha = 0.10f),
+                                                    primaryColor.copy(alpha = 0.45f)
+                                                )
+                                            ),
+                                            RoundedCornerShape(38.dp)
+                                        )
+                                    } else Modifier
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
+                            if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE || themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
                             Box(
                                 Modifier.align(Alignment.Center).offset(x = (-56).dp, y = 12.dp)
                                     .size(260.dp).clip(CircleShape)
@@ -152,6 +195,7 @@ fun HomeScreen(
                                     .background(Brush.radialGradient(listOf(secondaryColor.copy(alpha = 0.62f), Color.Transparent)))
                                     .blur(48.dp)
                             )
+                            }
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -161,8 +205,12 @@ fun HomeScreen(
                                 Text(
                                     "Моя Волна",
                                     color = Color.White,
-                                    fontSize = 34.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontSize = when (themeConfig.visualStyle) {
+                                        LompeedVisualStyle.MINIMALISM -> 30.sp
+                                        LompeedVisualStyle.IOS_15 -> 32.sp
+                                        else -> 34.sp
+                                    },
+                                    fontWeight = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) FontWeight.SemiBold else FontWeight.Black,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
