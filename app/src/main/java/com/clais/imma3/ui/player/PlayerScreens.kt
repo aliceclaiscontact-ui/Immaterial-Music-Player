@@ -171,7 +171,7 @@ fun MiniPlayerBar(
                 )
             }
             .clickable { onBarClick() }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(modifier = Modifier.size(48.dp).clip(if (expressiveMiniPlayer) RoundedCornerShape(15.dp) else RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor.copy(0.22f)), contentAlignment = Alignment.Center) {
