@@ -1321,7 +1321,7 @@ fun MMPApp(
         Box(modifier = Modifier.fillMaxSize().background(bgColor)) {
             val hideDock = selectedBottomTab == 1 && (openedPlaylist != null || openedArtist != null || openedAlbum != null)
 
-            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (hideDock) 92.dp else 174.dp)) {
+            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (hideDock) 84.dp else 150.dp)) {
                 AnimatedContent(
                     targetState = selectedBottomTab,
                     modifier = Modifier
