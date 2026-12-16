@@ -96,7 +96,7 @@ class LompeedThemeConfigTest {
         val invalidBlur = valid.replace("\"blurIntensity\": 18.0", "\"blurIntensity\": 99.0")
         assertNull(MMPThemeConfig.fromJson(invalidBlur))
 
-        val invalidColor = valid.replace("\"primary\": 4284900966", "\"primary\": -1")
+        val invalidColor = valid.replace("\"primary\": 4284960932", "\"primary\": -1")
         assertNull(MMPThemeConfig.fromJson(invalidColor))
     }
 
@@ -111,8 +111,8 @@ class LompeedThemeConfigTest {
         val invalidBlur = """{
             "themeName":"Bad",
             "primaryHex":4284960932,
-            "secondaryHex":4284631410,
-            "bgHex":4279570968,
+            "secondaryHex":4284636017,
+            "bgHex":4279505432,
             "blurIntensity":90
         }"""
         assertNull(MMPThemeConfig.fromJson(invalidColor))
