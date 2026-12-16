@@ -53,7 +53,8 @@ data class MMPThemeConfig(
     val glassZoom: Float = 1.025f,
     val rimShine: Float = 0.55f,
     val motionScale: Float = 1f,
-    val motionDurationMs: Int = 220
+    val motionDurationMs: Int = 220,
+    val typographyScale: Float = 1f
 ) {
     fun toJson(): String {
         return JSONObject().apply {
@@ -89,6 +90,9 @@ data class MMPThemeConfig(
                 put("scale", motionScale.toDouble())
                 put("durationMs", motionDurationMs)
             })
+            put("typography", JSONObject().apply {
+                put("scale", typographyScale.toDouble())
+            })
         }.toString(4)
     }
 
@@ -116,6 +120,7 @@ data class MMPThemeConfig(
                     val shapes = root.optJSONObject("shapes") ?: JSONObject()
                     val effects = root.optJSONObject("effects") ?: JSONObject()
                     val motion = root.optJSONObject("motion") ?: JSONObject()
+                    val typography = root.optJSONObject("typography") ?: JSONObject()
 
                     return MMPThemeConfig(
                         themeName = theme.optString("name", "Lompeed"),
@@ -132,7 +137,8 @@ data class MMPThemeConfig(
                         glassZoom = effectsafe(effects, "glassZoom", 1.025f, 1f, 1.2f),
                         rimShine = effectsafe(effects, "rimShine", 0.55f, 0f, 1f),
                         motionScale = effectsafe(motion, "scale", 1f, 0f, 2f),
-                        motionDurationMs = motion.optInt("durationMs", 220).coerceIn(0, 1000)
+                        motionDurationMs = motion.optInt("durationMs", 220).coerceIn(0, 1000),
+                        typographyScale = effectsafe(typography, "scale", 1f, 0.8f, 1.3f)
                     )
                 }
 
@@ -152,7 +158,8 @@ data class MMPThemeConfig(
                     bgHex = root.optLong("bgHex"),
                     themeMode = mode,
                     blurIntensity = effectsafe(root, "blurIntensity", 18f, 0f, 32f),
-                    visualStyle = style
+                    visualStyle = style,
+                    typographyScale = effectsafe(root, "typographyScale", 1f, 0.8f, 1.3f)
                 )
             } catch (_: Exception) {
                 null
