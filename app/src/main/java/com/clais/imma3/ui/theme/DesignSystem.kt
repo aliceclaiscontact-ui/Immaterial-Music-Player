@@ -70,7 +70,7 @@ val LocalLompeedGlassBackdrop = staticCompositionLocalOf<PrismalBackdrop?> { nul
 @Composable
 fun Modifier.prismalDynamicGlassSurface(
     shape: androidx.compose.ui.graphics.Shape,
-    cornerRadius: Dp,
+    cornerRadius: Dp = 22.dp,
     surfaceColor: Color,
     primaryColor: Color,
     isLightMode: Boolean,
