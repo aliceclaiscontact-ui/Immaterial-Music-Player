@@ -1,12 +1,45 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:color="#32C8F3" android:offset="0.0" />
+                <item android:color="#2459D8" android:offset="0.52" />
+                <item android:color="#776FEA" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Three interlocking rounded diamond loops from the Lompeed mark. -->
     <path
-        android:fillColor="#FF66C4"
-        android:pathData="M0,0h108v108h-108z"/>
+        android:fillColor="#00000000"
+        android:strokeColor="#A7D9FF"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,31 C35,27 39,27 43,31 L57,45 C61,49 61,53 57,57 L43,71 C39,75 35,75 31,71 L17,57 C13,53 13,49 17,45 Z" />
     <path
-        android:fillColor="#000000"
-        android:pathData="M38,28l38,26l-38,26z"/>
+        android:fillColor="#00000000"
+        android:strokeColor="#83CCFF"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,31 C58,27 62,27 66,31 L80,45 C84,49 84,53 80,57 L66,71 C62,75 58,75 54,71 L40,57 C36,53 36,49 40,45 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D7F0FF"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M77,31 C81,27 85,27 89,31 L103,45 C107,49 107,53 103,57 L89,71 C85,75 81,75 77,71 L63,57 C59,53 59,49 63,45 Z" />
 </vector>
