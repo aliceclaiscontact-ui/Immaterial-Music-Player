@@ -414,10 +414,13 @@ fun AppleMusicArtistScreen(
     onTogglePlay: () -> Unit,
     onToggleShuffle: () -> Unit,
     onAddTrackToPlaylistClick: (Track) -> Unit,
-    onAddMultipleTracksToPlaylist: (List<Track>) -> Unit
+    onAddMultipleTracksToPlaylist: (List<Track>) -> Unit,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
+    val isLiquidGlass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val glassShape = RoundedCornerShape(22.dp)
     var heroBitmap by remember(artistName) { mutableStateOf<Bitmap?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var showSearchBar by remember { mutableStateOf(false) }
@@ -440,7 +443,7 @@ fun AppleMusicArtistScreen(
             item {
                 Column(modifier = Modifier.fillMaxWidth().background(bgColor).padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp)) }
+                        IconButton(onClick = onBack, modifier = Modifier.size(42.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(CircleShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.72f) else Modifier.clip(CircleShape).background(surfaceColor))) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp)) }
                         Spacer(modifier = Modifier.size(42.dp))
                     }
                     Spacer(modifier = Modifier.height(16.dp))
@@ -453,7 +456,7 @@ fun AppleMusicArtistScreen(
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)),
                             overlayAlpha = 0.68f
                         )
-                        Box(Modifier.size(224.dp).clip(RoundedCornerShape(24.dp)).background(surfaceColor), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(224.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(RoundedCornerShape(24.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.9f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor)), contentAlignment = Alignment.Center) {
                             if (validHero != null) Image(bitmap = validHero.asImageBitmap(), contentDescription = artistName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             else Icon(Icons.Filled.Person, null, tint = textColor.copy(0.3f), modifier = Modifier.size(72.dp))
                         }
@@ -464,7 +467,7 @@ fun AppleMusicArtistScreen(
                     Text("Исполнитель • ${context.resources.getQuantityString(R.plurals.track_count, artistTracks.size, artistTracks.size)}", color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor).clickable {
+                        Box(modifier = Modifier.weight(1f).height(54.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(RoundedCornerShape(18.dp), if (isShuffleEnabled) primaryColor.copy(0.22f) else surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.7f) else Modifier.clip(RoundedCornerShape(16.dp)).background(if (isShuffleEnabled) primaryColor.copy(0.20f) else surfaceColor)).clickable {
                             onToggleShuffle(); if (artistTracks.isNotEmpty()) onPlayContext(artistTracks.shuffled(), artistTracks.random())
                         }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor, modifier = Modifier.size(24.dp)) }
                         Box(modifier = Modifier.weight(1.55f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(primaryColor).clickable {
@@ -475,7 +478,7 @@ fun AppleMusicArtistScreen(
                                 Text(if (isArtistPlaying) "Пауза" else "Играть", color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 16.sp)
                             }
                         }
-                        Box(modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).background(surfaceColor).clickable { showSearchBar = !showSearchBar }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, "Поиск треков", tint = textColor, modifier = Modifier.size(24.dp)) }
+                        Box(modifier = Modifier.weight(1f).height(54.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(RoundedCornerShape(18.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.7f) else Modifier.clip(RoundedCornerShape(16.dp)).background(surfaceColor)).clickable { showSearchBar = !showSearchBar }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, "Поиск треков", tint = textColor, modifier = Modifier.size(24.dp)) }
                     }
                 }
             }
@@ -546,11 +549,11 @@ fun AppleMusicArtistScreen(
 
         if (isSelectionMode) {
             Surface(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 16.dp, start = 16.dp, end = 16.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 16.dp, start = 16.dp, end = 16.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(RoundedCornerShape(24.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 1.0f) else Modifier),
                 shape = RoundedCornerShape(24.dp),
-                color = surfaceColor,
-                tonalElevation = 6.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, primaryColor)
+                color = if (isLiquidGlass) Color.Transparent else surfaceColor,
+                tonalElevation = if (isLiquidGlass) 0.dp else 6.dp,
+                border = if (isLiquidGlass) null else androidx.compose.foundation.BorderStroke(1.dp, primaryColor)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
