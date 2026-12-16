@@ -347,19 +347,39 @@ fun PlaylistThumb(playlist: PlaylistItem, allTracks: List<Track>, expressiveShap
     }
 }
 @Composable
-fun ExpressiveFilterPill(text: String, selected: Boolean, primaryColor: Color, textColor: Color = Color.White, onClick: () -> Unit) {
+fun ExpressiveFilterPill(
+    text: String,
+    selected: Boolean,
+    primaryColor: Color,
+    textColor: Color = Color.White,
+    onClick: () -> Unit,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
+) {
     val pillScale by animateFloatAsState(
         targetValue = if (selected) 1.035f else 1f,
-        animationSpec = spring(dampingRatio = 0.68f, stiffness = 620f),
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),
         label = "expressive-filter-pill-scale"
     )
     val pillShape = RoundedCornerShape(50)
+    val glass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
     Box(
         modifier = Modifier
             .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
-            .clip(pillShape)
-            .background(if (selected) primaryColor else textColor.copy(0.08f))
-            .border(1.dp, if (selected) primaryColor else textColor.copy(0.16f), pillShape)
+            .then(
+                if (glass) {
+                    Modifier.liquidGlassSurface(
+                        shape = pillShape,
+                        surfaceColor = textColor.copy(alpha = if (textColor.luminance() < 0.5f) 0.12f else 0.08f),
+                        primaryColor = primaryColor,
+                        isLightMode = textColor.luminance() < 0.5f,
+                        depth = if (selected) 0.52f else 0.22f
+                    )
+                } else {
+                    Modifier.clip(pillShape)
+                        .background(if (selected) primaryColor else textColor.copy(0.08f))
+                        .border(1.dp, if (selected) primaryColor else textColor.copy(0.16f), pillShape)
+                }
+            )
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
