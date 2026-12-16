@@ -352,8 +352,8 @@ fun ExpressiveFilterPill(
     selected: Boolean,
     primaryColor: Color,
     textColor: Color = Color.White,
-    onClick: () -> Unit,
-    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE,
+    onClick: () -> Unit
 ) {
     val pillScale by animateFloatAsState(
         targetValue = if (selected) 1.035f else 1f,
