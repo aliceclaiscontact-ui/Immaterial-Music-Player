@@ -62,8 +62,15 @@ fun YouTubeMusicScreen(
     onPlaySavedTrack: (Track) -> Unit,
     onDownloadYtTrack: (YtMusicTrack) -> Unit,
     onToggleLikeYtTrack: (YtMusicTrack) -> Unit,
-    onAddYtToPlaylist: (YtMusicTrack) -> Unit
+    onAddYtToPlaylist: (YtMusicTrack) -> Unit,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
+    val resultShape = when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(20.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(26.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
+        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
+    }
     var activeTab by remember { mutableIntStateOf(0) }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -124,8 +131,9 @@ fun YouTubeMusicScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(cardShape)
+                                .clip(resultShape)
                                 .background(surfaceColor)
+                                .border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape)
                                 .clickable { onPlayYtTrack(ytTrack, searchResults) }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -174,7 +182,8 @@ fun YouTubeMusicScreen(
                             isSelectionMode = false,
                             onAddToPlaylist = null,
                             onLongClick = {},
-                            onClick = { onPlaySavedTrack(savedTrack) }
+                            onClick = { onPlaySavedTrack(savedTrack) },
+                            visualStyle = visualStyle
                         )
                     }
                 }
@@ -204,8 +213,15 @@ fun SoundCloudScreen(
     downloadPlaylistCurrent: Int,
     downloadPlaylistTotal: Int,
     onToggleLikeScTrack: (SoundCloudTrack) -> Unit,
-    onAddScToPlaylist: (SoundCloudTrack) -> Unit
+    onAddScToPlaylist: (SoundCloudTrack) -> Unit,
+    visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
+    val resultShape = when (visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(20.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(26.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
+        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
+    }
     var activeTab by remember { mutableIntStateOf(0) }
     var searchType by remember { mutableIntStateOf(0) }
     var playlistResults by remember { mutableStateOf<List<SoundCloudPlaylist>>(emptyList()) }
@@ -299,7 +315,7 @@ fun SoundCloudScreen(
             items(currentPlTracks, key = { it.id }) { scTrack ->
                 val isLiked = likedScTracks.any { kotlin.math.abs(it.id) == kotlin.math.abs(scTrack.id) }
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).clickable { onPlaySoundCloudTrack(scTrack, currentPlTracks) }.padding(12.dp),
+                    modifier = Modifier.fillMaxWidth().clip(resultShape).background(surfaceColor).border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape).clickable { onPlaySoundCloudTrack(scTrack, currentPlTracks) }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val dummyTrack = remember(scTrack) {
@@ -448,7 +464,7 @@ fun SoundCloudScreen(
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize()) {
                         items(playlistResults, key = { it.id }) { pl ->
                             Row(
-                                modifier = Modifier.fillMaxWidth().clip(cardShape).background(surfaceColor).clickable { openedScPlaylist = pl }.padding(14.dp),
+                                modifier = Modifier.fillMaxWidth().clip(resultShape).background(surfaceColor).border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape).clickable { openedScPlaylist = pl }.padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 val plCoverTrack = remember(pl) {
@@ -541,7 +557,8 @@ fun SoundCloudScreen(
                                 )
                             },
                             onLongClick = {},
-                            onClick = { onPlaySavedScTrack(savedTrack) }
+                            onClick = { onPlaySavedScTrack(savedTrack) },
+                            visualStyle = visualStyle
                         )
                     }
                 }
