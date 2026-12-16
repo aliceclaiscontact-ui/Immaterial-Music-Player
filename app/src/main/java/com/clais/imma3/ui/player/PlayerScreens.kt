@@ -367,7 +367,7 @@ fun FullScreenPlayerOverlay(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
                         modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                            Modifier.liquidGlassSurface(
+                            Modifier.prismalDynamicGlassSurface(
                                 shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
                                 primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.76f
                             )
@@ -617,7 +617,7 @@ fun FullScreenPlayerOverlay(
             Row(
                 modifier = Modifier.fillMaxWidth().then(
                     if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                        Modifier.liquidGlassSurface(
+                        Modifier.prismalDynamicGlassSurface(
                             RoundedCornerShape(34.dp), surfaceColor, primaryColor,
                             isLightMode = textColor.luminance() < 0.5f,
                             depth = 0.90f
@@ -723,7 +723,7 @@ fun FullScreenPlayerOverlay(
                             .width(64.dp)
                             .then(
                                 if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                    Modifier.liquidGlassSurface(
+                                    Modifier.prismalDynamicGlassSurface(
                                         shape = RoundedCornerShape(22.dp),
                                         surfaceColor = surfaceColor,
                                         primaryColor = primaryColor,
@@ -755,7 +755,7 @@ fun FullScreenPlayerOverlay(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp)
                     .then(
                         if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                            Modifier.liquidGlassSurface(
+                            Modifier.prismalDynamicGlassSurface(
                                 shape = RoundedCornerShape(24.dp),
                                 surfaceColor = surfaceColor,
                                 primaryColor = primaryColor,
@@ -870,7 +870,7 @@ fun SpeedPitchSheet(
                 .navigationBarsPadding()
                 .then(
                     if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                        Modifier.liquidGlassSurface(
+                        Modifier.prismalDynamicGlassSurface(
                             shape = cardShape,
                             surfaceColor = surfaceColor,
                             primaryColor = primaryColor,
@@ -1090,7 +1090,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 .width(panelWidth)
                 .height(panelHeight)
                 .then(
-                    if (isLiquidGlass) Modifier.liquidGlassSurface(
+                    if (isLiquidGlass) Modifier.prismalDynamicGlassSurface(
                         shape = RoundedCornerShape(panelCorner),
                         surfaceColor = bgColor,
                         primaryColor = primaryColor,
@@ -1546,7 +1546,7 @@ fun CurvedSleepTimerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.prismalDynamicGlassSurface(
             shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
             isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
         ) else Modifier,
