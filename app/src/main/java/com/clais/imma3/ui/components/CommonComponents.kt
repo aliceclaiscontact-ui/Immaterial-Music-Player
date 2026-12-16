@@ -369,14 +369,25 @@ fun TrackListItem(
     isInPlaylist: Boolean = false,
     onAddToPlaylist: (() -> Unit)? = null,
     onLongClick: () -> Unit = {},
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    visualStyle: LompeedVisualStyle? = null
 ) {
+    val isExpressive = visualStyle == LompeedVisualStyle.EXPRESSIVE
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(if (isSelected) primaryColor.copy(0.22f) else surfaceColor)
-            .then(if (isSelected) Modifier.border(1.5.dp, primaryColor, cardShape) else Modifier)
+            .background(
+                if (isSelected) primaryColor.copy(if (isExpressive) 0.20f else 0.22f)
+                else if (isExpressive) Brush.verticalGradient(
+                    listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
+                ) else Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+            )
+            .then(
+                if (isSelected) Modifier.border(1.5.dp, primaryColor, cardShape)
+                else if (isExpressive) Modifier.border(1.dp, textColor.copy(alpha = 0.055f), cardShape)
+                else Modifier
+            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
