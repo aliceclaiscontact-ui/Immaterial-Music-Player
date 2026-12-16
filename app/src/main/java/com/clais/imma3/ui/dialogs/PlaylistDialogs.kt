@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.activity.compose.ExperimentalActivityApi
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
