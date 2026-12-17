@@ -977,77 +977,194 @@ fun MMPApp(
             .toSet()
     }
 
-    fun startMyWave5050() {
-        Toast.makeText(context, "Собираем волну из твоих любимых артистов…", Toast.LENGTH_SHORT).show()
+    fun loadYtRecommendations() {
+        if (isLoadingYtRecommendations) return
+        isLoadingYtRecommendations = true
         scope.launch {
-            val favoriteArtists = artistSecondsAllTime.entries
-                .sortedByDescending { it.value }
-                .map { it.key }
-                .distinctBy { normalizeWaveArtist(it) }
-                .take(6)
-                .ifEmpty {
-                    currentTrack?.let { splitArtists(it.artist) }
-                        ?.distinctBy { normalizeWaveArtist(it) }
-                        ?.take(4)
-                        .orEmpty()
-                }
-            val favoriteKeys = favoriteArtists.map { normalizeWaveArtist(it) }
-                .filter { it.isNotBlank() }.toSet()
+            try {
+                val favoriteArtists = buildList {
+                    addAll(artistSecondsAllTime.entries.sortedByDescending { it.value }.map { it.key })
+                    currentTrack?.let { addAll(splitArtists(it.artist)) }
+                    addAll(likedScTracks.map { it.artist })
+                }.distinctBy { normalizeWaveArtist(it) }.filter { it.isNotBlank() }.take(5)
+                val favoriteKeys = favoriteArtists.map { normalizeWaveArtist(it) }.toSet()
+                val familiar = linkedMapOf<String, YtMusicTrack>()
+                val discovery = linkedMapOf<String, YtMusicTrack>()
 
-            val localMatches = if (favoriteKeys.isNotEmpty()) {
-                deviceTracks.filter { track -> waveArtistCredits(track.artist).any { it in favoriteKeys } }
-            } else emptyList()
-            val localPool = (localMatches.ifEmpty { deviceTracks }).shuffled().take(10)
-            val onlineById = linkedMapOf<Long, Track>()
-
-            for (artist in favoriteArtists) {
-                if (onlineById.size >= 12) break
-                val expectedArtist = normalizeWaveArtist(artist)
-                try {
-                    if (activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC) {
-                        val candidates = YouTubeMusicClient.searchTracks(artist, limit = 30)
-                        candidates.asSequence()
-                            .filter { expectedArtist in waveArtistCredits(it.artist) }
+                for (artist in favoriteArtists.take(4)) {
+                    val expected = normalizeWaveArtist(artist)
+                    try {
+                        YouTubeMusicClient.searchTracks(artist, limit = 24)
                             .filter { it.durationMs in 45_000L..900_000L }
-                            .take(3)
+                            .filter { expected in waveArtistCredits(it.artist) }
+                            .take(6)
+                            .forEach { familiar.putIfAbsent(it.videoId, it) }
+                        YouTubeMusicClient.searchTracks("похожие на ${artist}", limit = 24)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { normalizeWaveArtist(it.artist) !in favoriteKeys }
+                            .take(5)
+                            .forEach { discovery.putIfAbsent(it.videoId, it) }
+                    } catch (error: Throwable) {
+                        android.util.Log.w("YtRecommendations", "Recommendation seed failed: ${artist}", error)
+                    }
+                }
+
+                if (favoriteArtists.isEmpty() || familiar.size + discovery.size < 10) {
+                    listOf("новая альтернативная музыка", "популярные песни").forEach { query ->
+                        try {
+                            YouTubeMusicClient.searchTracks(query, limit = 24)
+                                .filter { it.durationMs in 45_000L..900_000L }
+                                .forEach { discovery.putIfAbsent(it.videoId, it) }
+                        } catch (error: Throwable) {
+                            android.util.Log.w("YtRecommendations", "Fallback recommendation query failed: ${query}", error)
+                        }
+                    }
+                }
+
+                val familiarList = familiar.values.toMutableList()
+                val discoveryList = discovery.values.toMutableList()
+                val ordered = mutableListOf<YtMusicTrack>()
+                while (familiarList.isNotEmpty() || discoveryList.isNotEmpty()) {
+                    repeat(2) {
+                        if (familiarList.isNotEmpty()) ordered.add(familiarList.removeAt(0))
+                    }
+                    if (discoveryList.isNotEmpty()) ordered.add(discoveryList.removeAt(0))
+                }
+                ytRecommendedTracks = ordered.distinctBy { it.videoId }.take(30)
+            } catch (error: Throwable) {
+                android.util.Log.e("YtRecommendations", "Could not load YouTube Music recommendations", error)
+            } finally {
+                isLoadingYtRecommendations = false
+            }
+        }
+    }
+
+    fun startMyWave5050(mood: String = "Любое") {
+        Toast.makeText(context, "Собираем твою волну…", Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val favoriteArtists = buildList {
+                addAll(artistSecondsAllTime.entries.sortedByDescending { it.value }.map { it.key })
+                currentTrack?.let { addAll(splitArtists(it.artist)) }
+                addAll(likedScTracks.map { it.artist })
+            }.distinctBy { normalizeWaveArtist(it) }.filter { it.isNotBlank() }.take(6)
+            val favoriteKeys = favoriteArtists.map { normalizeWaveArtist(it) }.toSet()
+            val moodQuery = when (mood) {
+                "Грустное" -> "грустная инди музыка меланхоличный поп"
+                "Энергичное" -> "энергичная электронная музыка hyperpop dance"
+                "Спокойное" -> "спокойная музыка ambient dream pop"
+                "Необычное" -> "экспериментальная музыка art pop electronic"
+                else -> "новая альтернативная музыка инди поп"
+            }
+
+            val familiarTracks = linkedMapOf<Long, Track>()
+            val discoveryTracks = linkedMapOf<Long, Track>()
+            val moodTracks = linkedMapOf<Long, Track>()
+
+            if (activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC) {
+                for (artist in favoriteArtists.take(4)) {
+                    val expected = normalizeWaveArtist(artist)
+                    try {
+                        YouTubeMusicClient.searchTracks(artist, limit = 30)
+                            .asSequence()
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { expected in waveArtistCredits(it.artist) }
+                            .take(4)
                             .forEach { candidate ->
                                 val track = YouTubeMusicClient.toTrack(candidate, "ytm://" + candidate.videoId)
-                                onlineById.putIfAbsent(track.id, track)
+                                familiarTracks.putIfAbsent(track.id, track)
                             }
-                    } else {
-                        val candidates = SoundCloudClient.searchTracks(artist, limit = 30)
-                        candidates.asSequence()
-                            .filter { expectedArtist in waveArtistCredits(it.artist) }
+                        YouTubeMusicClient.searchTracks("похожие на ${artist}", limit = 24)
+                            .asSequence()
                             .filter { it.durationMs in 45_000L..900_000L }
-                            .take(3)
+                            .filter { normalizeWaveArtist(it.artist) !in favoriteKeys }
+                            .take(4)
+                            .forEach { candidate ->
+                                val track = YouTubeMusicClient.toTrack(candidate, "ytm://" + candidate.videoId)
+                                discoveryTracks.putIfAbsent(track.id, track)
+                            }
+                    } catch (error: Throwable) {
+                        android.util.Log.w("MyWave", "Could not fetch recommendations for ${artist}", error)
+                    }
+                }
+                try {
+                    YouTubeMusicClient.searchTracks(moodQuery, limit = 30)
+                        .filter { it.durationMs in 45_000L..900_000L }
+                        .forEach { candidate ->
+                            val track = YouTubeMusicClient.toTrack(candidate, "ytm://" + candidate.videoId)
+                            moodTracks.putIfAbsent(track.id, track)
+                        }
+                } catch (error: Throwable) {
+                    android.util.Log.w("MyWave", "Mood search failed: ${mood}", error)
+                }
+                if (familiarTracks.isEmpty() && discoveryTracks.isEmpty() && moodTracks.isEmpty()) {
+                    try {
+                        YouTubeMusicClient.searchTracks("популярные песни", limit = 30)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .forEach { candidate ->
+                                val track = YouTubeMusicClient.toTrack(candidate, "ytm://" + candidate.videoId)
+                                moodTracks.putIfAbsent(track.id, track)
+                            }
+                    } catch (error: Throwable) {
+                        android.util.Log.w("MyWave", "Fallback search failed", error)
+                    }
+                }
+            } else {
+                for (artist in favoriteArtists.take(4)) {
+                    val expected = normalizeWaveArtist(artist)
+                    try {
+                        SoundCloudClient.searchTracks(artist, limit = 30)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { expected in waveArtistCredits(it.artist) }
+                            .take(4)
                             .forEach { candidate ->
                                 val stream = candidate.streamProgressiveUrl ?: return@forEach
                                 val track = SoundCloudClient.toTrack(candidate, stream)
-                                onlineById.putIfAbsent(track.id, track)
+                                familiarTracks.putIfAbsent(track.id, track)
                             }
+                        SoundCloudClient.searchTracks("похожие на ${artist}", limit = 24)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { normalizeWaveArtist(it.artist) !in favoriteKeys }
+                            .take(4)
+                            .forEach { candidate ->
+                                val stream = candidate.streamProgressiveUrl ?: return@forEach
+                                val track = SoundCloudClient.toTrack(candidate, stream)
+                                discoveryTracks.putIfAbsent(track.id, track)
+                            }
+                    } catch (error: Throwable) {
+                        android.util.Log.w("MyWave", "Could not fetch SoundCloud recommendations for ${artist}", error)
                     }
+                }
+                try {
+                    SoundCloudClient.searchTracks(moodQuery, limit = 30)
+                        .filter { it.durationMs in 45_000L..900_000L }
+                        .forEach { candidate ->
+                            val stream = candidate.streamProgressiveUrl ?: return@forEach
+                            val track = SoundCloudClient.toTrack(candidate, stream)
+                            moodTracks.putIfAbsent(track.id, track)
+                        }
                 } catch (error: Throwable) {
-                    android.util.Log.w("MyWave", "Could not fetch recommendations for " + artist, error)
+                    android.util.Log.w("MyWave", "SoundCloud mood search failed: ${mood}", error)
                 }
             }
 
-            val onlinePool = onlineById.values.shuffled().take(10)
-            val mixed = mutableListOf<Track>()
-            val maxLen = maxOf(localPool.size, onlinePool.size)
-            for (i in 0 until maxLen) {
-                if (i < localPool.size) mixed.add(localPool[i])
-                if (i < onlinePool.size) mixed.add(onlinePool[i])
+            val familiar = familiarTracks.values.toMutableList()
+            val discovery = discoveryTracks.values.toMutableList()
+            val moodPool = moodTracks.values.toMutableList()
+            val wave = mutableListOf<Track>()
+            while (familiar.isNotEmpty() || discovery.isNotEmpty() || moodPool.isNotEmpty()) {
+                repeat(2) {
+                    if (familiar.isNotEmpty()) wave.add(familiar.removeAt(0))
+                }
+                if (discovery.isNotEmpty()) wave.add(discovery.removeAt(0))
+                if (moodPool.isNotEmpty()) wave.add(moodPool.removeAt(0))
             }
 
-            if (mixed.isNotEmpty()) {
-                playTrack(mixed.first(), mixed, sourceLabel = "Моя волна")
-                Toast.makeText(
-                    context,
-                    "Волна готова: " + localPool.size + " своих и " + onlinePool.size + " онлайн-треков",
-                    Toast.LENGTH_SHORT
-                ).show()
+            val queue = wave.distinctBy { it.id }.take(40)
+            if (queue.isNotEmpty()) {
+                playTrack(queue.first(), queue, sourceLabel = "Моя волна")
+                Toast.makeText(context, "Волна запущена • ${mood} • ${queue.size} треков", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "Не удалось собрать волну. Добавь любимые треки в медиатеку.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Не удалось собрать волну. Попробуй другое настроение или проверь интернет.", Toast.LENGTH_LONG).show()
             }
         }
     }
