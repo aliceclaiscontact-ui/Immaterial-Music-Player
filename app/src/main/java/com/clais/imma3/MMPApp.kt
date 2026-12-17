@@ -1734,23 +1734,16 @@ fun MMPApp(
                                 },
                                 onLoadRecommendations = { loadYtRecommendations() },
                                 onPlayYtTrack = { ytTrack, allResults ->
-                                    scope.launch {
-                                        val direct = YouTubeMusicClient.resolveAudioStreamUrl(
-                                            ytTrack.videoId,
-                                            fallbackArtist = ytTrack.artist,
-                                            fallbackTitle = ytTrack.title
-                                        )
-                                        if (direct != null) {
-                                            val playable = YouTubeMusicClient.toTrack(ytTrack, direct)
-                                            val queueTracks = allResults.map { item ->
-                                                if (item.videoId == ytTrack.videoId) playable else YouTubeMusicClient.toTrack(item, "ytm://${item.videoId}")
-                                            }
-                                            onlineLibraryViewModel.saveTrackIfMissing(playable)
-                                            playTrack(playable, queueTracks.ifEmpty { listOf(playable) }, sourceLabel = "YouTube Music")
-                                        } else {
-                                            Toast.makeText(context, "Не удалось получить аудиопоток", Toast.LENGTH_SHORT).show()
-                                        }
+                                    // playTrack resolves the signed audio URL itself and consumes the
+                                    // existing pre-resolved queue cache. Resolving it here first caused
+                                    // every first tap to perform the same network extraction twice.
+                                    val playable = YouTubeMusicClient.toTrack(ytTrack, "ytm://${ytTrack.videoId}")
+                                    val queueTracks = allResults.map { item ->
+                                        if (item.videoId == ytTrack.videoId) playable
+                                        else YouTubeMusicClient.toTrack(item, "ytm://${item.videoId}")
                                     }
+                                    onlineLibraryViewModel.saveTrackIfMissing(playable)
+                                    playTrack(playable, queueTracks.ifEmpty { listOf(playable) }, sourceLabel = "YouTube Music")
                                 },
                                 onPlaySavedTrack = { savedTrk ->
                                     playTrack(savedTrk, likedScTracks.ifEmpty { listOf(savedTrk) }, sourceLabel = if (savedTrk.folderName == "YouTube Music") "YouTube Music" else "SoundCloud")
