@@ -39,6 +39,8 @@ import com.clais.imma3.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.sin
 
 @Composable
 fun HomeScreen(
@@ -69,13 +71,14 @@ fun HomeScreen(
     onThemeChange: (MMPThemeConfig) -> Unit,
     onTrackClick: (Track) -> Unit,
     onAddTrackToPlaylistClick: (Track) -> Unit,
-    onStartMyWaveClick: () -> Unit,
+    onStartMyWaveClick: (String) -> Unit,
     onExportTheme: () -> Unit,
     onImportTheme: () -> Unit,
     settingsOnly: Boolean = false
 ) {
     val activeSubTab = if (settingsOnly) 1 else 0
     val secondaryColor = Color(themeConfig.secondaryHex)
+    var selectedWaveMood by remember { mutableStateOf("Любое") }
     val recentTracks = remember(deviceTracks) {
         deviceTracks.sortedByDescending { it.dateAdded }.take(5)
     }
@@ -117,159 +120,17 @@ fun HomeScreen(
                 ) {
                     if (!hasPermission) {
                         item {
-                            Button(
-                                onClick = onRequestPermission,
-                                shape = cardShape,
-                                colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-                                modifier = Modifier.fillMaxWidth().height(48.dp)
-                            ) {
-                                Text("Разрешить доступ к музыке", color = Color.Black, fontWeight = FontWeight.Medium)
-                            }
-                        }
-                    }
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(330.dp)
-                                .clip(
-                                    when (themeConfig.visualStyle) {
-                                        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(18.dp)
-                                        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(22.dp)
-                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(38.dp)
-                                        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(34.dp)
-                                    }
-                                )
-                                .background(
-                                    when (themeConfig.visualStyle) {
-                                        LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
-                                            listOf(Color(0xFF09080F), primaryColor.copy(alpha = 0.72f), Color(0xFF171126))
-                                        )
-                                        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
-                                            listOf(Color(0xFFB8D8F2).copy(alpha = 0.30f), Color(0xFF182B43), Color(0xFF101827))
-                                        )
-                                        LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(
-                                            listOf(surfaceColor, surfaceColor)
-                                        )
-                                        LompeedVisualStyle.IOS_15 -> Brush.linearGradient(
-                                            listOf(Color(0xFF3478F6), Color(0xFF1554C8))
-                                        )
-                                    }
-                                )
-                                .then(
-                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                        Modifier.border(
-                                            1.dp,
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.70f * themeConfig.rimShine),
-                                                    Color.White.copy(alpha = 0.10f),
-                                                    primaryColor.copy(alpha = 0.45f)
-                                                )
-                                            ),
-                                            RoundedCornerShape(38.dp)
-                                        )
-                                    } else Modifier
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                Box(
-                                    Modifier.fillMaxSize()
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.28f),
-                                                    Color.White.copy(alpha = 0.045f),
-                                                    Color.Transparent,
-                                                    primaryColor.copy(alpha = 0.12f)
-                                                )
-                                            )
-                                        )
-                                )
-                                Box(
-                                    Modifier.align(Alignment.TopStart)
-                                        .offset(x = (-42).dp, y = (-74).dp)
-                                        .size(250.dp)
-                                        .clip(CircleShape)
-                                        .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.42f), Color.Transparent)))
-                                        .blur(36.dp)
-                                )
-                                Box(
-                                    Modifier.align(Alignment.BottomEnd)
-                                        .offset(x = 58.dp, y = 58.dp)
-                                        .size(230.dp)
-                                        .clip(CircleShape)
-                                        .background(Brush.radialGradient(listOf(primaryColor.copy(alpha = 0.48f), Color.Transparent)))
-                                        .blur(42.dp)
-                                )
-                            }
-                            if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE || themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                            Box(
-                                Modifier.align(Alignment.Center).offset(x = (-56).dp, y = 12.dp)
-                                    .size(260.dp).clip(CircleShape)
-                                    .background(
-                                        Brush.radialGradient(
-                                            listOf(primaryColor.copy(alpha = 0.86f), primaryColor.copy(alpha = 0.30f), Color.Transparent)
-                                        )
-                                    )
-                                    .blur(48.dp)
-                            )
-                            Box(
-                                Modifier.align(Alignment.Center).offset(x = 52.dp, y = (-42).dp)
-                                    .size(230.dp).clip(CircleShape)
-                                    .background(
-                                        Brush.radialGradient(
-                                            listOf(Color(0xFF43DB68).copy(alpha = 0.70f), secondaryColor.copy(alpha = 0.32f), Color.Transparent)
-                                        )
-                                    )
-                                    .blur(54.dp)
-                            )
-                            Box(
-                                Modifier.align(Alignment.Center).offset(x = 18.dp, y = 70.dp)
-                                    .size(205.dp).clip(CircleShape)
-                                    .background(Brush.radialGradient(listOf(secondaryColor.copy(alpha = 0.62f), Color.Transparent)))
-                                    .blur(48.dp)
-                            )
-                            }
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(13.dp)
-                            ) {
-                                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(34.dp))
-                                Text(
-                                    "Моя Волна",
-                                    color = Color.White,
-                                    fontSize = when (themeConfig.visualStyle) {
-                                        LompeedVisualStyle.MINIMALISM -> 30.sp
-                                        LompeedVisualStyle.IOS_15 -> 32.sp
-                                        else -> 34.sp
-                                    },
-                                    fontWeight = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) FontWeight.SemiBold else FontWeight.Black,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    "Музыка на основе твоих любимых артистов",
-                                    color = Color.White.copy(alpha = 0.76f),
-                                    fontSize = 13.sp,
-                                    textAlign = TextAlign.Center
-                                )
-                                Button(
-                                    onClick = onStartMyWaveClick,
-                                    shape = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) RoundedCornerShape(18.dp) else RoundedCornerShape(50.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.18f)),
-                                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 11.dp)
-                                ) {
-                                    Icon(Icons.Filled.GraphicEq, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Слушать волну", color = Color.White, fontWeight = FontWeight.Bold)
-                                }
-                                Text(
-                                    activeStreamingProvider.title,
-                                    color = Color.White.copy(alpha = 0.55f),
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
+                        MyWaveHeroCard(
+                            activeStreamingProvider = activeStreamingProvider,
+                            selectedMood = selectedWaveMood,
+                            onMoodSelect = { selectedWaveMood = it },
+                            themeConfig = themeConfig,
+                            primaryColor = primaryColor,
+                            secondaryColor = secondaryColor,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
+                            onStart = { onStartMyWaveClick(selectedWaveMood) }
+                        )
                     }
                     if (recentTracks.isNotEmpty()) {
                         item {
@@ -540,4 +401,201 @@ fun formatDuration(ms: Long): String {
     val minutes = totalSec / 60
     val seconds = totalSec % 60
     return String.format("%d:%02d", minutes, seconds)
+}
+
+
+@Composable
+private fun MyWaveHeroCard(
+    activeStreamingProvider: StreamingProvider,
+    selectedMood: String,
+    onMoodSelect: (String) -> Unit,
+    themeConfig: MMPThemeConfig,
+    primaryColor: Color,
+    secondaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    onStart: () -> Unit
+) {
+    val shape = when (themeConfig.visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(34.dp)
+        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(38.dp)
+        LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(20.dp)
+        LompeedVisualStyle.IOS_15 -> RoundedCornerShape(24.dp)
+    }
+    val transition = rememberInfiniteTransition(label = "my-wave-equalizer")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 6.28318f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "my-wave-phase"
+    )
+    val moods = listOf("Любое", "Грустное", "Энергичное", "Спокойное", "Необычное")
+    val cardBackground = when (themeConfig.visualStyle) {
+        LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
+            listOf(Color(0xFF090B12), primaryColor.copy(alpha = 0.55f), Color(0xFF21152D))
+        )
+        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+            listOf(Color(0xFF23364B), primaryColor.copy(alpha = 0.26f), Color(0xFF101824))
+        )
+        LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+        LompeedVisualStyle.IOS_15 -> Brush.linearGradient(listOf(Color(0xFF3478F6), Color(0xFF183E9C)))
+    }
+
+    Box(
+        modifier = Modifier.fillMaxWidth().height(322.dp)
+            .clip(shape)
+            .background(cardBackground)
+            .then(
+                if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                    Modifier.border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.42f * themeConfig.rimShine),
+                                Color.White.copy(alpha = 0.07f),
+                                primaryColor.copy(alpha = 0.42f)
+                            )
+                        ),
+                        shape
+                    )
+                } else Modifier
+            )
+            .padding(horizontal = 19.dp, vertical = 17.dp)
+    ) {
+        if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE ||
+            themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS
+        ) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 55.dp, y = (-88).dp)
+                    .size(220.dp).clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(primaryColor.copy(alpha = 0.38f), Color.Transparent)))
+                    .blur(34.dp)
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart).offset(x = (-72).dp, y = 66.dp)
+                    .size(190.dp).clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(secondaryColor.copy(alpha = 0.32f), Color.Transparent)))
+                    .blur(32.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Icon(Icons.Filled.GraphicEq, null, tint = primaryColor, modifier = Modifier.size(17.dp))
+                    Text(
+                        "ПЕРСОНАЛЬНОЕ РАДИО",
+                        color = Color.White.copy(alpha = 0.62f),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.15.sp
+                    )
+                }
+                Text(
+                    "Моя волна",
+                    color = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor else Color.White,
+                    fontSize = 31.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-0.8).sp
+                )
+                Text(
+                    "Непрерывная музыка, которая подстраивается под тебя.",
+                    color = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor.copy(0.62f) else Color.White.copy(0.72f),
+                    fontSize = 12.sp,
+                    maxLines = 2
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Какое сейчас настроение?",
+                    color = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor else Color.White.copy(0.82f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                    moods.forEach { mood ->
+                        val selected = selectedMood == mood
+                        Box(
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(50))
+                                .background(
+                                    if (selected) primaryColor
+                                    else Color.White.copy(if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) 0.07f else 0.12f)
+                                )
+                                .clickable { onMoodSelect(mood) }
+                                .padding(vertical = 9.dp, horizontal = 2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                when (mood) {
+                                    "Энергичное" -> "Энергия"
+                                    "Спокойное" -> "Спокойно"
+                                    "Необычное" -> "Необычное"
+                                    else -> mood
+                                },
+                                color = if (selected) Color.Black else if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor else Color.White,
+                                fontSize = 9.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+
+            Canvas(modifier = Modifier.fillMaxWidth().height(43.dp)) {
+                val bars = 56
+                val step = size.width / bars
+                for (index in 0 until bars) {
+                    val pulse = abs(sin(phase + index * 0.31f)).toFloat()
+                    val envelope = 0.22f + 0.78f * pulse
+                    val barHeight = size.height * (0.18f + 0.78f * envelope)
+                    val barWidth = (step * 0.42f).coerceAtLeast(1f)
+                    drawRoundRect(
+                        color = if (index % 4 == 0) secondaryColor.copy(alpha = 0.95f) else primaryColor.copy(alpha = 0.92f),
+                        topLeft = Offset(index * step + (step - barWidth) / 2f, (size.height - barHeight) / 2f),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = CornerRadius(barWidth, barWidth)
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        activeStreamingProvider.title,
+                        color = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor.copy(0.65f) else Color.White.copy(0.58f),
+                        fontSize = 10.sp
+                    )
+                    Text(
+                        "Без повторного поиска после каждой песни",
+                        color = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) textColor.copy(0.55f) else Color.White.copy(0.58f),
+                        fontSize = 9.sp
+                    )
+                }
+                Button(
+                    onClick = onStart,
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (themeConfig.visualStyle == LompeedVisualStyle.MINIMALISM) primaryColor else Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                ) {
+                    Icon(Icons.Filled.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Слушать", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+        }
+    }
 }
