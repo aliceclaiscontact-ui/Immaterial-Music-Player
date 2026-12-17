@@ -37,8 +37,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import com.styropyr0.prismal.PrismalBackdrop
 import com.styropyr0.prismal.drawPrismalGlass
-import com.styropyr0.prismal.prismalGlassEffects
 import com.styropyr0.prismal.effects.colorControls
+import com.styropyr0.prismal.effects.prismalAGSLShaderEffect
+import com.styropyr0.prismal.effects.prismalBlur
 import com.styropyr0.prismal.shapes.PrismalRoundedRectangle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -64,10 +65,102 @@ import com.clais.imma3.domain.model.LompeedVisualStyle
 val LocalLompeedGlassBackdrop = staticCompositionLocalOf<PrismalBackdrop?> { null }
 
 /**
- * AGSL-backed liquid glass for floating surfaces. On Android 13+ Prismal samples
- * the live screen layer and refracts it with an edge lens and chromatic dispersion.
- * Older Android versions automatically fall back to blur/frost.
+ * Snell-law liquid lens for floating controls and sheets.
+ *
+ * The backdrop is sampled only inside the rounded glass shape. The custom AGSL
+ * pass bends the sample around a shallow convex edge and computes R/G/B rays
+ * with slightly different refractive indices. UI content is drawn afterwards,
+ * so labels and icons remain crisp.
  */
+private val LompeedSnellGlassShader = """
+uniform shader content;
+uniform float2 size;
+uniform float2 offset;
+uniform float cornerRadius;
+uniform float refractionHeightPx;
+uniform float lensDepthPx;
+uniform float lensPathPx;
+uniform float refractiveIndex;
+uniform float dispersionIndex;
+uniform float rimStrength;
+
+const float PI = 3.14159265;
+
+float lompeedRoundedRectDistance(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - (halfSize - float2(radius));
+    float outside = length(max(q, 0.0)) - radius;
+    float inside = min(max(q.x, q.y), 0.0);
+    return outside + inside;
+}
+
+float2 lompeedRoundedRectNormal(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - (halfSize - float2(radius));
+    if (q.x > 0.0 || q.y > 0.0) {
+        float2 radial = max(q, 0.0);
+        return sign(p) * normalize(radial + float2(0.00001));
+    }
+    float useX = step(q.y, q.x);
+    return sign(p) * float2(useX, 1.0 - useX);
+}
+
+/*
+ * Snell's law in vector form:
+ * n1 * sin(alpha) = n2 * sin(beta).
+ * Incident light travels from air (n1 = 1.0) into glass (n2 ~= 1.46).
+ * The returned XY direction is projected back onto the screen plane.
+ */
+float2 lompeedSnellOffset(float2 edgeNormal, float edgeProfile, float glassIndex) {
+    float slope = (lensDepthPx / max(refractionHeightPx, 1.0)) * sin(PI * edgeProfile);
+    float3 surfaceNormal = normalize(float3(-edgeNormal * slope, 1.0));
+    float3 incidentDirection = float3(0.0, 0.0, -1.0);
+
+    float eta = 1.0 / max(glassIndex, 1.0001);
+    float cosAlpha = clamp(dot(-incidentDirection, surfaceNormal), 0.0, 1.0);
+    float discriminant = max(1.0 - eta * eta * (1.0 - cosAlpha * cosAlpha), 0.0);
+    float3 transmittedDirection =
+        eta * incidentDirection +
+        (eta * cosAlpha - sqrt(discriminant)) * surfaceNormal;
+
+    return (transmittedDirection.xy / max(abs(transmittedDirection.z), 0.25)) * lensPathPx;
+}
+
+half4 main(float2 coord) {
+    float2 halfSize = size * 0.5;
+    float2 centered = (coord + offset) - halfSize;
+    float radius = min(cornerRadius, min(halfSize.x, halfSize.y));
+    float signedDistance = lompeedRoundedRectDistance(centered, halfSize, radius);
+
+    if (signedDistance > 0.0) {
+        return content.eval(coord);
+    }
+
+    float insideDistance = max(-signedDistance, 0.0);
+    if (insideDistance >= refractionHeightPx) {
+        return content.eval(coord);
+    }
+
+    float edgeProfile = clamp(insideDistance / max(refractionHeightPx, 1.0), 0.0, 1.0);
+    float2 edgeNormal = lompeedRoundedRectNormal(centered, halfSize, radius);
+
+    // Shorter wavelengths have a slightly higher refractive index in glass.
+    float2 redOffset = lompeedSnellOffset(edgeNormal, edgeProfile, refractiveIndex - dispersionIndex);
+    float2 greenOffset = lompeedSnellOffset(edgeNormal, edgeProfile, refractiveIndex);
+    float2 blueOffset = lompeedSnellOffset(edgeNormal, edgeProfile, refractiveIndex + dispersionIndex);
+
+    half4 redSample = content.eval(coord + redOffset);
+    half4 greenSample = content.eval(coord + greenOffset);
+    half4 blueSample = content.eval(coord + blueOffset);
+
+    // A low-energy Fresnel-like inner rim: soft all around, never a broad white band.
+    float rimDistance = (insideDistance - 2.4) / 3.8;
+    float rimHighlight = rimStrength * exp(-(rimDistance * rimDistance));
+    half3 refractedColor = half3(redSample.r, greenSample.g, blueSample.b);
+    refractedColor = clamp(refractedColor + half3(rimHighlight), half3(0.0), half3(1.0));
+
+    return half4(refractedColor, greenSample.a);
+}
+"""
+
 @Composable
 fun Modifier.prismalDynamicGlassSurface(
     shape: androidx.compose.ui.graphics.Shape,
@@ -77,10 +170,73 @@ fun Modifier.prismalDynamicGlassSurface(
     isLightMode: Boolean,
     depth: Float = 1f
 ): Modifier {
-    // Use the same stable, restrained surface treatment as the Lyrics control.
-    // Live backdrop sampling is temporarily bypassed here because it produced
-    // visible bleed-through and rectangular sampling artifacts in real screens.
-    return liquidGlassSurface(shape, surfaceColor, primaryColor, isLightMode, depth)
+    val backdrop = LocalLompeedGlassBackdrop.current ?: return liquidGlassSurface(
+        shape, surfaceColor, primaryColor, isLightMode, depth
+    )
+    val density = LocalDensity.current
+    val radiusPx = with(density) { cornerRadius.toPx() }
+    val refractionHeightPx = with(density) { 18.dp.toPx() }
+    val lensDepthPx = with(density) { (5.5f + depth.coerceIn(0f, 1.5f) * 1.2f).dp.toPx() }
+    val lensPathPx = with(density) { (13f + depth.coerceIn(0f, 1.5f) * 2f).dp.toPx() }
+    val lensPaddingPx = with(density) { 8.dp.toPx() }
+    val blurRadiusPx = with(density) { 2.2.dp.toPx() }
+    val rimStrength = if (isLightMode) 0.035f else 0.055f
+
+    return this
+        .shadow((6f + depth.coerceIn(0f, 1.5f) * 5f).dp, shape)
+        .drawPrismalGlass(
+            backdrop = backdrop,
+            shape = { PrismalRoundedRectangle(cornerRadius) },
+            effects = {
+                colorControls(
+                    saturation = 1.035f,
+                    contrast = 1.008f
+                )
+                prismalBlur(blurRadiusPx)
+                padding = maxOf(padding, lensPaddingPx)
+
+                val sampleSize = size
+                val sampleOffset = padding
+                prismalAGSLShaderEffect(
+                    key = "LompeedSnellLiquidGlassV1",
+                    shaderString = LompeedSnellGlassShader,
+                    uniformShaderName = "content"
+                ) {
+                    setFloatUniform("size", sampleSize.width, sampleSize.height)
+                    setFloatUniform("offset", -sampleOffset, -sampleOffset)
+                    setFloatUniform("cornerRadius", radiusPx)
+                    setFloatUniform("refractionHeightPx", refractionHeightPx)
+                    setFloatUniform("lensDepthPx", lensDepthPx)
+                    setFloatUniform("lensPathPx", lensPathPx)
+                    setFloatUniform("refractiveIndex", 1.46f)
+                    setFloatUniform("dispersionIndex", 0.006f)
+                    setFloatUniform("rimStrength", rimStrength)
+                }
+            },
+            specular = null,
+            depthShadow = null,
+            depthInset = null,
+            onDrawSurface = {
+                // A flat, low-opacity veil keeps contrast without creating light-theme bands.
+                drawRect(
+                    if (isLightMode) Color.White.copy(alpha = 0.095f)
+                    else surfaceColor.copy(alpha = 0.16f)
+                )
+                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.018f else 0.028f))
+            }
+        )
+        .border(
+            0.8.dp,
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isLightMode) 0.46f else 0.30f),
+                    Color.White.copy(alpha = 0.07f),
+                    primaryColor.copy(alpha = 0.12f),
+                    Color.White.copy(alpha = if (isLightMode) 0.24f else 0.16f)
+                )
+            ),
+            shape
+        )
 }
 
 object Material3ExpressivePalette {
@@ -113,9 +269,9 @@ fun Modifier.liquidGlassSurface(
 ): Modifier {
     val depthFactor = depth.coerceIn(0f, 1.5f) / 1.5f
     val fill = if (isLightMode) {
-        Color.White.copy(alpha = 0.72f + depthFactor * 0.10f)
+        Color.White.copy(alpha = 0.76f + depthFactor * 0.06f)
     } else {
-        surfaceColor.copy(alpha = 0.86f + depthFactor * 0.08f)
+        surfaceColor.copy(alpha = 0.88f + depthFactor * 0.06f)
     }
     val rim = Brush.linearGradient(
         listOf(
@@ -319,42 +475,25 @@ private fun LiquidGlassNavigationDock(
 ) {
     val shape = RoundedCornerShape(50.dp)
     val transitionDuration = (motionDurationMs * motionScale.coerceIn(0f, 2f)).toInt().coerceIn(0, 1000)
-    val frost = (blurIntensity / 32f).coerceIn(0f, 1f)
-    val glassTop = if (isLightMode) Color.White.copy(alpha = 0.48f + frost * 0.36f) else Color(0xFF344154).copy(alpha = 0.50f + frost * 0.36f)
-    val glassBottom = if (isLightMode) Color(0xFFDDE7F2).copy(alpha = 0.42f + frost * 0.42f) else Color(0xFF111A28).copy(alpha = 0.48f + frost * 0.42f)
-    val rim = (0.12f + rimShine.coerceIn(0f, 1f) * 0.36f).coerceIn(0.12f, 0.48f)
-    val dispersion = glassDispersion.coerceIn(0f, 0.2f)
-    val gloss = Brush.linearGradient(
-        listOf(
-            Color.White.copy(alpha = rim),
-            primaryColor.copy(alpha = dispersion + glassBend.coerceIn(0f, 1f) * 0.12f),
-            Color(0xFFB9E8FF).copy(alpha = dispersion + 0.06f),
-            Color.White.copy(alpha = rim * 0.36f)
-        )
-    )
+    val materialDepth = (
+        0.78f +
+            glassDepth.coerceIn(0f, 1f) * 0.32f +
+            glassBend.coerceIn(0f, 1f) * 0.10f +
+            glassDispersion.coerceIn(0f, 0.2f) * 0.25f +
+            rimShine.coerceIn(0f, 1f) * 0.06f +
+            blurIntensity.coerceIn(0f, 32f) / 180f
+        ).coerceIn(0.65f, 1.45f)
 
     Row(
         modifier = Modifier.fillMaxWidth()
             .prismalDynamicGlassSurface(
                 shape = shape,
                 cornerRadius = 28.dp,
-                surfaceColor = glassBottom,
+                surfaceColor = surfaceColor,
                 primaryColor = primaryColor,
                 isLightMode = isLightMode,
-                depth = 0.85f + glassDepth.coerceIn(0f, 1f) * 0.55f
+                depth = materialDepth
             )
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (isLightMode) 0.18f else 0.12f),
-                        glassTop.copy(alpha = 0.10f),
-                        Color.Transparent,
-                        glassBottom.copy(alpha = 0.16f)
-                    )
-                ),
-                shape
-            )
-            .border(0.8.dp, gloss, shape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically

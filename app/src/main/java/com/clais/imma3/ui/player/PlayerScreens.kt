@@ -703,13 +703,32 @@ fun FullScreenPlayerOverlay(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val lyricsButtonShape = RoundedCornerShape(22.dp)
                     Box(
                         modifier = Modifier
                             .height(48.dp)
                             .width(64.dp)
-                            .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                            .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
-                            .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                            .then(
+                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                    Modifier.prismalDynamicGlassSurface(
+                                        shape = lyricsButtonShape,
+                                        cornerRadius = 22.dp,
+                                        surfaceColor = surfaceColor,
+                                        primaryColor = primaryColor,
+                                        isLightMode = textColor.luminance() < 0.5f,
+                                        depth = 1.12f
+                                    )
+                                } else {
+                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                        .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
+                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                                }
+                            )
+                            .then(
+                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                    Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
+                                } else Modifier
+                            )
                             .clickable { showFullLyricsOverlay = true },
                         contentAlignment = Alignment.Center
                     ) {
