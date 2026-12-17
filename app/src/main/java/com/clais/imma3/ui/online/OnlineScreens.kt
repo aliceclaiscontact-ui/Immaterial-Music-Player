@@ -214,6 +214,17 @@ fun YouTubeMusicScreen(
                     onValueChange = onQueryChange,
                     placeholder = { Text("Трек, альбом или исполнитель", color = textColor.copy(0.48f), fontSize = 13.sp) },
                     singleLine = true,
+                    trailingIcon = {
+                        if (searchQuery.isNotBlank()) {
+                            IconButton(onClick = {
+                                openedArtist = null
+                                openedAlbum = null
+                                onQueryChange("")
+                            }) {
+                                Icon(Icons.Filled.Close, "Очистить поиск", tint = textColor.copy(0.55f))
+                            }
+                        }
+                    },
                     shape = cardShape,
                     modifier = Modifier.weight(1f)
                 )
@@ -348,6 +359,47 @@ fun YouTubeMusicScreen(
                         YtMusicTrackRow(
                             track = ytTrack,
                             queue = visibleTracks,
+                            resultShape = resultShape,
+                            expressiveShape = expressiveShape,
+                            primaryColor = primaryColor,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
+                            visualStyle = visualStyle,
+                            likedTracks = likedTracks,
+                            onPlay = onPlayYtTrack,
+                            onOpenArtist = { artist ->
+                                previousQuery = searchQuery
+                                openedArtist = artist
+                                openedAlbum = null
+                                onQueryChange(artist)
+                                onSearchCommit(artist)
+                                onOpenArtist(artist)
+                            },
+                            onLike = onToggleLikeYtTrack,
+                            onDownload = onDownloadYtTrack,
+                            onAdd = onAddYtToPlaylist
+                        )
+                    }
+                }
+
+                if (searchResults.isNotEmpty() && openedArtist == null && openedAlbum == null && recommendedTracks.isNotEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text("Продолжить открывать", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text("Ещё музыка по твоему вкусу", color = textColor.copy(0.55f), fontSize = 11.sp)
+                            }
+                            TextButton(onClick = onLoadRecommendations) { Text("Обновить", color = primaryColor) }
+                        }
+                    }
+                    items(recommendedTracks.take(6), key = { "more-${it.videoId}" }) { ytTrack ->
+                        YtMusicTrackRow(
+                            track = ytTrack,
+                            queue = recommendedTracks,
                             resultShape = resultShape,
                             expressiveShape = expressiveShape,
                             primaryColor = primaryColor,
