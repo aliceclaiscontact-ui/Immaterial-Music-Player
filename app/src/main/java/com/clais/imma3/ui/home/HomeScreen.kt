@@ -120,6 +120,17 @@ fun HomeScreen(
                 ) {
                     if (!hasPermission) {
                         item {
+                            Button(
+                                onClick = onRequestPermission,
+                                shape = cardShape,
+                                colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) {
+                                Text("Разрешить доступ к музыке", color = Color.Black, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                    item {
                         MyWaveHeroCard(
                             activeStreamingProvider = activeStreamingProvider,
                             selectedMood = selectedWaveMood,
