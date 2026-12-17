@@ -94,7 +94,19 @@ fun MMPApp(
     val activeStreamingProvider = remember { StorageHelper.loadStreamingProvider(prefs) }
     var selectedProviderInUi by remember { mutableStateOf(activeStreamingProvider) }
 
-    var themeConfig by remember { mutableStateOf(StorageHelper.loadTheme(prefs)) }
+    var themeConfig by remember {
+        mutableStateOf(
+            StorageHelper.loadTheme(prefs).let { loaded ->
+                if (loaded.visualStyle == LompeedVisualStyle.EXPRESSIVE) loaded else loaded.copy(motionScale = 0f)
+            }
+        )
+    }
+    var rememberedExpressiveMotionScale by remember {
+        mutableFloatStateOf(themeConfig.motionScale.takeIf { it > 0f } ?: 1f)
+    }
+    var playerVolume by remember {
+        mutableFloatStateOf(prefs.getFloat("player_volume", 1f).coerceIn(0f, 1f))
+    }
     var pendingImportedTheme by remember { mutableStateOf<MMPThemeConfig?>(null) }
     val deviceLibraryViewModel: DeviceLibraryViewModel = viewModel()
     val rawDeviceTracks by deviceLibraryViewModel.tracks.collectAsState()
@@ -597,7 +609,7 @@ fun MMPApp(
                 exoPlayer.playbackParameters = PlaybackParameters(playbackSpeed, playbackPitch)
 
                 val cfSec = prefs.getInt("crossfade_sec", 0)
-                exoPlayer.volume = if (cfSec > 0 && startOffsetMs == 0L) 0.15f else 1f
+                exoPlayer.volume = playerVolume * if (cfSec > 0 && startOffsetMs == 0L) 0.15f else 1f
                 exoPlayer.playWhenReady = wantsPlayback
                 exoPlayer.prepare()
 
@@ -763,7 +775,7 @@ fun MMPApp(
                         RepeatMode.ONE -> {
                             try {
                                 exoPlayer.seekTo(0L)
-                                exoPlayer.volume = 1f
+                                exoPlayer.volume = playerVolume
                                 exoPlayer.play()
                                 currentPositionMs = 0L
                             } catch (error: Throwable) { android.util.Log.w("MMP", "Could not restart the current track in repeat-one mode", error); Unit }
@@ -1080,7 +1092,7 @@ fun MMPApp(
                             rem < cfMs -> (rem / cfMs).coerceIn(0.05f, 1f)
                             else -> 1f
                         }
-                        exoPlayer.volume = targetVol
+                        exoPlayer.volume = playerVolume * targetVol
 
                         if (rem in 1f..350f && crossfadeTriggeredForTrackId != trk.id && !stopAfterCurrentTrack) {
                             crossfadeTriggeredForTrackId = trk.id
@@ -1101,7 +1113,7 @@ fun MMPApp(
                                 }
                             }
                         }
-                    } else if (exoPlayer.volume != 1f) {
+                    } else if (kotlin.math.abs(exoPlayer.volume - playerVolume) > 0.001f) {
                         exoPlayer.volume = 1f
                     }
                 } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback volume during crossfade", error); Unit }
@@ -1152,8 +1164,13 @@ fun MMPApp(
         RoundedCornerShape(themeTokens.innerCornerRadiusDp.dp)
     }
     val neutralBackgroundHex = themeTokens.backgroundHex
+    val effectiveMotionScale = if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE) {
+        themeConfig.motionScale.coerceIn(0f, 2f)
+    } else {
+        1f
+    }
     val resolvedMotionDuration = (
-        themeConfig.motionDurationMs * themeConfig.motionScale.coerceIn(0f, 2f)
+        themeConfig.motionDurationMs * effectiveMotionScale
     ).toInt().coerceIn(0, 1000)
     val effectivePrimaryHex = remember(
         themeConfig.themeMode,
@@ -1372,7 +1389,19 @@ fun MMPApp(
                                 StorageHelper.saveStreamingProvider(prefs, chosen)
                             },
                             onRestartAppClick = { onRestartApp() },
-                            onThemeChange = { themeConfig = it; StorageHelper.saveTheme(prefs, it) },
+                            onThemeChange = { incoming ->
+                                val styleChanged = incoming.visualStyle != themeConfig.visualStyle
+                                val normalized = when {
+                                    incoming.visualStyle != LompeedVisualStyle.EXPRESSIVE -> incoming.copy(motionScale = 0f)
+                                    styleChanged -> incoming.copy(motionScale = rememberedExpressiveMotionScale)
+                                    else -> incoming
+                                }
+                                if (normalized.visualStyle == LompeedVisualStyle.EXPRESSIVE) {
+                                    rememberedExpressiveMotionScale = normalized.motionScale
+                                }
+                                themeConfig = normalized
+                                StorageHelper.saveTheme(prefs, normalized)
+                            },
                             onTrackClick = { playTrack(it, deviceTracks, sourceLabel = "Моя Медиатека") },
                             onAddTrackToPlaylistClick = { tracksToAddToPlaylist = listOf(it) },
                             onStartMyWaveClick = { startMyWave5050() },
@@ -1676,7 +1705,7 @@ fun MMPApp(
                         rimShine = themeConfig.rimShine,
                         glassZoom = themeConfig.glassZoom,
                         blurIntensity = themeConfig.blurIntensity,
-                        motionScale = themeConfig.motionScale,
+                        motionScale = effectiveMotionScale,
                         motionDurationMs = themeConfig.motionDurationMs,
                         onTabSelected = { selectedBottomTab = it }
                     )
@@ -1714,11 +1743,17 @@ fun MMPApp(
                         queueSize = currentQueue.size,
                         playbackSpeed = playbackSpeed,
                         playbackPitch = playbackPitch,
+                        volume = playerVolume,
                         onSpeedPitchChange = { spd, ptc ->
                             playbackSpeed = spd
                             playbackPitch = ptc
                             prefs.edit().putFloat("saved_speed", spd).putFloat("saved_pitch", ptc).apply()
                             try { exoPlayer.playbackParameters = PlaybackParameters(spd, ptc) } catch (error: Throwable) { android.util.Log.w("MMP", "Could not apply playback speed and pitch", error); Unit }
+                        },
+                        onVolumeChange = { value ->
+                            playerVolume = value.coerceIn(0f, 1f)
+                            prefs.edit().putFloat("player_volume", playerVolume).apply()
+                            exoPlayer.volume = playerVolume
                         },
                         isShuffleEnabled = isShuffleEnabled,
                         repeatMode = repeatMode,
@@ -1733,9 +1768,13 @@ fun MMPApp(
                         expressiveShape = expressiveShape,
                         primaryColor = primaryColor,
                         secondaryColor = secondaryColor,
-                        bgColor = bgColor,
-                        textColor = textColor,
-                        surfaceColor = surfaceColor,
+                        bgColor = if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color(0xFF111827) else bgColor,
+                        textColor = if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color.White else textColor,
+                        surfaceColor = when (themeConfig.visualStyle) {
+                            LompeedVisualStyle.LIQUID_GLASS -> Color(0x80324456)
+                            LompeedVisualStyle.IOS_15 -> Color(0xCC20243A)
+                            else -> surfaceColor
+                        },
                         visualStyle = themeConfig.visualStyle,
                         onDismiss = { showFullPlayerSheet = false },
                         onAddToPlaylistClick = {
@@ -2048,8 +2087,13 @@ fun MMPApp(
                     },
                     confirmButton = {
                         TextButton(onClick = {
-                            themeConfig = imported
-                            StorageHelper.saveTheme(prefs, imported)
+                            val normalizedImported = if (imported.visualStyle == LompeedVisualStyle.EXPRESSIVE) {
+                                imported.also { rememberedExpressiveMotionScale = it.motionScale }
+                            } else {
+                                imported.copy(motionScale = 0f)
+                            }
+                            themeConfig = normalizedImported
+                            StorageHelper.saveTheme(prefs, normalizedImported)
                             pendingImportedTheme = null
                             Toast.makeText(context, "Тема применена!", Toast.LENGTH_SHORT).show()
                         }) { Text("Применить") }

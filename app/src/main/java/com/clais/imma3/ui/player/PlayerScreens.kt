@@ -241,7 +241,9 @@ fun FullScreenPlayerOverlay(
     queueSize: Int,
     playbackSpeed: Float,
     playbackPitch: Float,
+    volume: Float,
     onSpeedPitchChange: (Float, Float) -> Unit,
+    onVolumeChange: (Float) -> Unit,
     isShuffleEnabled: Boolean,
     repeatMode: RepeatMode,
     sleepTimerRemainingSec: Int,
@@ -277,6 +279,8 @@ fun FullScreenPlayerOverlay(
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
+    val liquidGlassPlayer = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val ios15Player = visualStyle == LompeedVisualStyle.IOS_15
     val transportShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
         LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
@@ -316,21 +320,79 @@ fun FullScreenPlayerOverlay(
     val latestOnPlayPause by rememberUpdatedState(onPlayPause)
 
     Box(modifier = Modifier.fillMaxSize().background(bgColor).clickable(enabled = true, onClick = {})) {
-        ArtworkAtmosphere(
-            bitmap = validArt,
-            accentColor = primaryColor,
-            backgroundColor = bgColor,
-            modifier = Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop),
-            overlayAlpha = 0.78f
-        )
+        when (visualStyle) {
+            LompeedVisualStyle.LIQUID_GLASS -> {
+                Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
+                    if (validArt != null) {
+                        Image(validArt.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Box(Modifier.fillMaxSize().background(bgColor))
+                    }
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                listOf(Color.Black.copy(alpha = 0.16f), Color.Black.copy(alpha = 0.08f), Color.Black.copy(alpha = 0.36f), Color.Black.copy(alpha = 0.78f))
+                            )
+                        )
+                    )
+                }
+            }
+            LompeedVisualStyle.IOS_15 -> {
+                Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
+                    if (validArt != null) {
+                        Image(
+                            validArt.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.18f; scaleY = 1.18f }.blur(34.dp)
+                        )
+                    }
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(listOf(Color(0xCC17192A), Color(0xAA24213B), Color(0xD91B2033)))
+                        )
+                    )
+                }
+            }
+            else -> ArtworkAtmosphere(
+                bitmap = validArt,
+                accentColor = primaryColor,
+                backgroundColor = bgColor,
+                modifier = Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop),
+                overlayAlpha = 0.78f
+            )
+        }
 
         CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {
+        if (liquidGlassPlayer) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.62f)
+                    .prismalDynamicGlassSurface(
+                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                        cornerRadius = 32.dp,
+                        surfaceColor = Color(0xB51A2B39),
+                        primaryColor = primaryColor,
+                        isLightMode = false,
+                        depth = 1.24f
+                    )
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 10.dp),
+                .padding(
+                    horizontal = when (visualStyle) {
+                        LompeedVisualStyle.LIQUID_GLASS -> 20.dp
+                        LompeedVisualStyle.MINIMALISM -> 22.dp
+                        else -> 24.dp
+                    },
+                    vertical = if (liquidGlassPlayer) 12.dp else 10.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -424,6 +486,7 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
+            if (!liquidGlassPlayer) {
             val targetScale = if (isPlaying) 1f else 0.94f
             val coverScale by animateFloatAsState(targetValue = targetScale, animationSpec = tween(250), label = "coverScale")
             var coverWidthPx by remember { mutableFloatStateOf(1f) }
@@ -515,6 +578,7 @@ fun FullScreenPlayerOverlay(
                     }
                 }
             }
+            }
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -526,8 +590,18 @@ fun FullScreenPlayerOverlay(
                         Text(
                             track.title,
                             color = textColor,
-                            fontSize = if (expressivePlayer) 24.sp else 22.sp,
-                            fontWeight = if (expressivePlayer) FontWeight.Black else FontWeight.Medium,
+                            fontSize = when (visualStyle) {
+                                LompeedVisualStyle.EXPRESSIVE -> 24.sp
+                                LompeedVisualStyle.LIQUID_GLASS -> 25.sp
+                                LompeedVisualStyle.MINIMALISM -> 22.sp
+                                LompeedVisualStyle.IOS_15 -> 23.sp
+                            },
+                            fontWeight = when (visualStyle) {
+                                LompeedVisualStyle.EXPRESSIVE -> FontWeight.Black
+                                LompeedVisualStyle.LIQUID_GLASS -> FontWeight.SemiBold
+                                LompeedVisualStyle.MINIMALISM -> FontWeight.Medium
+                                LompeedVisualStyle.IOS_15 -> FontWeight.SemiBold
+                            },
                             maxLines = 1,
                             modifier = Modifier.basicMarquee()
                         )
@@ -544,9 +618,16 @@ fun FullScreenPlayerOverlay(
                     Spacer(modifier = Modifier.width(12.dp))
                     IconButton(
                         onClick = onAddToPlaylistClick,
-                        modifier = Modifier.size(44.dp).clip(if (expressivePlayer) RoundedCornerShape(15.dp) else CircleShape).background(primaryColor.copy(0.14f))
+                        modifier = Modifier.size(44.dp)
+                            .clip(if (expressivePlayer) RoundedCornerShape(15.dp) else CircleShape)
+                            .background(if (liquidGlassPlayer || ios15Player || minimalPlayer) Color.Transparent else primaryColor.copy(0.14f))
                     ) {
-                        Icon(Icons.Filled.Add, "Добавить в плейлист", tint = primaryColor, modifier = Modifier.size(24.dp))
+                        Icon(
+                            Icons.Filled.Add,
+                            "Добавить в плейлист",
+                            tint = if (liquidGlassPlayer || ios15Player) Color.White else if (minimalPlayer) textColor else primaryColor,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
 
@@ -557,7 +638,11 @@ fun FullScreenPlayerOverlay(
                             .padding(top = 8.dp)
                             .clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(50))
                             .background(primaryColor.copy(0.16f))
-                            .border(1.dp, primaryColor.copy(0.35f), if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(50))
+                            .border(
+                                if (minimalPlayer) 0.dp else 1.dp,
+                                if (minimalPlayer) Color.Transparent else primaryColor.copy(0.35f),
+                                if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(50)
+                            )
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -593,17 +678,31 @@ fun FullScreenPlayerOverlay(
 
                 Spacer(modifier = Modifier.height(10.dp))
                 val safeDur = track.durationMs.coerceAtLeast(1L)
-                WavySlider(
-                    trackKey = track.id,
-                    durationMs = safeDur,
-                    value = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f),
-                    onSeekCommit = { frac -> onSeek((frac * safeDur).toLong()) },
-                    isPlaying = isPlaying,
-                    waveColor = primaryColor,
-                    trackColor = primaryColor.copy(alpha = 0.25f),
-                    thumbColor = primaryColor,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (expressivePlayer) {
+                    WavySlider(
+                        trackKey = track.id,
+                        durationMs = safeDur,
+                        value = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f),
+                        onSeekCommit = { frac -> onSeek((frac * safeDur).toLong()) },
+                        isPlaying = isPlaying,
+                        waveColor = primaryColor,
+                        trackColor = primaryColor.copy(alpha = 0.25f),
+                        thumbColor = primaryColor,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    Slider(
+                        value = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f),
+                        onValueChange = { fraction -> onSeek((fraction * safeDur).toLong()) },
+                        valueRange = 0f..1f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                            activeTrackColor = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                            inactiveTrackColor = (if (liquidGlassPlayer || ios15Player) Color.White else textColor).copy(alpha = 0.30f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatMillis(currentPosMs), color = textColor.copy(0.55f), fontSize = 12.sp, style = TextStyle(fontFeatureSettings = "tnum"))
                     Text(formatMillis(safeDur), color = textColor.copy(0.55f), fontSize = 12.sp, style = TextStyle(fontFeatureSettings = "tnum"))
@@ -620,160 +719,219 @@ fun FullScreenPlayerOverlay(
                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 420f),
                 label = "playMorph"
             )
-
             Row(
-                modifier = Modifier.fillMaxWidth().then(
-                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                        Modifier.prismalDynamicGlassSurface(
-                            shape = RoundedCornerShape(34.dp),
-                            surfaceColor = surfaceColor,
-                            primaryColor = primaryColor,
-                            isLightMode = textColor.luminance() < 0.5f,
-                            depth = 0.90f
-                        ).padding(horizontal = 5.dp, vertical = 4.dp)
-                    } else Modifier
-                ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (liquidGlassPlayer) 30.dp else 18.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = onToggleShuffle,
-                    modifier = Modifier.size(40.dp)
-                        .clip(if (minimalPlayer) RoundedCornerShape(10.dp) else if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
-                        .background(if (expressivePlayer && isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
-                ) {
-                    Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
+                if (expressivePlayer) {
+                    IconButton(
+                        onClick = onToggleShuffle,
+                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                            .background(if (isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
+                    ) {
+                        Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
+                    }
                 }
                 IconButton(
                     onClick = onPrev,
-                    modifier = Modifier.size(48.dp).clip(transportShape).background(primaryColor.copy(0.18f))
+                    modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                        .clip(if (expressivePlayer) transportShape else CircleShape)
+                        .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
                 ) {
-                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = primaryColor, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp))
                 }
                 Box(
-                    modifier = Modifier
-                        .then(if (expressivePlayer) Modifier.size(76.dp) else Modifier.width(64.dp).height(76.dp))
-                        .clip(RoundedCornerShape(playCornerDp))
-                        .background(primaryColor)
+                    modifier = Modifier.size(if (expressivePlayer) 76.dp else 68.dp)
+                        .clip(when {
+                            minimalPlayer || ios15Player || liquidGlassPlayer -> CircleShape
+                            else -> RoundedCornerShape(playCornerDp)
+                        })
+                        .background(when {
+                            liquidGlassPlayer -> Color.Transparent
+                            minimalPlayer || ios15Player -> Color.White
+                            else -> primaryColor
+                        })
                         .clickable { onPlayPause() },
                     contentAlignment = Alignment.Center
                 ) {
                     PlaybackStateIcon(
                         isPlaying,
-                        if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
-                        Modifier.size(34.dp)
+                        when {
+                            liquidGlassPlayer -> Color.White
+                            minimalPlayer || ios15Player -> Color(0xFF202027)
+                            primaryColor.luminance() > 0.179f -> Color.Black
+                            else -> Color.White
+                        },
+                        Modifier.size(if (liquidGlassPlayer) 42.dp else 34.dp)
                     )
                 }
                 IconButton(
                     onClick = onNext,
-                    modifier = Modifier.size(48.dp).clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape).background(primaryColor.copy(0.18f))
+                    modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                        .clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape)
+                        .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
                 ) {
-                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = primaryColor, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp))
                 }
-                val repeatTint = when (repeatMode) {
-                    RepeatMode.OFF -> textColor.copy(0.65f)
-                    RepeatMode.ALL, RepeatMode.ONE -> primaryColor
-                }
-                IconButton(
-                    onClick = onToggleRepeat,
-                    modifier = Modifier.size(40.dp)
-                        .clip(if (expressivePlayer) RoundedCornerShape(14.dp) else CircleShape)
-                        .background(if (expressivePlayer && repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
-                ) {
-                    Icon(
-                        if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                        "Repeat",
-                        tint = repeatTint,
-                        modifier = Modifier.size(22.dp)
-                    )
+                if (expressivePlayer) {
+                    val repeatTint = if (repeatMode == RepeatMode.OFF) textColor.copy(0.65f) else primaryColor
+                    IconButton(
+                        onClick = onToggleRepeat,
+                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                            .background(if (repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
+                    ) {
+                        Icon(if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                            "Repeat", tint = repeatTint, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
-                Box(
-                    modifier = Modifier
-                        .height(44.dp)
-                        .widthIn(min = 68.dp)
-                        .clip(RoundedCornerShape(50))
-                        .border(1.dp, textColor.copy(0.28f), RoundedCornerShape(50))
-                        .clickable { showSpeedPitchPopup = true }
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(speedText, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val lyricsButtonShape = RoundedCornerShape(22.dp)
-                    Box(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .width(64.dp)
-                            .then(
-                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                    Modifier.prismalDynamicGlassSurface(
-                                        shape = lyricsButtonShape,
-                                        cornerRadius = 22.dp,
-                                        surfaceColor = surfaceColor,
-                                        primaryColor = primaryColor,
-                                        isLightMode = textColor.luminance() < 0.5f,
-                                        depth = 1.12f
-                                    )
-                                } else {
-                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                                        .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
-                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+            val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
+            if (expressivePlayer) {
+                Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
+                                Box(
+                                    modifier = Modifier
+                                        .height(44.dp)
+                                        .widthIn(min = 68.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .border(1.dp, textColor.copy(0.28f), RoundedCornerShape(50))
+                                        .clickable { showSpeedPitchPopup = true }
+                                        .padding(horizontal = 16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(speedText, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                 }
-                            )
-                            .then(
-                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                    Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
-                                } else Modifier
-                            )
-                            .clickable { showFullLyricsOverlay = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatQuote,
-                            "Текст песни",
-                            tint = if (showFullLyricsOverlay) Color.White else textColor,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .width(64.dp)
-                            .then(
-                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                    Modifier.prismalDynamicGlassSurface(
-                                        shape = RoundedCornerShape(22.dp),
-                                        surfaceColor = surfaceColor,
-                                        primaryColor = primaryColor,
-                                        isLightMode = textColor.luminance() < 0.5f,
-                                        depth = 0.62f
-                                    )
-                                } else {
-                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                                        .background(surfaceColor)
-                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    val lyricsButtonShape = RoundedCornerShape(22.dp)
+                                    Box(
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .width(64.dp)
+                                            .then(
+                                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                    Modifier.prismalDynamicGlassSurface(
+                                                        shape = lyricsButtonShape,
+                                                        cornerRadius = 22.dp,
+                                                        surfaceColor = surfaceColor,
+                                                        primaryColor = primaryColor,
+                                                        isLightMode = textColor.luminance() < 0.5f,
+                                                        depth = 1.12f
+                                                    )
+                                                } else {
+                                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                                        .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
+                                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                                                }
+                                            )
+                                            .then(
+                                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                    Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
+                                                } else Modifier
+                                            )
+                                            .clickable { showFullLyricsOverlay = true },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.FormatQuote,
+                                            "Текст песни",
+                                            tint = if (showFullLyricsOverlay) Color.White else textColor,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .width(64.dp)
+                                            .then(
+                                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                    Modifier.prismalDynamicGlassSurface(
+                                                        shape = RoundedCornerShape(22.dp),
+                                                        surfaceColor = surfaceColor,
+                                                        primaryColor = primaryColor,
+                                                        isLightMode = textColor.luminance() < 0.5f,
+                                                        depth = 0.62f
+                                                    )
+                                                } else {
+                                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                                        .background(surfaceColor)
+                                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
+                                                }
+                                            )
+                                            .clickable { onOpenQueueClick() },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.QueueMusic,
+                                            "Очередь",
+                                            tint = textColor,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
                                 }
-                            )
-                            .clickable { onOpenQueueClick() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Filled.QueueMusic,
-                            "Очередь",
-                            tint = textColor,
-                            modifier = Modifier.size(24.dp)
-                        )
+                            }
+            } else {
+                when (visualStyle) {
+                    LompeedVisualStyle.LIQUID_GLASS -> {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Filled.VolumeDown, "Тише", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
+                                Slider(
+                                    value = volume.coerceIn(0f, 1f), onValueChange = onVolumeChange, valueRange = 0f..1f,
+                                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.30f)),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(Icons.Filled.VolumeUp, "Громче", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { showFullLyricsOverlay = true }) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
+                                IconButton(onClick = onOpenSleepTimerClick) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(22.dp)) }
+                                IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
+                                IconButton(onClick = onAddToPlaylistClick) { Icon(Icons.Filled.PlaylistAdd, "Добавить в плейлист", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
+                            }
+                        }
                     }
+                    LompeedVisualStyle.MINIMALISM -> {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onToggleRepeat, modifier = Modifier.size(40.dp)) {
+                                Icon(if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                                    "Повтор", tint = if (repeatMode == RepeatMode.OFF) textColor.copy(alpha = 0.60f) else textColor, modifier = Modifier.size(21.dp))
+                            }
+                            TextButton(onClick = { showSpeedPitchPopup = true }) { Text(speedText, color = textColor.copy(alpha = 0.78f), fontWeight = FontWeight.Medium, fontSize = 13.sp) }
+                            IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = textColor, modifier = Modifier.size(22.dp)) }
+                            IconButton(onClick = onOpenSleepTimerClick, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = textColor.copy(alpha = 0.78f), modifier = Modifier.size(21.dp)) }
+                            IconButton(onClick = onToggleShuffle, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor.copy(alpha = 0.65f), modifier = Modifier.size(21.dp)) }
+                            IconButton(onClick = onOpenQueueClick, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = textColor, modifier = Modifier.size(22.dp)) }
+                        }
+                    }
+                    LompeedVisualStyle.IOS_15 -> {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Filled.VolumeDown, "Тише", tint = Color.White.copy(alpha = 0.76f), modifier = Modifier.size(19.dp))
+                                Slider(
+                                    value = volume.coerceIn(0f, 1f), onValueChange = onVolumeChange, valueRange = 0f..1f,
+                                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.28f)),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(Icons.Filled.VolumeUp, "Громче", tint = Color.White.copy(alpha = 0.76f), modifier = Modifier.size(19.dp))
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = onAddToPlaylistClick) { Icon(Icons.Filled.PlaylistAdd, "Добавить в плейлист", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp)) }
+                                IconButton(onClick = { showFullLyricsOverlay = true }) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp)) }
+                                IconButton(onClick = onOpenSleepTimerClick) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(21.dp)) }
+                                IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp)) }
+                            }
+                        }
+                    }
+                    LompeedVisualStyle.EXPRESSIVE -> Unit
                 }
             }
         }
@@ -864,7 +1022,8 @@ fun FullScreenPlayerOverlay(
                 onNext = onNext,
                 onPrev = onPrev,
                 onSeek = onSeek,
-                onSearchLyricsByQuery = { query -> onSearchOnlineLyricsClick(query) }
+                onSearchLyricsByQuery = { query -> onSearchOnlineLyricsClick(query) },
+                visualStyle = visualStyle
             )
         }
         }

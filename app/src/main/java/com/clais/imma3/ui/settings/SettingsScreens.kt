@@ -824,11 +824,21 @@ fun SettingsAndThemeEditor(
                                     onValueChange = { onThemeChange(themeConfig.copy(typographyScale = it)) },
                                     valueRange = 0.8f..1.3f
                                 )
-                                Text("Интенсивность анимаций · ${(themeConfig.motionScale * 100).toInt()}%", color = textColor, fontSize = 12.sp)
+                                val expressiveMotionEnabled = themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE
+                                Text(
+                                    if (expressiveMotionEnabled) {
+                                        "Интенсивность Expressive-анимаций · ${(themeConfig.motionScale * 100).toInt()}%"
+                                    } else {
+                                        "Интенсивность Expressive-анимаций · Выключено для этой темы"
+                                    },
+                                    color = textColor.copy(alpha = if (expressiveMotionEnabled) 1f else 0.52f),
+                                    fontSize = 12.sp
+                                )
                                 Slider(
-                                    value = themeConfig.motionScale,
+                                    value = if (expressiveMotionEnabled) themeConfig.motionScale else 0f,
                                     onValueChange = { onThemeChange(themeConfig.copy(motionScale = it)) },
-                                    valueRange = 0f..2f
+                                    valueRange = 0f..2f,
+                                    enabled = expressiveMotionEnabled
                                 )
                                 Text("Длительность анимаций · ${themeConfig.motionDurationMs} мс", color = textColor, fontSize = 12.sp)
                                 Slider(
