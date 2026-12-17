@@ -119,6 +119,8 @@ fun MMPApp(
 
     var ytSearchQuery by remember { mutableStateOf(prefs.getString("yt_saved_query", "") ?: "") }
     var ytSearchResults by remember { mutableStateOf<List<YtMusicTrack>>(emptyList()) }
+    var ytRecommendedTracks by remember { mutableStateOf<List<YtMusicTrack>>(emptyList()) }
+    var isLoadingYtRecommendations by remember { mutableStateOf(false) }
 
     var downloadingPlaylistTitle by remember { mutableStateOf<String?>(null) }
     var downloadPlaylistCurrent by remember { mutableIntStateOf(0) }
@@ -224,6 +226,7 @@ fun MMPApp(
     val listenedSecondsTotal = listeningStats.listenedSecondsTotal
     var streamRetryCount by remember { mutableIntStateOf(0) }
     var isStreamLoading by remember { mutableStateOf(false) }
+    var isAutoLoadingOnlineQueue by remember { mutableStateOf(false) }
     var streamErrorMessage by remember { mutableStateOf<String?>(null) }
 
     var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
