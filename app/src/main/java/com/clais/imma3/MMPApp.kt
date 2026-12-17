@@ -228,6 +228,7 @@ fun MMPApp(
     var isStreamLoading by remember { mutableStateOf(false) }
     var isAutoLoadingOnlineQueue by remember { mutableStateOf(false) }
     var shouldAutoPlayOnlineQueue by remember { mutableStateOf(false) }
+    var activeWaveMood by remember { mutableStateOf("Любое") }
     var streamErrorMessage by remember { mutableStateOf<String?>(null) }
 
     var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
@@ -666,10 +667,17 @@ fun MMPApp(
 
                 if (isYouTube) {
                     val found = linkedMapOf<String, YtMusicTrack>()
+                    val moodSearch = when (activeWaveMood) {
+                        "Грустное" -> "грустная инди музыка меланхоличный поп"
+                        "Энергичное" -> "энергичная электронная музыка hyperpop dance"
+                        "Спокойное" -> "спокойная музыка ambient dream pop"
+                        "Необычное" -> "экспериментальная музыка art pop electronic"
+                        else -> "новая альтернативная музыка"
+                    }
                     val queries = listOf(
                         "похожие на ${seed.artist}",
                         "${seed.artist} похожие песни",
-                        "новая альтернативная музыка"
+                        moodSearch
                     )
                     for (query in queries) {
                         YouTubeMusicClient.searchTracks(query, limit = 30)
@@ -683,10 +691,17 @@ fun MMPApp(
                         .forEach { nextBatch.add(YouTubeMusicClient.toTrack(it, "ytm://" + it.videoId)) }
                 } else {
                     val found = linkedMapOf<Long, SoundCloudTrack>()
+                    val moodSearch = when (activeWaveMood) {
+                        "Грустное" -> "грустная инди музыка меланхоличный поп"
+                        "Энергичное" -> "энергичная электронная музыка hyperpop dance"
+                        "Спокойное" -> "спокойная музыка ambient dream pop"
+                        "Необычное" -> "экспериментальная музыка art pop electronic"
+                        else -> "альтернативная музыка"
+                    }
                     val queries = listOf(
                         "похожие на ${seed.artist}",
                         "${seed.artist} новые треки",
-                        "альтернативная музыка"
+                        moodSearch
                     )
                     for (query in queries) {
                         SoundCloudClient.searchTracks(query, limit = 30)
@@ -1147,6 +1162,7 @@ fun MMPApp(
     }
 
     fun startMyWave5050(mood: String = "Любое") {
+        activeWaveMood = mood
         Toast.makeText(context, "Собираем твою волну…", Toast.LENGTH_SHORT).show()
         scope.launch {
             val favoriteArtists = buildList {
