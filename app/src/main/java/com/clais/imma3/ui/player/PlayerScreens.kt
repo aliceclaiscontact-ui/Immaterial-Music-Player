@@ -331,7 +331,14 @@ fun FullScreenPlayerOverlay(
                     Box(
                         Modifier.fillMaxSize().background(
                             Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.16f), Color.Black.copy(alpha = 0.08f), Color.Black.copy(alpha = 0.36f), Color.Black.copy(alpha = 0.78f))
+                                colorStops = arrayOf(
+                                    0.00f to Color.Black.copy(alpha = 0.10f),
+                                    0.34f to Color.Black.copy(alpha = 0.08f),
+                                    0.54f to Color.Black.copy(alpha = 0.24f),
+                                    0.72f to Color.Black.copy(alpha = 0.50f),
+                                    0.88f to Color.Black.copy(alpha = 0.72f),
+                                    1.00f to Color.Black.copy(alpha = 0.88f)
+                                )
                             )
                         )
                     )
@@ -376,9 +383,39 @@ fun FullScreenPlayerOverlay(
                         surfaceColor = Color(0xB51A2B39),
                         primaryColor = primaryColor,
                         isLightMode = false,
-                        depth = 1.24f
+                        depth = 1.38f,
+                        bend = 0.82f,
+                        dispersion = 0.022f,
+                        rimShine = 0.94f,
+                        blurIntensity = 24f
                     )
-            )
+            ) {
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.00f to Color.White.copy(alpha = 0.14f),
+                                0.07f to Color.White.copy(alpha = 0.045f),
+                                0.34f to Color(0xFF1A2B39).copy(alpha = 0.10f),
+                                1.00f to Color(0xFF07111C).copy(alpha = 0.28f)
+                            )
+                        )
+                    )
+                )
+                Box(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.2.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.08f),
+                                    Color.White.copy(alpha = 0.56f),
+                                    primaryColor.copy(alpha = 0.32f),
+                                    Color.White.copy(alpha = 0.12f)
+                                )
+                            )
+                        )
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -394,7 +431,7 @@ fun FullScreenPlayerOverlay(
                     vertical = if (liquidGlassPlayer) 12.dp else 10.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = if (liquidGlassPlayer) Arrangement.Top else Arrangement.SpaceBetween
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -484,6 +521,10 @@ fun FullScreenPlayerOverlay(
                         }
                     }
                 }
+            }
+
+            if (liquidGlassPlayer) {
+                Spacer(Modifier.weight(1.00f))
             }
 
             if (!liquidGlassPlayer) {
@@ -709,6 +750,10 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
+            if (liquidGlassPlayer) {
+                Spacer(Modifier.weight(0.36f))
+            }
+
             val playCornerDp by animateDpAsState(
                 targetValue = when (visualStyle) {
                     LompeedVisualStyle.EXPRESSIVE -> if (isPlaying) 26.dp else 34.dp
@@ -787,6 +832,10 @@ fun FullScreenPlayerOverlay(
                             "Repeat", tint = repeatTint, modifier = Modifier.size(22.dp))
                     }
                 }
+            }
+
+            if (liquidGlassPlayer) {
+                Spacer(Modifier.weight(0.24f))
             }
 
             val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
