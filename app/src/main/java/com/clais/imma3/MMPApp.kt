@@ -669,23 +669,16 @@ fun MMPApp(
 
                 if (isYouTube) {
                     val found = linkedMapOf<String, YtMusicTrack>()
-                    val moodSearch = when (activeWaveMood) {
-                        "Грустное" -> "грустная инди музыка меланхоличный поп"
-                        "Энергичное" -> "энергичная электронная музыка hyperpop dance"
-                        "Спокойное" -> "спокойная музыка ambient dream pop"
-                        "Необычное" -> "экспериментальная музыка art pop electronic"
-                        else -> "новая альтернативная музыка"
-                    }
-                    val queries = listOf(
-                        "похожие на ${seed.artist}",
-                        "${seed.artist} похожие песни",
-                        moodSearch
-                    )
-                    for (query in queries) {
-                        YouTubeMusicClient.searchTracks(query, limit = 30)
+                    val candidateArtists = (listOf(seed.artist) + waveRelatedArtists(listOf(seed.artist), activeWaveMood))
+                        .distinctBy { normalizeWaveArtist(it) }
+                        .take(8)
+                    for (artist in candidateArtists) {
+                        val expected = normalizeWaveArtist(artist)
+                        YouTubeMusicClient.searchTracks(artist, limit = 20)
                             .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { expected in waveArtistCredits(it.artist) }
                             .forEach { found.putIfAbsent(it.videoId, it) }
-                        if (found.size >= 18) break
+                        if (found.size >= 20) break
                     }
                     found.values
                         .filter { it.videoId.hashCode().toLong() !in existingIds }
@@ -693,23 +686,16 @@ fun MMPApp(
                         .forEach { nextBatch.add(YouTubeMusicClient.toTrack(it, "ytm://" + it.videoId)) }
                 } else {
                     val found = linkedMapOf<Long, SoundCloudTrack>()
-                    val moodSearch = when (activeWaveMood) {
-                        "Грустное" -> "грустная инди музыка меланхоличный поп"
-                        "Энергичное" -> "энергичная электронная музыка hyperpop dance"
-                        "Спокойное" -> "спокойная музыка ambient dream pop"
-                        "Необычное" -> "экспериментальная музыка art pop electronic"
-                        else -> "альтернативная музыка"
-                    }
-                    val queries = listOf(
-                        "похожие на ${seed.artist}",
-                        "${seed.artist} новые треки",
-                        moodSearch
-                    )
-                    for (query in queries) {
-                        SoundCloudClient.searchTracks(query, limit = 30)
+                    val candidateArtists = (listOf(seed.artist) + waveRelatedArtists(listOf(seed.artist), activeWaveMood))
+                        .distinctBy { normalizeWaveArtist(it) }
+                        .take(8)
+                    for (artist in candidateArtists) {
+                        val expected = normalizeWaveArtist(artist)
+                        SoundCloudClient.searchTracks(artist, limit = 20)
                             .filter { it.durationMs in 45_000L..900_000L }
+                            .filter { expected in waveArtistCredits(it.artist) }
                             .forEach { found.putIfAbsent(it.id, it) }
-                        if (found.size >= 18) break
+                        if (found.size >= 20) break
                     }
                     found.values
                         .filter { -it.id !in existingIds }
