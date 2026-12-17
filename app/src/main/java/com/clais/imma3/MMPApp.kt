@@ -1132,9 +1132,9 @@ fun MMPApp(
             .take(4)
             .map { it.key }
         return buildList {
-            addAll(mostListened.take(3))
             currentTrack?.let { addAll(splitArtists(it.artist)) }
             addAll(likedScTracks.map { it.artist })
+            addAll(mostListened.take(4))
         }.map { it.trim() }
             .filter { it.isNotBlank() && normalizeWaveArtist(it) != "unknown" }
             .distinctBy { normalizeWaveArtist(it) }
