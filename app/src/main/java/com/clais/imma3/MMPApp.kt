@@ -227,6 +227,7 @@ fun MMPApp(
     var streamRetryCount by remember { mutableIntStateOf(0) }
     var isStreamLoading by remember { mutableStateOf(false) }
     var isAutoLoadingOnlineQueue by remember { mutableStateOf(false) }
+    var shouldAutoPlayOnlineQueue by remember { mutableStateOf(false) }
     var streamErrorMessage by remember { mutableStateOf<String?>(null) }
 
     var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
@@ -645,9 +646,12 @@ fun MMPApp(
         }
     }
 
-    fun continueOnlineQueue() {
+    fun continueOnlineQueue(waitForQueueEnd: Boolean = false) {
         val seed = currentTrack ?: return
-        if (isAutoLoadingOnlineQueue) return
+        if (isAutoLoadingOnlineQueue) {
+            if (!waitForQueueEnd) shouldAutoPlayOnlineQueue = true
+            return
+        }
         val isYouTube = activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC &&
             (seed.filePath.startsWith("ytm://") || seed.folderName == "YouTube Music")
         val isSoundCloud = activeStreamingProvider == StreamingProvider.SOUNDCLOUD &&
@@ -704,9 +708,16 @@ fun MMPApp(
                     val updatedQueue = currentQueue + nextBatch
                     currentQueue = updatedQueue
                     StorageHelper.saveLastQueue(prefs, updatedQueue)
-                    playTrack(nextBatch.first(), updatedQueue, sourceLabel = currentPlaybackSource)
+                    val shouldStartNextBatch = !waitForQueueEnd || shouldAutoPlayOnlineQueue
+                    shouldAutoPlayOnlineQueue = false
+                    if (shouldStartNextBatch) {
+                        playTrack(nextBatch.first(), updatedQueue, sourceLabel = currentPlaybackSource)
+                    } else {
+                        android.util.Log.i("OnlineRadio", "Prefetched ${nextBatch.size} tracks before queue end")
+                    }
                     android.util.Log.i("OnlineRadio", "Appended ${nextBatch.size} tracks after ${seed.title}")
                 } else {
+                    shouldAutoPlayOnlineQueue = false
                     wantsPlayback = false
                     isPlaying = false
                     currentPositionMs = 0L
@@ -715,6 +726,7 @@ fun MMPApp(
                 }
             } catch (error: Throwable) {
                 android.util.Log.w("OnlineRadio", "Could not append more online tracks", error)
+                shouldAutoPlayOnlineQueue = false
                 wantsPlayback = false
                 isPlaying = false
             } finally {
@@ -1253,6 +1265,22 @@ fun MMPApp(
             } else {
                 Toast.makeText(context, "Не удалось собрать волну. Попробуй другое настроение или проверь интернет.", Toast.LENGTH_LONG).show()
             }
+        }
+    }
+
+    LaunchedEffect(currentTrack?.id, currentPositionMs, currentQueue.size, wantsPlayback) {
+        val active = currentTrack ?: return@LaunchedEffect
+        val onlineTrack = active.filePath.startsWith("ytm://") ||
+            active.filePath.contains("soundcloud.com") ||
+            active.folderName == "YouTube Music" ||
+            active.folderName == "SoundCloud"
+        if (!wantsPlayback || !onlineTrack || isAutoLoadingOnlineQueue) return@LaunchedEffect
+
+        val index = currentQueue.indexOfFirst { it.id == active.id }
+        val remainingInQueue = if (index >= 0) currentQueue.size - index - 1 else Int.MAX_VALUE
+        val remainingTrackMs = (active.durationMs - currentPositionMs).coerceAtLeast(0L)
+        if (remainingInQueue <= 1 && remainingTrackMs in 1L..30_000L) {
+            continueOnlineQueue(waitForQueueEnd = true)
         }
     }
 
