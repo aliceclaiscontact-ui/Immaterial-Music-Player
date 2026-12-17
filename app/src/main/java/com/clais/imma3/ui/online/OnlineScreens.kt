@@ -58,6 +58,7 @@ fun YouTubeMusicScreen(
     searchResults: List<YtMusicTrack>,
     recommendedTracks: List<YtMusicTrack> = emptyList(),
     isLoadingRecommendations: Boolean = false,
+    isSearching: Boolean = false,
     searchQuery: String,
     onQueryChange: (String) -> Unit,
     onSearchCommit: (String) -> Unit,
@@ -238,11 +239,20 @@ fun YouTubeMusicScreen(
                         }
                     },
                     shape = RoundedCornerShape(50),
+                    enabled = !isSearching,
                     colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                     modifier = Modifier.height(52.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
-                    Icon(Icons.Filled.Search, null, tint = Color.Black)
+                    if (isSearching) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = Color.Black,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(Icons.Filled.Search, null, tint = Color.Black)
+                    }
                 }
             }
 
