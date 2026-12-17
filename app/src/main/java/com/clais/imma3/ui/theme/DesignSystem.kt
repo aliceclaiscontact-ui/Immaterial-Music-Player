@@ -168,19 +168,29 @@ fun Modifier.prismalDynamicGlassSurface(
     surfaceColor: Color,
     primaryColor: Color,
     isLightMode: Boolean,
-    depth: Float = 1f
+    depth: Float = 1f,
+    bend: Float = 0.55f,
+    dispersion: Float = 0.012f,
+    rimShine: Float = 0.72f,
+    blurIntensity: Float = 18f
 ): Modifier {
     val backdrop = LocalLompeedGlassBackdrop.current ?: return liquidGlassSurface(
         shape, surfaceColor, primaryColor, isLightMode, depth
     )
     val density = LocalDensity.current
     val radiusPx = with(density) { cornerRadius.toPx() }
-    val refractionHeightPx = with(density) { 18.dp.toPx() }
-    val lensDepthPx = with(density) { (5.5f + depth.coerceIn(0f, 1.5f) * 1.2f).dp.toPx() }
-    val lensPathPx = with(density) { (13f + depth.coerceIn(0f, 1.5f) * 2f).dp.toPx() }
-    val lensPaddingPx = with(density) { 8.dp.toPx() }
-    val blurRadiusPx = with(density) { 2.2.dp.toPx() }
-    val rimStrength = if (isLightMode) 0.035f else 0.055f
+    val normalizedDepth = depth.coerceIn(0f, 1.5f) / 1.5f
+    val normalizedBend = bend.coerceIn(0f, 1f)
+    val normalizedRim = rimShine.coerceIn(0f, 1f)
+    val refractionHeightPx = with(density) { (24f + normalizedBend * 14f).dp.toPx() }
+    val lensDepthPx = with(density) { (5.8f + normalizedDepth * 1.8f + normalizedBend * 2.8f).dp.toPx() }
+    val lensPathPx = with(density) { (15f + normalizedBend * 12f + normalizedDepth * 2f).dp.toPx() }
+    val lensPaddingPx = with(density) { 10.dp.toPx() }
+    // Keep blur in a modest range: visibly frosted without turning the dock into
+    // a large, continuously expensive full-screen blur.
+    val blurRadiusPx = with(density) { (2.8f + blurIntensity.coerceIn(0f, 32f) / 32f * 1.5f).dp.toPx() }
+    val rimStrength = (0.075f + normalizedRim * 0.105f) * if (isLightMode) 1.08f else 1f
+    val dispersionValue = 0.006f + dispersion.coerceIn(0f, 0.08f) * 0.24f
 
     return this
         .shadow((6f + depth.coerceIn(0f, 1.5f) * 5f).dp, shape)
@@ -209,7 +219,7 @@ fun Modifier.prismalDynamicGlassSurface(
                     setFloatUniform("lensDepthPx", lensDepthPx)
                     setFloatUniform("lensPathPx", lensPathPx)
                     setFloatUniform("refractiveIndex", 1.46f)
-                    setFloatUniform("dispersionIndex", 0.006f)
+                    setFloatUniform("dispersionIndex", dispersionValue)
                     setFloatUniform("rimStrength", rimStrength)
                 }
             },
@@ -219,20 +229,20 @@ fun Modifier.prismalDynamicGlassSurface(
             onDrawSurface = {
                 // A flat, low-opacity veil keeps contrast without creating light-theme bands.
                 drawRect(
-                    if (isLightMode) Color.White.copy(alpha = 0.095f)
-                    else surfaceColor.copy(alpha = 0.16f)
+                    if (isLightMode) Color.White.copy(alpha = 0.14f)
+                    else surfaceColor.copy(alpha = 0.24f)
                 )
-                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.018f else 0.028f))
+                drawRect(primaryColor.copy(alpha = if (isLightMode) 0.032f else 0.045f))
             }
         )
         .border(
             0.8.dp,
             Brush.linearGradient(
                 listOf(
-                    Color.White.copy(alpha = if (isLightMode) 0.46f else 0.30f),
-                    Color.White.copy(alpha = 0.07f),
-                    primaryColor.copy(alpha = 0.12f),
-                    Color.White.copy(alpha = if (isLightMode) 0.24f else 0.16f)
+                    Color.White.copy(alpha = if (isLightMode) 0.60f else 0.42f),
+                    Color.White.copy(alpha = 0.10f),
+                    primaryColor.copy(alpha = 0.18f),
+                    Color.White.copy(alpha = if (isLightMode) 0.32f else 0.24f)
                 )
             ),
             shape
@@ -492,7 +502,11 @@ private fun LiquidGlassNavigationDock(
                 surfaceColor = surfaceColor,
                 primaryColor = primaryColor,
                 isLightMode = isLightMode,
-                depth = materialDepth
+                depth = materialDepth,
+                bend = glassBend,
+                dispersion = glassDispersion,
+                rimShine = rimShine,
+                blurIntensity = blurIntensity
             )
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -500,38 +514,41 @@ private fun LiquidGlassNavigationDock(
     ) {
         destinations.forEachIndexed { index, destination ->
             val selected = selectedTab == index
-            val itemWeight by animateFloatAsState(
-                if (selected) 1.42f else 1f,
-                spring(dampingRatio = 0.86f, stiffness = 430f / motionScale.coerceIn(0.65f, 1.6f)),
-                label = "glass-dock-weight-$index"
+            val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.88f)
+            val selectedFill by animateColorAsState(
+                targetValue = if (selected) primaryColor.copy(alpha = 0.48f) else Color.Transparent,
+                animationSpec = tween(transitionDuration),
+                label = "glass-dock-selected-fill-$index"
             )
-            val tint = if (selected) contentOn(primaryColor) else textColor.copy(alpha = 0.84f)
             Row(
-                modifier = Modifier.weight(itemWeight).height(54.dp)
-                    .graphicsLayer {
-                        val zoom = if (selected) glassZoom.coerceIn(1f, 1.12f) else 1f
-                        scaleX = zoom
-                        scaleY = zoom
-                    }
+                modifier = Modifier.weight(1f).height(54.dp)
                     .clip(RoundedCornerShape(50.dp))
-                    .background(
-                        if (selected) Brush.verticalGradient(
-                            listOf(primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.24f))
-                        ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                    .background(selectedFill)
+                    .border(
+                        if (selected) 1.dp else 0.dp,
+                        if (selected) Color.White.copy(alpha = 0.34f) else Color.Transparent,
+                        RoundedCornerShape(50.dp)
                     )
-                    .border(if (selected) 1.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.30f) else Color.Transparent, RoundedCornerShape(50.dp))
                     .clickable { onTabSelected(index) }
-                    .padding(horizontal = if (selected) 12.dp else 7.dp),
+                    .padding(horizontal = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                Icon(destination.icon, destination.label, tint = tint, modifier = Modifier.size(22.dp))
+                Icon(destination.icon, destination.label, tint = tint, modifier = Modifier.size(21.dp))
                 AnimatedVisibility(
                     visible = selected,
                     enter = fadeIn(tween(transitionDuration)),
                     exit = fadeOut(tween((transitionDuration * 0.72f).toInt()))
                 ) {
-                    Text(destination.label, color = tint, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp))
+                    Text(
+                        destination.label,
+                        color = tint,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(start = 5.dp)
+                    )
                 }
             }
         }
