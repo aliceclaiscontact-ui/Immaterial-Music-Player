@@ -703,7 +703,15 @@ fun MMPApp(
                         }
                 }
 
-                if (currentTrack?.id != seed.id) return@launch
+                // The queue may advance to its last already-buffered item while
+                // recommendations are being fetched. Keep the append valid as long
+                // as the original seed still belongs to the active queue.
+                val activeTrackId = currentTrack?.id
+                if (activeTrackId == null ||
+                    currentQueue.none { it.id == seed.id } ||
+                    currentQueue.none { it.id == activeTrackId }
+                ) return@launch
+
                 if (nextBatch.isNotEmpty()) {
                     val updatedQueue = currentQueue + nextBatch
                     currentQueue = updatedQueue
