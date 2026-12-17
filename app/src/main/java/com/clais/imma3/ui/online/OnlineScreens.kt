@@ -56,10 +56,14 @@ fun YouTubeMusicScreen(
     surfaceColor: Color,
     likedTracks: List<Track>,
     searchResults: List<YtMusicTrack>,
+    recommendedTracks: List<YtMusicTrack> = emptyList(),
+    isLoadingRecommendations: Boolean = false,
     searchQuery: String,
     onQueryChange: (String) -> Unit,
     onSearchCommit: (String) -> Unit,
+    onLoadRecommendations: () -> Unit = {},
     onPlayYtTrack: (YtMusicTrack, List<YtMusicTrack>) -> Unit,
+    onOpenArtist: (String) -> Unit = {},
     onPlaySavedTrack: (Track) -> Unit,
     onDownloadYtTrack: (YtMusicTrack) -> Unit,
     onToggleLikeYtTrack: (YtMusicTrack) -> Unit,
@@ -73,110 +77,112 @@ fun YouTubeMusicScreen(
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
     }
     var activeTab by remember { mutableIntStateOf(0) }
+    var openedArtist by remember { mutableStateOf<String?>(null) }
+    var openedAlbum by remember { mutableStateOf<String?>(null) }
+    var previousQuery by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) { onLoadRecommendations() }
+
+    BackHandler(enabled = openedArtist != null || openedAlbum != null) {
+        if (openedAlbum != null) {
+            openedAlbum = null
+        } else {
+            openedArtist = null
+            onQueryChange(previousQuery)
+            if (previousQuery.isNotBlank()) onSearchCommit(previousQuery)
+        }
+    }
+
+    val albumGroups = remember(searchResults) {
+        searchResults.filter { it.albumTitle.isNotBlank() }
+            .groupBy { it.albumTitle.trim() }
+            .entries.sortedByDescending { it.value.size }
+    }
+    val artistTracks = remember(openedArtist, searchResults) {
+        val artist = openedArtist
+        if (artist.isNullOrBlank()) searchResults
+        else searchResults.filter {
+            it.artist.contains(artist, ignoreCase = true) || artist.contains(it.artist, ignoreCase = true)
+        }.ifEmpty { searchResults }
+    }
+    val visibleTracks = when {
+        openedAlbum != null -> searchResults.filter { it.albumTitle.equals(openedAlbum, ignoreCase = true) }
+        openedArtist != null -> artistTracks
+        else -> searchResults
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
         ) {
-            YouTubeMusicLogoBadge(34)
-            Text("YouTube Music", fontSize = 26.sp, fontWeight = FontWeight.Black, color = textColor)
+            if (openedArtist != null || openedAlbum != null) {
+                IconButton(onClick = {
+                    if (openedAlbum != null) openedAlbum = null
+                    else {
+                        openedArtist = null
+                        onQueryChange(previousQuery)
+                        if (previousQuery.isNotBlank()) onSearchCommit(previousQuery)
+                    }
+                }, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.Filled.ArrowBack, "Назад", tint = textColor)
+                }
+            } else {
+                YouTubeMusicLogoBadge(34)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    when {
+                        openedAlbum != null -> openedAlbum!!
+                        openedArtist != null -> openedArtist!!
+                        else -> "YouTube Music"
+                    },
+                    fontSize = if (openedArtist != null || openedAlbum != null) 22.sp else 25.sp,
+                    fontWeight = FontWeight.Black,
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    when {
+                        openedAlbum != null -> "Альбом • ${visibleTracks.size} треков"
+                        openedArtist != null -> "Страница исполнителя"
+                        else -> "Поиск, альбомы и рекомендации"
+                    },
+                    color = textColor.copy(0.56f),
+                    fontSize = 11.sp
+                )
+            }
+            if (openedArtist == null && openedAlbum == null) {
+                IconButton(onClick = onLoadRecommendations) {
+                    Icon(Icons.Filled.Refresh, "Обновить рекомендации", tint = textColor.copy(0.72f))
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            ExpressiveFilterPill("Поиск музыки", activeTab == 0, primaryColor, textColor, onClick = { activeTab = 0 }, visualStyle = visualStyle)
-            ExpressiveFilterPill("Понравившееся (${likedTracks.size})", activeTab == 1, primaryColor, textColor, onClick = { activeTab = 1 }, visualStyle = visualStyle)
+        if (openedArtist == null && openedAlbum == null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                ExpressiveFilterPill("Обзор", activeTab == 0, primaryColor, textColor, onClick = { activeTab = 0 }, visualStyle = visualStyle)
+                ExpressiveFilterPill("Медиатека (${likedTracks.size})", activeTab == 1, primaryColor, textColor, onClick = { activeTab = 1 }, visualStyle = visualStyle)
+            }
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
-
-        if (activeTab == 0) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = onQueryChange,
-                    placeholder = { Text("Поиск песен...", color = textColor.copy(0.5f), fontSize = 13.sp) },
-                    singleLine = true,
-                    shape = cardShape,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(
-                    onClick = { if (searchQuery.isNotBlank()) onSearchCommit(searchQuery.trim()) },
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-                    modifier = Modifier.height(52.dp)
-                ) {
-                    Icon(Icons.Filled.Search, null, tint = Color.Black)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (searchResults.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Введи название трека или артиста", color = textColor.copy(0.6f), textAlign = TextAlign.Center, fontSize = 14.sp)
-                }
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize()) {
-                    items(searchResults, key = { it.videoId }) { ytTrack ->
-                        val trackId = ytTrack.videoId.hashCode().toLong()
-                        val isLiked = likedTracks.any { it.id == trackId }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
-                                        Modifier.liquidGlassSurface(
-                                            shape = resultShape, surfaceColor = surfaceColor,
-                                            primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
-                                        )
-                                    } else {
-                                        Modifier.clip(resultShape).background(surfaceColor)
-                                            .border(if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp, if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent, resultShape)
-                                    }
-                                )
-                                .clickable { onPlayYtTrack(ytTrack, searchResults) }
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val dummyTrack = remember(ytTrack) {
-                                Track(id = trackId, uri = Uri.EMPTY, title = ytTrack.title, artist = ytTrack.artist, album = "YouTube Music", durationMs = ytTrack.durationMs, mimeType = "audio/mp4", sizeBytes = 0L, customCoverUri = ytTrack.artworkUrl)
-                            }
-                            TrackCoverThumb(dummyTrack, expressiveShape, primaryColor, 50)
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(ytTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                val durStr = if (ytTrack.durationMs > 0L) " • ${formatDuration(ytTrack.durationMs)}" else ""
-                                Text("${ytTrack.artist}$durStr", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
-                            }
-                            IconButton(onClick = { onToggleLikeYtTrack(ytTrack) }, modifier = Modifier.size(36.dp)) {
-                                Icon(if (isLiked) Icons.Filled.Favorite else Icons.Filled.Favorite, null, tint = if (isLiked) primaryColor else textColor.copy(0.6f), modifier = Modifier.size(20.dp))
-                            }
-                            IconButton(onClick = { onDownloadYtTrack(ytTrack) }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.Filled.Download, null, tint = primaryColor, modifier = Modifier.size(20.dp))
-                            }
-                            IconButton(onClick = { onAddYtToPlaylist(ytTrack) }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.Filled.Add, null, tint = textColor.copy(0.75f), modifier = Modifier.size(20.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
+        if (activeTab == 1 && openedArtist == null && openedAlbum == null) {
             if (likedTracks.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Нажми ❤️ рядом с треком, чтобы сохранить его сюда", color = textColor.copy(0.6f), textAlign = TextAlign.Center, fontSize = 14.sp)
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Сохраняй понравившиеся песни — они появятся здесь.", color = textColor.copy(0.62f), textAlign = TextAlign.Center, fontSize = 14.sp)
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
                     items(likedTracks, key = { trackStableKey(it) }) { savedTrack ->
                         TrackListItem(
                             track = savedTrack,
@@ -197,6 +203,250 @@ fun YouTubeMusicScreen(
                     }
                 }
             }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onQueryChange,
+                    placeholder = { Text("Трек, альбом или исполнитель", color = textColor.copy(0.48f), fontSize = 13.sp) },
+                    singleLine = true,
+                    shape = cardShape,
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    onClick = {
+                        val query = searchQuery.trim()
+                        if (query.isNotBlank()) {
+                            openedArtist = null
+                            openedAlbum = null
+                            onSearchCommit(query)
+                        }
+                    },
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+                    modifier = Modifier.height(52.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    Icon(Icons.Filled.Search, null, tint = Color.Black)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 26.dp)
+            ) {
+                if (openedArtist == null && openedAlbum == null && searchResults.isEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Подобрано для тебя", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                Text("На основе прослушиваний и любимых артистов", color = textColor.copy(0.55f), fontSize = 12.sp)
+                            }
+                            TextButton(onClick = onLoadRecommendations) { Text("Обновить", color = primaryColor) }
+                        }
+                    }
+                    if (isLoadingRecommendations && recommendedTracks.isEmpty()) {
+                        item {
+                            Box(Modifier.fillMaxWidth().padding(vertical = 28.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = primaryColor)
+                            }
+                        }
+                    } else if (recommendedTracks.isEmpty()) {
+                        item {
+                            Text(
+                                "Начни слушать музыку или сохрани любимые треки — здесь появятся персональные рекомендации.",
+                                color = textColor.copy(0.6f), fontSize = 13.sp
+                            )
+                        }
+                    } else {
+                        items(recommendedTracks.take(18), key = { "rec${it.videoId}" }) { ytTrack ->
+                            YtMusicTrackRow(
+                                track = ytTrack,
+                                queue = recommendedTracks,
+                                resultShape = resultShape,
+                                expressiveShape = expressiveShape,
+                                primaryColor = primaryColor,
+                                textColor = textColor,
+                                surfaceColor = surfaceColor,
+                                visualStyle = visualStyle,
+                                likedTracks = likedTracks,
+                                onPlay = onPlayYtTrack,
+                                onOpenArtist = { artist ->
+                                    previousQuery = searchQuery
+                                    openedArtist = artist
+                                    openedAlbum = null
+                                    onQueryChange(artist)
+                                    onSearchCommit(artist)
+                                    onOpenArtist(artist)
+                                },
+                                onLike = onToggleLikeYtTrack,
+                                onDownload = onDownloadYtTrack,
+                                onAdd = onAddYtToPlaylist
+                            )
+                        }
+                    }
+                }
+
+                if (searchResults.isNotEmpty() && openedArtist == null && openedAlbum == null && albumGroups.isNotEmpty()) {
+                    item { Text("Альбомы в результатах", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                    items(albumGroups.take(12), key = { "album${it.key}" }) { entry ->
+                        val album = entry.key
+                        val tracks = entry.value
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clip(resultShape).background(surfaceColor)
+                                .clickable { openedAlbum = album }.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val cover = tracks.firstOrNull()
+                            val dummy = Track(
+                                id = cover?.videoId?.hashCode()?.toLong() ?: album.hashCode().toLong(),
+                                uri = Uri.EMPTY,
+                                title = album,
+                                artist = cover?.artist ?: "",
+                                album = album,
+                                durationMs = 0L,
+                                mimeType = "audio/mp4",
+                                sizeBytes = 0L,
+                                customCoverUri = cover?.artworkUrl
+                            )
+                            TrackCoverThumb(dummy, expressiveShape, primaryColor, 54)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(album, color = textColor, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${cover?.artist.orEmpty()} • ${tracks.size} тр.", color = textColor.copy(0.55f), fontSize = 12.sp, maxLines = 1)
+                            }
+                            IconButton(onClick = { onPlayYtTrack(tracks.first(), tracks) }) {
+                                Icon(Icons.Filled.PlayArrow, "Слушать альбом", tint = primaryColor)
+                            }
+                        }
+                    }
+                }
+
+                if (searchResults.isNotEmpty() || openedArtist != null || openedAlbum != null) {
+                    item {
+                        Text(
+                            when {
+                                openedAlbum != null -> "Треки альбома"
+                                openedArtist != null -> "Популярные треки"
+                                else -> "Треки"
+                            },
+                            color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
+                    items(visibleTracks, key = { "track-${it.videoId}" }) { ytTrack ->
+                        YtMusicTrackRow(
+                            track = ytTrack,
+                            queue = visibleTracks,
+                            resultShape = resultShape,
+                            expressiveShape = expressiveShape,
+                            primaryColor = primaryColor,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
+                            visualStyle = visualStyle,
+                            likedTracks = likedTracks,
+                            onPlay = onPlayYtTrack,
+                            onOpenArtist = { artist ->
+                                previousQuery = searchQuery
+                                openedArtist = artist
+                                openedAlbum = null
+                                onQueryChange(artist)
+                                onSearchCommit(artist)
+                                onOpenArtist(artist)
+                            },
+                            onLike = onToggleLikeYtTrack,
+                            onDownload = onDownloadYtTrack,
+                            onAdd = onAddYtToPlaylist
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun YtMusicTrackRow(
+    track: YtMusicTrack,
+    queue: List<YtMusicTrack>,
+    resultShape: Shape,
+    expressiveShape: Shape,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    visualStyle: LompeedVisualStyle,
+    likedTracks: List<Track>,
+    onPlay: (YtMusicTrack, List<YtMusicTrack>) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onLike: (YtMusicTrack) -> Unit,
+    onDownload: (YtMusicTrack) -> Unit,
+    onAdd: (YtMusicTrack) -> Unit
+) {
+    val trackId = track.videoId.hashCode().toLong()
+    val isLiked = likedTracks.any { it.id == trackId || it.id == -trackId }
+    Row(
+        modifier = Modifier.fillMaxWidth().then(
+            if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                Modifier.liquidGlassSurface(
+                    shape = resultShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
+                    isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
+                )
+            } else {
+                Modifier.clip(resultShape).background(surfaceColor)
+                    .border(
+                        if (visualStyle == LompeedVisualStyle.EXPRESSIVE) 1.dp else 0.dp,
+                        if (visualStyle == LompeedVisualStyle.EXPRESSIVE) textColor.copy(alpha = 0.07f) else Color.Transparent,
+                        resultShape
+                    )
+            }
+        ).clickable { onPlay(track, queue) }.padding(11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val dummyTrack = remember(track) {
+            Track(
+                id = trackId,
+                uri = Uri.parse("ytm://${track.videoId}"),
+                title = track.title,
+                artist = track.artist,
+                album = track.albumTitle.ifBlank { "YouTube Music" },
+                durationMs = track.durationMs,
+                mimeType = "audio/mp4",
+                sizeBytes = 0L,
+                filePath = "ytm://${track.videoId}",
+                customCoverUri = track.artworkUrl
+            )
+        }
+        TrackCoverThumb(dummyTrack, expressiveShape, primaryColor, 52)
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(track.title, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                track.artist, color = primaryColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable { onOpenArtist(track.artist) }
+            )
+            if (track.albumTitle.isNotBlank()) {
+                Text(track.albumTitle, color = textColor.copy(0.52f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (track.durationMs > 0L) Text(formatDuration(track.durationMs), color = textColor.copy(0.48f), fontSize = 10.sp)
+        IconButton(onClick = { onLike(track) }, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Filled.Favorite, null, tint = if (isLiked) primaryColor else textColor.copy(0.45f), modifier = Modifier.size(18.dp))
+        }
+        IconButton(onClick = { onAdd(track) }, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Filled.Add, null, tint = textColor.copy(0.7f), modifier = Modifier.size(19.dp))
+        }
+        IconButton(onClick = { onDownload(track) }, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Filled.Download, null, tint = textColor.copy(0.7f), modifier = Modifier.size(18.dp))
         }
     }
 }
