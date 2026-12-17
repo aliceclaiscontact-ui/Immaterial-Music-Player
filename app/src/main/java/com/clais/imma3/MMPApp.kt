@@ -1692,6 +1692,8 @@ fun MMPApp(
                                 surfaceColor = surfaceColor,
                                 likedTracks = likedScTracks,
                                 searchResults = ytSearchResults,
+                                recommendedTracks = ytRecommendedTracks,
+                                isLoadingRecommendations = isLoadingYtRecommendations,
                                 searchQuery = ytSearchQuery,
                                 onQueryChange = {
                                     ytSearchQuery = it
@@ -1702,6 +1704,7 @@ fun MMPApp(
                                         ytSearchResults = YouTubeMusicClient.searchTracks(q)
                                     }
                                 },
+                                onLoadRecommendations = { loadYtRecommendations() },
                                 onPlayYtTrack = { ytTrack, allResults ->
                                     scope.launch {
                                         val direct = YouTubeMusicClient.resolveAudioStreamUrl(
