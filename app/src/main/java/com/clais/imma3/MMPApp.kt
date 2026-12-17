@@ -645,6 +645,84 @@ fun MMPApp(
         }
     }
 
+    fun continueOnlineQueue() {
+        val seed = currentTrack ?: return
+        if (isAutoLoadingOnlineQueue) return
+        val isYouTube = activeStreamingProvider == StreamingProvider.YOUTUBE_MUSIC &&
+            (seed.filePath.startsWith("ytm://") || seed.folderName == "YouTube Music")
+        val isSoundCloud = activeStreamingProvider == StreamingProvider.SOUNDCLOUD &&
+            (seed.filePath.contains("soundcloud.com") || seed.folderName == "SoundCloud")
+        if (!isYouTube && !isSoundCloud) return
+
+        isAutoLoadingOnlineQueue = true
+        scope.launch {
+            try {
+                val existingIds = currentQueue.map { it.id }.toSet()
+                val nextBatch = mutableListOf<Track>()
+
+                if (isYouTube) {
+                    val found = linkedMapOf<String, YtMusicTrack>()
+                    val queries = listOf(
+                        "похожие на ${seed.artist}",
+                        "${seed.artist} похожие песни",
+                        "новая альтернативная музыка"
+                    )
+                    for (query in queries) {
+                        YouTubeMusicClient.searchTracks(query, limit = 30)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .forEach { found.putIfAbsent(it.videoId, it) }
+                        if (found.size >= 18) break
+                    }
+                    found.values
+                        .filter { it.videoId.hashCode().toLong() !in existingIds }
+                        .take(14)
+                        .forEach { nextBatch.add(YouTubeMusicClient.toTrack(it, "ytm://" + it.videoId)) }
+                } else {
+                    val found = linkedMapOf<Long, SoundCloudTrack>()
+                    val queries = listOf(
+                        "похожие на ${seed.artist}",
+                        "${seed.artist} новые треки",
+                        "альтернативная музыка"
+                    )
+                    for (query in queries) {
+                        SoundCloudClient.searchTracks(query, limit = 30)
+                            .filter { it.durationMs in 45_000L..900_000L }
+                            .forEach { found.putIfAbsent(it.id, it) }
+                        if (found.size >= 18) break
+                    }
+                    found.values
+                        .filter { -it.id !in existingIds }
+                        .take(14)
+                        .forEach { candidate ->
+                            val stream = candidate.streamProgressiveUrl ?: return@forEach
+                            nextBatch.add(SoundCloudClient.toTrack(candidate, stream))
+                        }
+                }
+
+                if (currentTrack?.id != seed.id) return@launch
+                if (nextBatch.isNotEmpty()) {
+                    val updatedQueue = currentQueue + nextBatch
+                    currentQueue = updatedQueue
+                    StorageHelper.saveLastQueue(prefs, updatedQueue)
+                    playTrack(nextBatch.first(), updatedQueue, sourceLabel = currentPlaybackSource)
+                    android.util.Log.i("OnlineRadio", "Appended ${nextBatch.size} tracks after ${seed.title}")
+                } else {
+                    wantsPlayback = false
+                    isPlaying = false
+                    currentPositionMs = 0L
+                    syncMediaService(currentTrack, currentMetadata, false)
+                    Toast.makeText(context, "Не удалось подобрать продолжение. Попробуй обновить волну.", Toast.LENGTH_SHORT).show()
+                }
+            } catch (error: Throwable) {
+                android.util.Log.w("OnlineRadio", "Could not append more online tracks", error)
+                wantsPlayback = false
+                isPlaying = false
+            } finally {
+                isAutoLoadingOnlineQueue = false
+            }
+        }
+    }
+
     fun playNextTrack() {
         val cur = currentTrack ?: return
         if (currentQueue.isEmpty()) currentQueue = deviceTracks
@@ -653,6 +731,8 @@ fun MMPApp(
             playTrack(currentQueue[idx + 1])
         } else if (repeatMode == RepeatMode.ALL && currentQueue.isNotEmpty()) {
             playTrack(currentQueue.first())
+        } else {
+            continueOnlineQueue()
         }
     }
 
@@ -797,6 +877,13 @@ fun MMPApp(
                             val idx = currentQueue.indexOfFirst { it.id == cur?.id }
                             if (idx != -1 && idx + 1 < currentQueue.size) {
                                 playTrack(currentQueue[idx + 1])
+                            } else if (
+                                currentTrack?.filePath?.startsWith("ytm://") == true ||
+                                currentTrack?.filePath?.contains("soundcloud.com") == true ||
+                                currentTrack?.folderName == "YouTube Music" ||
+                                currentTrack?.folderName == "SoundCloud"
+                            ) {
+                                continueOnlineQueue()
                             } else {
                                 wantsPlayback = false
                                 isPlaying = false
@@ -1524,7 +1611,7 @@ fun MMPApp(
                             },
                             onTrackClick = { playTrack(it, deviceTracks, sourceLabel = "Моя Медиатека") },
                             onAddTrackToPlaylistClick = { tracksToAddToPlaylist = listOf(it) },
-                            onStartMyWaveClick = { startMyWave5050() },
+                            onStartMyWaveClick = { mood -> startMyWave5050(mood) },
                             onExportTheme = {
                                 val safeThemeName = themeConfig.themeName
                                     .replace(Regex("[^A-Za-z0-9А-Яа-я_-]+"), "-")
