@@ -376,7 +376,7 @@ fun FullScreenPlayerOverlay(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .fillMaxHeight(0.62f)
+                    .fillMaxHeight(0.54f)
                     .prismalDynamicGlassSurface(
                         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                         cornerRadius = 32.dp,
@@ -524,7 +524,9 @@ fun FullScreenPlayerOverlay(
             }
 
             if (liquidGlassPlayer) {
-                Spacer(Modifier.weight(1.00f))
+                // Keep the artwork visually dominant: metadata begins around the
+                // lower half of the display, like the supplied iOS-style reference.
+                Spacer(Modifier.weight(1.42f))
             }
 
             if (!liquidGlassPlayer) {
@@ -633,7 +635,7 @@ fun FullScreenPlayerOverlay(
                             color = textColor,
                             fontSize = when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> 24.sp
-                                LompeedVisualStyle.LIQUID_GLASS -> 25.sp
+                                LompeedVisualStyle.LIQUID_GLASS -> 23.sp
                                 LompeedVisualStyle.MINIMALISM -> 22.sp
                                 LompeedVisualStyle.IOS_15 -> 23.sp
                             },
@@ -751,7 +753,7 @@ fun FullScreenPlayerOverlay(
             }
 
             if (liquidGlassPlayer) {
-                Spacer(Modifier.weight(0.36f))
+                Spacer(Modifier.weight(0.46f))
             }
 
             val playCornerDp by animateDpAsState(
@@ -795,7 +797,7 @@ fun FullScreenPlayerOverlay(
                         )
                     }
                 }
-                Box(Modifier.weight(if (liquidGlassPlayer) 1.18f else 1f).height(82.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).height(82.dp), contentAlignment = Alignment.Center) {
                     Box(
                         modifier = Modifier.size(if (expressivePlayer) 76.dp else 68.dp)
                             .clip(
@@ -861,7 +863,7 @@ fun FullScreenPlayerOverlay(
             }
 
             if (liquidGlassPlayer) {
-                Spacer(Modifier.weight(0.24f))
+                Spacer(Modifier.weight(0.28f))
             }
 
             val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
@@ -956,7 +958,7 @@ fun FullScreenPlayerOverlay(
             } else {
                 when (visualStyle) {
                     LompeedVisualStyle.LIQUID_GLASS -> {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Filled.VolumeDown, "Тише", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
                                 Slider(
@@ -966,8 +968,12 @@ fun FullScreenPlayerOverlay(
                                 )
                                 Icon(Icons.Filled.VolumeUp, "Громче", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
                             }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { showFullLyricsOverlay = true }) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
+                            Row(
+                                Modifier.fillMaxWidth().height(46.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(44.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                                 IconButton(onClick = onOpenSleepTimerClick) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(22.dp)) }
                                 IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                                 IconButton(onClick = onAddToPlaylistClick) { Icon(Icons.Filled.PlaylistAdd, "Добавить в плейлист", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
