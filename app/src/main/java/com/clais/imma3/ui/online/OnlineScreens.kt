@@ -205,6 +205,7 @@ fun YouTubeMusicScreen(
                 }
             }
         } else {
+            if (openedArtist == null && openedAlbum == null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -258,11 +259,57 @@ fun YouTubeMusicScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            }
+
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 26.dp)
             ) {
+                if (openedArtist != null) {
+                    item {
+                        val artistSample = visibleTracks.firstOrNull()
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clip(resultShape).background(surfaceColor).padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(13.dp)
+                        ) {
+                            if (artistSample != null) {
+                                val artistCoverTrack = Track(
+                                    id = artistSample.videoId.hashCode().toLong(),
+                                    uri = Uri.parse("ytm://${artistSample.videoId}"),
+                                    title = artistSample.artist,
+                                    artist = artistSample.artist,
+                                    album = "",
+                                    durationMs = 0L,
+                                    mimeType = "audio/mp4",
+                                    sizeBytes = 0L,
+                                    customCoverUri = artistSample.artworkUrl
+                                )
+                                TrackCoverThumb(artistCoverTrack, expressiveShape, primaryColor, 68)
+                            } else {
+                                Box(Modifier.size(68.dp).clip(resultShape).background(primaryColor.copy(0.16f)), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Filled.Person, null, tint = primaryColor, modifier = Modifier.size(30.dp))
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(openedArtist.orEmpty(), color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    if (visibleTracks.isEmpty()) "Ищем треки исполнителя…" else "${visibleTracks.size} найденных треков",
+                                    color = textColor.copy(0.56f),
+                                    fontSize = 11.sp
+                                )
+                            }
+                            IconButton(
+                                onClick = { visibleTracks.firstOrNull()?.let { onPlayYtTrack(it, visibleTracks) } },
+                                enabled = visibleTracks.isNotEmpty()
+                            ) {
+                                Icon(Icons.Filled.PlayArrow, "Слушать исполнителя", tint = primaryColor, modifier = Modifier.size(30.dp))
+                            }
+                        }
+                    }
+                }
+
                 if (openedArtist == null && openedAlbum == null && searchResults.isEmpty()) {
                     item {
                         Row(
@@ -319,8 +366,15 @@ fun YouTubeMusicScreen(
                     }
                 }
 
-                if (searchResults.isNotEmpty() && openedArtist == null && openedAlbum == null && albumGroups.isNotEmpty()) {
-                    item { Text("Альбомы в результатах", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                if (searchResults.isNotEmpty() && openedAlbum == null && albumGroups.isNotEmpty()) {
+                    item {
+                        Text(
+                            if (openedArtist != null) "Альбомы исполнителя" else "Альбомы в результатах",
+                            color = textColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     items(albumGroups.take(12), key = { "album${it.key}" }) { entry ->
                         val album = entry.key
                         val tracks = entry.value
