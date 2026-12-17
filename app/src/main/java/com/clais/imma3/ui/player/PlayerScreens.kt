@@ -87,6 +87,8 @@ import com.clais.imma3.ui.online.*
 import com.clais.imma3.ui.player.*
 import com.clais.imma3.ui.settings.*
 import com.clais.imma3.ui.theme.*
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
 import java.text.Collator
 import java.util.Calendar
 import java.util.Locale
@@ -304,6 +306,9 @@ fun FullScreenPlayerOverlay(
     }
 
     val validArt = metadata.coverArt?.takeIf { !it.isRecycled }
+    // Capture only the artwork atmosphere, never the foreground controls themselves.
+    // This prevents recursive sampling and makes player glass refract the current track artwork.
+    val playerGlassBackdrop = rememberPrismalGlassLayer()
     val latestCurrentPosMs by rememberUpdatedState(currentPosMs)
     val latestTrackDurationMs by rememberUpdatedState(track.durationMs)
     val latestIsPlaying by rememberUpdatedState(isPlaying)
@@ -315,10 +320,11 @@ fun FullScreenPlayerOverlay(
             bitmap = validArt,
             accentColor = primaryColor,
             backgroundColor = bgColor,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop),
             overlayAlpha = 0.78f
         )
 
+        CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -860,6 +866,7 @@ fun FullScreenPlayerOverlay(
                 onSeek = onSeek,
                 onSearchLyricsByQuery = { query -> onSearchOnlineLyricsClick(query) }
             )
+        }
         }
     }
 }
