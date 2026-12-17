@@ -466,7 +466,8 @@ data class YtMusicTrack(
     val title: String,
     val artist: String,
     val artworkUrl: String?,
-    val durationMs: Long
+    val durationMs: Long,
+    val albumTitle: String = ""
 )
 
 object YouTubeMusicClient {
@@ -592,6 +593,7 @@ object YouTubeMusicClient {
         var title = "Без названия"
         var artist = "YouTube Music"
         var durationMs = 0L
+        var albumTitle = ""
 
         if (flexCols.length() > 0) {
             val col0 = flexCols.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")
@@ -607,20 +609,32 @@ object YouTubeMusicClient {
                 val parts = mutableListOf<String>()
                 for (i in 0 until runs1.length()) {
                     val txt = runs1.optJSONObject(i)?.optString("text", "")?.trim() ?: ""
-                    if (txt.isNotBlank() && txt != "•" && txt != "Песня" && txt != "Видео") {
-                        parts.add(txt)
-                    }
+                    if (txt.isNotBlank() && txt != "•") parts.add(txt)
                 }
                 if (parts.isNotEmpty()) artist = parts.first()
-                val lastPart = parts.lastOrNull() ?: ""
-                if (lastPart.contains(":")) {
-                    val split = lastPart.split(":")
+
+                val durationIndex = parts.indexOfLast { Regex("""^\d{1,2}:\d{2}$""").matches(it) }
+                if (durationIndex >= 0) {
+                    val split = parts[durationIndex].split(":")
                     if (split.size == 2) {
-                        val m = split[0].toLongOrNull() ?: 0L
-                        val s = split[1].toLongOrNull() ?: 0L
-                        durationMs = (m * 60 + s) * 1000L
+                        val minutes = split[0].toLongOrNull() ?: 0L
+                        val seconds = split[1].toLongOrNull() ?: 0L
+                        durationMs = (minutes * 60L + seconds) * 1000L
                     }
                 }
+
+                val nonAlbumLabels = setOf(
+                    "песня", "видео", "song", "video", "album", "single",
+                    "официальное видео", "official video", "official audio"
+                )
+                albumTitle = parts.drop(1).firstOrNull { part ->
+                    val normalized = part.lowercase(Locale.ROOT).trim()
+                    !Regex("""^\d{1,2}:\d{2}$""").matches(normalized) &&
+                        !Regex("""^\d{4}$""").matches(normalized) &&
+                        normalized !in nonAlbumLabels &&
+                        !normalized.contains("просмотр") &&
+                        !normalized.contains("views")
+                }.orEmpty()
             }
         }
 
@@ -635,7 +649,7 @@ object YouTubeMusicClient {
             )
         }
 
-        return YtMusicTrack(videoId, title, artist, bestThumb, durationMs)
+        return YtMusicTrack(videoId, title, artist, bestThumb, durationMs, albumTitle)
     }
 
     suspend fun resolveAudioStreamUrl(
@@ -822,7 +836,7 @@ object YouTubeMusicClient {
             uri = Uri.parse("ytm://${ytTrack.videoId}"),
             title = ytTrack.title,
             artist = ytTrack.artist,
-            album = "YouTube Music",
+            album = ytTrack.albumTitle.ifBlank { "YouTube Music" },
             durationMs = ytTrack.durationMs,
             mimeType = "audio/mpeg",
             sizeBytes = 0L,
