@@ -1749,6 +1749,7 @@ fun MMPApp(
                                 searchQuery = ytSearchQuery,
                                 onQueryChange = {
                                     ytSearchQuery = it
+                                    if (it.isBlank()) ytSearchResults = emptyList()
                                     prefs.edit().putString("yt_saved_query", it).apply()
                                 },
                                 onSearchCommit = { q ->
