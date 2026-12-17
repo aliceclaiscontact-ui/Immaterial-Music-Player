@@ -182,7 +182,9 @@ fun Modifier.prismalDynamicGlassSurface(
     val normalizedDepth = depth.coerceIn(0f, 1.5f) / 1.5f
     val normalizedBend = bend.coerceIn(0f, 1f)
     val normalizedRim = rimShine.coerceIn(0f, 1f)
-    val refractionHeightPx = with(density) { (24f + normalizedBend * 14f).dp.toPx() }
+    // Small dock buttons are shallow lenses: the edge refraction must reach
+    // across most of their height or it becomes invisible at normal phone scale.
+    val refractionHeightPx = with(density) { (36f + normalizedBend * 16f).dp.toPx() }
     val lensDepthPx = with(density) { (5.8f + normalizedDepth * 1.8f + normalizedBend * 2.8f).dp.toPx() }
     val lensPathPx = with(density) { (15f + normalizedBend * 12f + normalizedDepth * 2f).dp.toPx() }
     val lensPaddingPx = with(density) { 10.dp.toPx() }
@@ -231,6 +233,29 @@ fun Modifier.prismalDynamicGlassSurface(
                 drawRect(
                     if (isLightMode) Color.White.copy(alpha = 0.14f)
                     else surfaceColor.copy(alpha = 0.24f)
+                )
+                drawRect(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (isLightMode) 0.24f else 0.18f),
+                            Color.White.copy(alpha = 0.045f),
+                            Color.Transparent,
+                            surfaceColor.copy(alpha = 0.14f)
+                        )
+                    )
+                )
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.08f),
+                            Color.White.copy(alpha = if (isLightMode) 0.72f else 0.58f),
+                            primaryColor.copy(alpha = 0.28f),
+                            Color.White.copy(alpha = 0.10f)
+                        )
+                    ),
+                    start = androidx.compose.ui.geometry.Offset(0f, 1.2f),
+                    end = androidx.compose.ui.geometry.Offset(size.width, 1.2f),
+                    strokeWidth = 1.2f
                 )
                 drawRect(primaryColor.copy(alpha = if (isLightMode) 0.032f else 0.045f))
             }
