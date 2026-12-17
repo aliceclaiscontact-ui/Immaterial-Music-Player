@@ -122,6 +122,7 @@ fun MMPApp(
     var ytRecommendedTracks by remember { mutableStateOf<List<YtMusicTrack>>(emptyList()) }
     var isLoadingYtRecommendations by remember { mutableStateOf(false) }
     var isSearchingYt by remember { mutableStateOf(false) }
+    var ytSearchRequestId by remember { mutableIntStateOf(0) }
 
     var downloadingPlaylistTitle by remember { mutableStateOf<String?>(null) }
     var downloadPlaylistCurrent by remember { mutableIntStateOf(0) }
@@ -1751,17 +1752,25 @@ fun MMPApp(
                                 searchQuery = ytSearchQuery,
                                 onQueryChange = {
                                     ytSearchQuery = it
-                                    if (it.isBlank()) ytSearchResults = emptyList()
+                                    if (it.isBlank()) {
+                                        ytSearchRequestId += 1
+                                        isSearchingYt = false
+                                        ytSearchResults = emptyList()
+                                    }
                                     prefs.edit().putString("yt_saved_query", it).apply()
                                 },
                                 onSearchCommit = { q ->
+                                    val requestId = ++ytSearchRequestId
                                     isSearchingYt = true
                                     ytSearchResults = emptyList()
                                     scope.launch {
                                         try {
-                                            ytSearchResults = YouTubeMusicClient.searchTracks(q)
+                                            val results = YouTubeMusicClient.searchTracks(q)
+                                            if (requestId == ytSearchRequestId && ytSearchQuery.trim() == q.trim()) {
+                                                ytSearchResults = results
+                                            }
                                         } finally {
-                                            isSearchingYt = false
+                                            if (requestId == ytSearchRequestId) isSearchingYt = false
                                         }
                                     }
                                 },
