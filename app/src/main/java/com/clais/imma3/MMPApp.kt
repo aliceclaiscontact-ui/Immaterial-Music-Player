@@ -876,7 +876,7 @@ fun MMPApp(
                             exoPlayer.seekTo(0L)
                             currentPositionMs = 0L
                         }
-                        exoPlayer.volume = 1f
+                        exoPlayer.volume = playerVolume
                         exoPlayer.play()
                         syncMediaService(cur, currentMetadata, true)
                     }
@@ -1114,7 +1114,7 @@ fun MMPApp(
                             }
                         }
                     } else if (kotlin.math.abs(exoPlayer.volume - playerVolume) > 0.001f) {
-                        exoPlayer.volume = 1f
+                        exoPlayer.volume = playerVolume
                     }
                 } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback volume during crossfade", error); Unit }
 
