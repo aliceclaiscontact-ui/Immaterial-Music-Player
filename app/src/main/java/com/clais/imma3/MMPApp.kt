@@ -121,6 +121,7 @@ fun MMPApp(
     var ytSearchResults by remember { mutableStateOf<List<YtMusicTrack>>(emptyList()) }
     var ytRecommendedTracks by remember { mutableStateOf<List<YtMusicTrack>>(emptyList()) }
     var isLoadingYtRecommendations by remember { mutableStateOf(false) }
+    var isSearchingYt by remember { mutableStateOf(false) }
 
     var downloadingPlaylistTitle by remember { mutableStateOf<String?>(null) }
     var downloadPlaylistCurrent by remember { mutableIntStateOf(0) }
@@ -1746,6 +1747,7 @@ fun MMPApp(
                                 searchResults = ytSearchResults,
                                 recommendedTracks = ytRecommendedTracks,
                                 isLoadingRecommendations = isLoadingYtRecommendations,
+                                isSearching = isSearchingYt,
                                 searchQuery = ytSearchQuery,
                                 onQueryChange = {
                                     ytSearchQuery = it
@@ -1753,8 +1755,14 @@ fun MMPApp(
                                     prefs.edit().putString("yt_saved_query", it).apply()
                                 },
                                 onSearchCommit = { q ->
+                                    isSearchingYt = true
+                                    ytSearchResults = emptyList()
                                     scope.launch {
-                                        ytSearchResults = YouTubeMusicClient.searchTracks(q)
+                                        try {
+                                            ytSearchResults = YouTubeMusicClient.searchTracks(q)
+                                        } finally {
+                                            isSearchingYt = false
+                                        }
                                     }
                                 },
                                 onLoadRecommendations = { loadYtRecommendations() },
