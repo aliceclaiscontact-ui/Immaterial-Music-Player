@@ -765,71 +765,97 @@ fun FullScreenPlayerOverlay(
                 label = "playMorph"
             )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(if (liquidGlassPlayer) 30.dp else 18.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = if (expressivePlayer) 0.dp else 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (expressivePlayer) {
-                    IconButton(
-                        onClick = onToggleShuffle,
-                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
-                            .background(if (isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
-                    ) {
-                        Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
+                    Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
+                        IconButton(
+                            onClick = onToggleShuffle,
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                                .background(if (isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
+                        ) {
+                            Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
+                        }
                     }
                 }
-                IconButton(
-                    onClick = onPrev,
-                    modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
-                        .clip(if (expressivePlayer) transportShape else CircleShape)
-                        .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
-                ) {
-                    Icon(Icons.Filled.SkipPrevious, "Назад", tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp))
+                Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = onPrev,
+                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                            .clip(if (expressivePlayer) transportShape else CircleShape)
+                            .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
+                    ) {
+                        Icon(
+                            Icons.Filled.SkipPrevious,
+                            "Назад",
+                            tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                            modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp)
+                        )
+                    }
                 }
-                Box(
-                    modifier = Modifier.size(if (expressivePlayer) 76.dp else 68.dp)
-                        .clip(when {
-                            minimalPlayer || ios15Player || liquidGlassPlayer -> CircleShape
-                            else -> RoundedCornerShape(playCornerDp)
-                        })
-                        .background(when {
-                            liquidGlassPlayer -> Color.Transparent
-                            minimalPlayer || ios15Player -> Color.White
-                            else -> primaryColor
-                        })
-                        .clickable { onPlayPause() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    PlaybackStateIcon(
-                        isPlaying,
-                        when {
-                            liquidGlassPlayer -> Color.White
-                            minimalPlayer || ios15Player -> Color(0xFF202027)
-                            primaryColor.luminance() > 0.179f -> Color.Black
-                            else -> Color.White
-                        },
-                        Modifier.size(if (liquidGlassPlayer) 42.dp else 34.dp)
-                    )
+                Box(Modifier.weight(if (liquidGlassPlayer) 1.18f else 1f).height(82.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.size(if (expressivePlayer) 76.dp else 68.dp)
+                            .clip(
+                                when {
+                                    minimalPlayer || ios15Player || liquidGlassPlayer -> CircleShape
+                                    else -> RoundedCornerShape(playCornerDp)
+                                }
+                            )
+                            .background(
+                                when {
+                                    liquidGlassPlayer -> Color.Transparent
+                                    minimalPlayer || ios15Player -> Color.White
+                                    else -> primaryColor
+                                }
+                            )
+                            .clickable { onPlayPause() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlaybackStateIcon(
+                            isPlaying,
+                            when {
+                                liquidGlassPlayer -> Color.White
+                                minimalPlayer || ios15Player -> Color(0xFF202027)
+                                primaryColor.luminance() > 0.179f -> Color.Black
+                                else -> Color.White
+                            },
+                            Modifier.size(if (liquidGlassPlayer) 42.dp else 34.dp)
+                        )
+                    }
                 }
-                IconButton(
-                    onClick = onNext,
-                    modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
-                        .clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape)
-                        .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
-                ) {
-                    Icon(Icons.Filled.SkipNext, "Вперёд", tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp))
+                Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = onNext,
+                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                            .clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape)
+                            .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
+                    ) {
+                        Icon(
+                            Icons.Filled.SkipNext,
+                            "Вперёд",
+                            tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
+                            modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp)
+                        )
+                    }
                 }
                 if (expressivePlayer) {
-                    val repeatTint = if (repeatMode == RepeatMode.OFF) textColor.copy(0.65f) else primaryColor
-                    IconButton(
-                        onClick = onToggleRepeat,
-                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
-                            .background(if (repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
-                    ) {
-                        Icon(if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                            "Repeat", tint = repeatTint, modifier = Modifier.size(22.dp))
+                    Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
+                        val repeatTint = if (repeatMode == RepeatMode.OFF) textColor.copy(0.65f) else primaryColor
+                        IconButton(
+                            onClick = onToggleRepeat,
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                                .background(if (repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
+                        ) {
+                            Icon(
+                                if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                                "Повтор",
+                                tint = repeatTint,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 }
             }
