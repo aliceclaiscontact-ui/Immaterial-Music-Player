@@ -649,6 +649,60 @@ fun MMPApp(
         }
     }
 
+    fun normalizeWaveArtist(value: String): String {
+        val withoutTopic = value.replace(Regex("""(?i)\s*[-–]\s*topic$"""), "")
+        val normalized = java.text.Normalizer.normalize(withoutTopic, java.text.Normalizer.Form.NFD)
+            .replace(Regex("""\p{Mn}+"""), "")
+            .lowercase(Locale.ROOT)
+        return normalized.replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim().replace(Regex("""\s+"""), " ")
+    }
+
+    fun waveArtistCredits(value: String): Set<String> {
+        return value.split(Regex("""(?i)\s*(?:,|&|\bx\b|\bfeat\.?\b|\bft\.?\b|\bwith\b)\s*"""))
+            .map { normalizeWaveArtist(it) }
+            .filter { it.isNotBlank() }
+            .toSet()
+    }
+
+    fun waveRelatedArtists(favoriteArtists: List<String>, mood: String): List<String> {
+        // A deliberately narrow artist graph for adjacent electronic, hyperpop and
+        // experimental-pop scenes. We never replace a listener's taste with a broad
+        // genre query; unknown artists therefore produce no unrelated discovery pool.
+        val graph = mapOf(
+            "sophie" to listOf("Charli XCX", "A. G. Cook", "Arca", "umru", "Hannah Diamond", "Dorian Electra", "Shygirl", "EASYFUN", "Danny L Harle", "GFOTY", "Oklou"),
+            "charli xcx" to listOf("SOPHIE", "A. G. Cook", "Caroline Polachek", "Dorian Electra", "Slayyyter", "Kim Petras", "Rina Sawayama", "Danny L Harle", "Hannah Diamond", "umru", "Doss", "Tove Lo"),
+            "a g cook" to listOf("Charli XCX", "SOPHIE", "Hannah Diamond", "EASYFUN", "Danny L Harle", "GFOTY", "umru", "Caroline Polachek"),
+            "arca" to listOf("SOPHIE", "FKA twigs", "Eartheater", "Shygirl", "Kelela", "Björk", "Yves Tumor", "Oklou", "Rosalía"),
+            "umru" to listOf("SOPHIE", "Charli XCX", "A. G. Cook", "underscores", "Jane Remover", "Dorian Electra", "Frost Children", "8485", "glaive"),
+            "hannah diamond" to listOf("A. G. Cook", "Charli XCX", "SOPHIE", "EASYFUN", "Danny L Harle", "GFOTY"),
+            "dorian electra" to listOf("Charli XCX", "SOPHIE", "A. G. Cook", "umru", "Shygirl", "Slayyyter", "Frost Children"),
+            "shygirl" to listOf("Arca", "SOPHIE", "FKA twigs", "Eartheater", "Kelela", "Charli XCX", "Oklou"),
+            "slayyyter" to listOf("Charli XCX", "Kim Petras", "Dorian Electra", "A. G. Cook", "SOPHIE", "Rina Sawayama"),
+            "eartheater" to listOf("Arca", "SOPHIE", "FKA twigs", "Oklou", "Kelela", "Björk"),
+            "fka twigs" to listOf("Arca", "Eartheater", "Kelela", "Shygirl", "Caroline Polachek", "Oklou"),
+            "caroline polachek" to listOf("Charli XCX", "A. G. Cook", "Oklou", "FKA twigs", "Doss", "Kelela"),
+            "kim petras" to listOf("Charli XCX", "Slayyyter", "Dorian Electra", "SOPHIE", "Rina Sawayama"),
+            "doss" to listOf("Charli XCX", "Caroline Polachek", "A. G. Cook", "Oklou", "Hannah Diamond"),
+            "danny l harle" to listOf("A. G. Cook", "Charli XCX", "SOPHIE", "Hannah Diamond", "Caroline Polachek"),
+            "oklou" to listOf("Arca", "Eartheater", "Caroline Polachek", "FKA twigs", "SOPHIE", "Kelela")
+        )
+        val moodOrder = when (mood) {
+            "Грустное" -> listOf("Arca", "Caroline Polachek", "Oklou", "Eartheater", "FKA twigs", "Kelela", "Doss")
+            "Энергичное" -> listOf("A. G. Cook", "umru", "Danny L Harle", "Slayyyter", "Dorian Electra", "Shygirl", "Hannah Diamond")
+            "Спокойное" -> listOf("Oklou", "Arca", "Eartheater", "Caroline Polachek", "Kelela", "FKA twigs")
+            "Необычное" -> listOf("Arca", "SOPHIE", "umru", "A. G. Cook", "Eartheater", "Dorian Electra", "Oklou", "Shygirl")
+            else -> listOf("A. G. Cook", "Arca", "SOPHIE", "umru", "Dorian Electra", "Caroline Polachek", "Hannah Diamond")
+        }
+        val moodRanks = moodOrder.mapIndexed { index, artist -> normalizeWaveArtist(artist) to index }.toMap()
+        return favoriteArtists
+            .flatMap { graph[normalizeWaveArtist(it)].orEmpty() }
+            .distinctBy { normalizeWaveArtist(it) }
+            .sortedWith(
+                compareBy<String> { moodRanks[normalizeWaveArtist(it)] ?: Int.MAX_VALUE }
+                    .thenBy { normalizeWaveArtist(it) }
+            )
+    }
+
     fun continueOnlineQueue(waitForQueueEnd: Boolean = false) {
         val seed = currentTrack ?: return
         if (isAutoLoadingOnlineQueue) {
@@ -1072,60 +1126,6 @@ fun MMPApp(
         }
     }
 
-    fun normalizeWaveArtist(value: String): String {
-        val withoutTopic = value.replace(Regex("""(?i)\s*[-–]\s*topic$"""), "")
-        val normalized = java.text.Normalizer.normalize(withoutTopic, java.text.Normalizer.Form.NFD)
-            .replace(Regex("""\p{Mn}+"""), "")
-            .lowercase(Locale.ROOT)
-        return normalized.replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim().replace(Regex("""\s+"""), " ")
-    }
-
-    fun waveArtistCredits(value: String): Set<String> {
-        return value.split(Regex("""(?i)\s*(?:,|&|\bx\b|\bfeat\.?\b|\bft\.?\b|\bwith\b)\s*"""))
-            .map { normalizeWaveArtist(it) }
-            .filter { it.isNotBlank() }
-            .toSet()
-    }
-
-    fun waveRelatedArtists(favoriteArtists: List<String>, mood: String): List<String> {
-        // A deliberately narrow artist graph for adjacent electronic, hyperpop and
-        // experimental-pop scenes. We never replace a listener's taste with a broad
-        // genre query; unknown artists therefore produce no unrelated discovery pool.
-        val graph = mapOf(
-            "sophie" to listOf("Charli XCX", "A. G. Cook", "Arca", "umru", "Hannah Diamond", "Dorian Electra", "Shygirl", "EASYFUN", "Danny L Harle", "GFOTY", "Oklou"),
-            "charli xcx" to listOf("SOPHIE", "A. G. Cook", "Caroline Polachek", "Dorian Electra", "Slayyyter", "Kim Petras", "Rina Sawayama", "Danny L Harle", "Hannah Diamond", "umru", "Doss", "Tove Lo"),
-            "a g cook" to listOf("Charli XCX", "SOPHIE", "Hannah Diamond", "EASYFUN", "Danny L Harle", "GFOTY", "umru", "Caroline Polachek"),
-            "arca" to listOf("SOPHIE", "FKA twigs", "Eartheater", "Shygirl", "Kelela", "Björk", "Yves Tumor", "Oklou", "Rosalía"),
-            "umru" to listOf("SOPHIE", "Charli XCX", "A. G. Cook", "underscores", "Jane Remover", "Dorian Electra", "Frost Children", "8485", "glaive"),
-            "hannah diamond" to listOf("A. G. Cook", "Charli XCX", "SOPHIE", "EASYFUN", "Danny L Harle", "GFOTY"),
-            "dorian electra" to listOf("Charli XCX", "SOPHIE", "A. G. Cook", "umru", "Shygirl", "Slayyyter", "Frost Children"),
-            "shygirl" to listOf("Arca", "SOPHIE", "FKA twigs", "Eartheater", "Kelela", "Charli XCX", "Oklou"),
-            "slayyyter" to listOf("Charli XCX", "Kim Petras", "Dorian Electra", "A. G. Cook", "SOPHIE", "Rina Sawayama"),
-            "eartheater" to listOf("Arca", "SOPHIE", "FKA twigs", "Oklou", "Kelela", "Björk"),
-            "fka twigs" to listOf("Arca", "Eartheater", "Kelela", "Shygirl", "Caroline Polachek", "Oklou"),
-            "caroline polachek" to listOf("Charli XCX", "A. G. Cook", "Oklou", "FKA twigs", "Doss", "Kelela"),
-            "kim petras" to listOf("Charli XCX", "Slayyyter", "Dorian Electra", "SOPHIE", "Rina Sawayama"),
-            "doss" to listOf("Charli XCX", "Caroline Polachek", "A. G. Cook", "Oklou", "Hannah Diamond"),
-            "danny l harle" to listOf("A. G. Cook", "Charli XCX", "SOPHIE", "Hannah Diamond", "Caroline Polachek"),
-            "oklou" to listOf("Arca", "Eartheater", "Caroline Polachek", "FKA twigs", "SOPHIE", "Kelela")
-        )
-        val moodOrder = when (mood) {
-            "Грустное" -> listOf("Arca", "Caroline Polachek", "Oklou", "Eartheater", "FKA twigs", "Kelela", "Doss")
-            "Энергичное" -> listOf("A. G. Cook", "umru", "Danny L Harle", "Slayyyter", "Dorian Electra", "Shygirl", "Hannah Diamond")
-            "Спокойное" -> listOf("Oklou", "Arca", "Eartheater", "Caroline Polachek", "Kelela", "FKA twigs")
-            "Необычное" -> listOf("Arca", "SOPHIE", "umru", "A. G. Cook", "Eartheater", "Dorian Electra", "Oklou", "Shygirl")
-            else -> listOf("A. G. Cook", "Arca", "SOPHIE", "umru", "Dorian Electra", "Caroline Polachek", "Hannah Diamond")
-        }
-        val moodRanks = moodOrder.mapIndexed { index, artist -> normalizeWaveArtist(artist) to index }.toMap()
-        return favoriteArtists
-            .flatMap { graph[normalizeWaveArtist(it)].orEmpty() }
-            .distinctBy { normalizeWaveArtist(it) }
-            .sortedWith(
-                compareBy<String> { moodRanks[normalizeWaveArtist(it)] ?: Int.MAX_VALUE }
-                    .thenBy { normalizeWaveArtist(it) }
-            )
-    }
-
     fun waveFavoriteArtists(): List<String> {
         val mostListened = artistSecondsAllTime.entries
             .sortedByDescending { it.value }
@@ -1335,7 +1335,7 @@ fun MMPApp(
     LaunchedEffect(isPlaying, currentTrack, loopPointAMs, loopPointBMs) {
         var tickCounter = 0
         while (isPlaying && currentTrack != null) {
-            delay(40L)
+            delay(100L)
             if (isMediaPlayerPrepared && (try { exoPlayer.isPlaying } catch (_: Throwable) { false })) {
                 val trk = currentTrack ?: break
                 currentPositionMs = try { exoPlayer.currentPosition.coerceAtLeast(0L) } catch (_: Throwable) { currentPositionMs }
@@ -1391,7 +1391,7 @@ fun MMPApp(
                 } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback volume during crossfade", error); Unit }
 
                 tickCounter += 1
-                if (tickCounter >= 25) {
+                if (tickCounter >= 10) {
                     tickCounter = 0
                     currentTrackPlayedSeconds += 1
                     val shouldRecordPlay = currentTrackPlayedSeconds >= 20 && !currentTrackRecorded20Sec
