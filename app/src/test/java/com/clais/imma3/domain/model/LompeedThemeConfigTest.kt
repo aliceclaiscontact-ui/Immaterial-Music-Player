@@ -21,6 +21,12 @@ class LompeedThemeConfigTest {
     }
 
     @Test
+    fun applePresetKeepsLegacyStoredIdentifier() {
+        assertEquals("Apple", LompeedVisualStyle.LIQUID_GLASS.title)
+        assertEquals("LIQUID_GLASS", LompeedVisualStyle.LIQUID_GLASS.name)
+    }
+
+    @Test
     fun versionedThemeRoundTrips() {
         val original = MMPThemeConfig(
             themeName = "Glass test",
