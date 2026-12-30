@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest pending build for a branch. The APK build is relatively
+# expensive, and older commits are superseded as soon as a newer main push lands.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
