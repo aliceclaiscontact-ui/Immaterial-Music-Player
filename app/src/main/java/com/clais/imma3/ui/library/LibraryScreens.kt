@@ -328,7 +328,7 @@ fun CleanHeaderLayout(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.align(Alignment.TopStart).padding(start = 18.dp, top = 12.dp)
-                            .size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
+                            .size(48.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
                     ) {
                         Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp))
                     }
@@ -336,7 +336,7 @@ fun CleanHeaderLayout(
                         Box(Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 12.dp)) {
                             IconButton(
                                 onClick = { showArtistPhotoMenu = true },
-                                modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
+                                modifier = Modifier.size(48.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
                             ) {
                                 Icon(Icons.Filled.Edit, "Изменить фото артиста", tint = primaryColor, modifier = Modifier.size(20.dp))
                             }
@@ -377,7 +377,7 @@ fun CleanHeaderLayout(
                         IconButton(
                             onClick = onEditPlaylistClick,
                             modifier = Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 12.dp)
-                                .size(42.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
+                                .size(48.dp).clip(CircleShape).background(surfaceColor.copy(alpha = 0.82f))
                         ) {
                             Icon(Icons.Filled.Edit, "Изменить", tint = primaryColor, modifier = Modifier.size(20.dp))
                         }
@@ -850,14 +850,14 @@ fun LibraryScreen(
                     color = textColor
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onRescanClick, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) {
+                    IconButton(onClick = onRescanClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(surfaceColor)) {
                         Icon(Icons.Filled.Refresh, "Рескан", tint = primaryColor, modifier = Modifier.size(20.dp))
                     }
-                    IconButton(onClick = { isSearchActive = !isSearchActive }, modifier = Modifier.size(42.dp).clip(CircleShape).background(if (isSearchActive) primaryColor else surfaceColor)) {
+                    IconButton(onClick = { isSearchActive = !isSearchActive }, modifier = Modifier.size(48.dp).clip(CircleShape).background(if (isSearchActive) primaryColor else surfaceColor)) {
                         Icon(Icons.Filled.Search, "Поиск", tint = if (isSearchActive) Color.Black else textColor, modifier = Modifier.size(20.dp))
                     }
                     Box {
-                        IconButton(onClick = { showSortMenu = true }, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceColor)) {
+                        IconButton(onClick = { showSortMenu = true }, modifier = Modifier.size(48.dp).clip(CircleShape).background(surfaceColor)) {
                             Icon(Icons.Filled.Sort, "Сортировка", tint = primaryColor, modifier = Modifier.size(20.dp))
                         }
                         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
@@ -1108,7 +1108,7 @@ fun LibraryScreen(
                                             )
                                             IconButton(
                                                 onClick = { onEditPlaylist(pl) },
-                                                modifier = Modifier.size(30.dp)
+                                                modifier = Modifier.size(48.dp)
                                             ) {
                                                 Icon(Icons.Filled.Edit, "Изменить плейлист", tint = textColor.copy(0.62f), modifier = Modifier.size(16.dp))
                                             }
