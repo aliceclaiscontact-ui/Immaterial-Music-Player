@@ -147,7 +147,7 @@ fun MiniPlayerBar(
     val miniPlayerShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(25.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
-        LompeedVisualStyle.APPLE -> RoundedCornerShape(28.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(16.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(13.dp)
     }
 
@@ -155,7 +155,7 @@ fun MiniPlayerBar(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (visualStyle == LompeedVisualStyle.APPLE) {
+                if (false) {
                     Modifier.prismalDynamicGlassSurface(
                         shape = miniPlayerShape,
                         cornerRadius = 28.dp,
@@ -177,7 +177,7 @@ fun MiniPlayerBar(
                     )
                 }
             )
-            .then(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.APPLE) Modifier else Modifier.border(
+            .then(if (minimalMiniPlayer) Modifier else Modifier.border(
                 1.dp,
                 if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f) else textColor.copy(0.12f),
                 miniPlayerShape
@@ -279,8 +279,9 @@ fun FullScreenPlayerOverlay(
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
-    val liquidGlassPlayer = visualStyle == LompeedVisualStyle.APPLE
-    val ios15Player = visualStyle == LompeedVisualStyle.IOS_15
+    // Apple uses the album-art-first Apple Music layout, not the old Liquid Glass panel.
+    val liquidGlassPlayer = false
+    val ios15Player = visualStyle == LompeedVisualStyle.IOS_15 || visualStyle == LompeedVisualStyle.APPLE
     val transportShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
         LompeedVisualStyle.APPLE -> RoundedCornerShape(22.dp)
@@ -424,7 +425,7 @@ fun FullScreenPlayerOverlay(
                 .navigationBarsPadding()
                 .padding(
                     horizontal = when (visualStyle) {
-                        LompeedVisualStyle.APPLE -> 20.dp
+                        LompeedVisualStyle.APPLE -> 24.dp
                         LompeedVisualStyle.MINIMALISM -> 22.dp
                         else -> 24.dp
                     },
@@ -498,6 +499,31 @@ fun FullScreenPlayerOverlay(
                             onClick = { showMoreMenu = false; onOpenSleepTimerClick() }
                         )
                         DropdownMenuItem(
+                            text = { Text(if (isShuffleEnabled) "Выключить перемешивание" else "Перемешать", color = textColor, fontWeight = FontWeight.Medium) },
+                            leadingIcon = { Icon(Icons.Filled.Shuffle, null, tint = if (isShuffleEnabled) primaryColor else textColor) },
+                            onClick = { showMoreMenu = false; onToggleShuffle() }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    when (repeatMode) {
+                                        RepeatMode.OFF -> "Повтор: выключен"
+                                        RepeatMode.ALL -> "Повтор: весь список"
+                                        RepeatMode.ONE -> "Повтор: один трек"
+                                    },
+                                    color = textColor,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            },
+                            leadingIcon = { Icon(if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat, null, tint = if (repeatMode == RepeatMode.OFF) textColor else primaryColor) },
+                            onClick = { showMoreMenu = false; onToggleRepeat() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Скорость и питч", color = textColor, fontWeight = FontWeight.Medium) },
+                            leadingIcon = { Icon(Icons.Filled.Tune, null, tint = primaryColor) },
+                            onClick = { showMoreMenu = false; showSpeedPitchPopup = true }
+                        )
+                        DropdownMenuItem(
                             text = { Text("Синхронный текст", color = textColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.CloudDownload, null, tint = primaryColor) },
                             onClick = {
@@ -544,7 +570,7 @@ fun FullScreenPlayerOverlay(
                         RoundedCornerShape(
                             when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> 24.dp
-                                LompeedVisualStyle.APPLE -> 34.dp
+                                LompeedVisualStyle.APPLE -> 8.dp
                                 LompeedVisualStyle.MINIMALISM -> 8.dp
                                 LompeedVisualStyle.IOS_15 -> 13.dp
                             }
@@ -910,7 +936,7 @@ fun FullScreenPlayerOverlay(
                                                 }
                                             )
                                             .then(
-                                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.APPLE) {
+                                                if (false) {
                                                     Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
                                                 } else Modifier
                                             )
@@ -1291,7 +1317,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     onSearchLyricsByQuery: (String?) -> Unit,
     visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
-    val isLiquidGlass = visualStyle == LompeedVisualStyle.APPLE
+    val isLiquidGlass = false
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
     val lyricsPositionState = rememberUpdatedState(syncedPosMs)
