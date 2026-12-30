@@ -42,6 +42,19 @@ import android.text.TextPaint
 import android.widget.RemoteViews
 import com.clais.imma3.MainActivity
 import com.clais.imma3.R
+import android.net.Uri
+import com.clais.imma3.data.local.StorageHelper
+import com.clais.imma3.domain.model.RepeatMode
+import com.clais.imma3.domain.model.Track
+import com.clais.imma3.data.remote.SoundCloudClient
+import com.clais.imma3.data.remote.YouTubeMusicClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object PlayerBridge {
     @Volatile var currentTrackId: Long = Long.MIN_VALUE
@@ -88,6 +101,8 @@ class MediaPlaybackService : MediaSessionService() {
     private var sessionEqualizer: Equalizer? = null
     private var sessionBassBoost: BassBoost? = null
     private var audioEffectsSessionId: Int = -1
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var detachedQueueJob: Job? = null
 
     private val playbackPreferencesListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -207,13 +222,13 @@ class MediaPlaybackService : MediaSessionService() {
                     when (playerCommand) {
                         Player.COMMAND_SEEK_TO_NEXT,
                         Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> {
-                            sendAppCommand(ACTION_REQUEST_NEXT)
-                            return SessionResult.RESULT_ERROR_NOT_SUPPORTED
+                            return if (sendAppCommand(ACTION_REQUEST_NEXT)) SessionResult.RESULT_SUCCESS
+                                else SessionResult.RESULT_ERROR_NOT_SUPPORTED
                         }
                         Player.COMMAND_SEEK_TO_PREVIOUS,
                         Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> {
-                            sendAppCommand(ACTION_REQUEST_PREVIOUS)
-                            return SessionResult.RESULT_ERROR_NOT_SUPPORTED
+                            return if (sendAppCommand(ACTION_REQUEST_PREVIOUS)) SessionResult.RESULT_SUCCESS
+                                else SessionResult.RESULT_ERROR_NOT_SUPPORTED
                         }
                     }
                     return SessionResult.RESULT_SUCCESS
@@ -275,6 +290,16 @@ class MediaPlaybackService : MediaSessionService() {
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) applyAudioEffects()
+                if (playbackState == Player.STATE_ENDED && !isPlaybackUiAttached()) {
+                    val repeat = playbackPreferences.getInt("saved_repeat_mode", RepeatMode.OFF.ordinal)
+                        .coerceIn(RepeatMode.OFF.ordinal, RepeatMode.ONE.ordinal)
+                    if (RepeatMode.entries[repeat] == RepeatMode.ONE) {
+                        player.seekTo(0L)
+                        player.play()
+                    } else {
+                        skipSavedQueueTrack(next = true)
+                    }
+                }
                 val stateName = when (playbackState) {
                     Player.STATE_IDLE -> "IDLE"
                     Player.STATE_BUFFERING -> "BUFFERING"
@@ -330,8 +355,155 @@ class MediaPlaybackService : MediaSessionService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    private fun sendAppCommand(action: String) {
-        sendBroadcast(Intent(action).setPackage(packageName))
+    private fun isPlaybackUiAttached(): Boolean =
+        ::playbackPreferences.isInitialized &&
+            playbackPreferences.getBoolean(PREF_PLAYBACK_UI_ATTACHED, false)
+
+    private fun sendAppCommand(action: String): Boolean {
+        if (isPlaybackUiAttached()) {
+            sendBroadcast(Intent(action).setPackage(packageName))
+            return true
+        }
+
+        return when (action) {
+            ACTION_REQUEST_NEXT -> {
+                skipSavedQueueTrack(next = true)
+                true
+            }
+            ACTION_REQUEST_PREVIOUS -> {
+                skipSavedQueueTrack(next = false)
+                true
+            }
+            ACTION_REQUEST_SHUFFLE -> {
+                toggleSavedQueueShuffle()
+                true
+            }
+            ACTION_REQUEST_REPEAT -> {
+                cycleSavedRepeatMode()
+                true
+            }
+            else -> false
+        }
+    }
+
+    private fun toggleSavedQueueShuffle() {
+        val enabled = !playbackPreferences.getBoolean("saved_shuffle_enabled", false)
+        val queue = StorageHelper.loadLastQueue(playbackPreferences)
+        val current = StorageHelper.loadLastPlayedState(playbackPreferences)?.first
+        if (enabled) {
+            if (queue.isNotEmpty()) StorageHelper.saveUnshuffledQueue(playbackPreferences, queue)
+            if (queue.size > 1) {
+                val shuffled = if (current != null && queue.any { it.id == current.id }) {
+                    listOf(current) + queue.filter { it.id != current.id }.shuffled()
+                } else queue.shuffled()
+                StorageHelper.saveLastQueue(playbackPreferences, shuffled)
+            }
+        } else {
+            val original = StorageHelper.loadUnshuffledQueue(playbackPreferences)
+            if (original.isNotEmpty()) StorageHelper.saveLastQueue(playbackPreferences, original)
+            StorageHelper.clearUnshuffledQueue(playbackPreferences)
+        }
+        playbackPreferences.edit().putBoolean("saved_shuffle_enabled", enabled).apply()
+    }
+
+    private fun cycleSavedRepeatMode() {
+        val current = playbackPreferences.getInt("saved_repeat_mode", RepeatMode.OFF.ordinal)
+            .coerceIn(RepeatMode.OFF.ordinal, RepeatMode.ONE.ordinal)
+        playbackPreferences.edit()
+            .putInt("saved_repeat_mode", (current + 1) % RepeatMode.entries.size)
+            .apply()
+    }
+
+    private fun skipSavedQueueTrack(next: Boolean) {
+        if (!::player.isInitialized || !::playbackPreferences.isInitialized) return
+
+        if (!next && player.currentMediaItem != null && player.currentPosition > 4_000L) {
+            player.seekTo(0L)
+            player.play()
+            StorageHelper.loadLastPlayedState(playbackPreferences)?.first?.let {
+                StorageHelper.saveLastPlayedState(playbackPreferences, it, 0L)
+            }
+            PlayerBridge.currentPositionMs = 0L
+            return
+        }
+
+        val queue = StorageHelper.loadLastQueue(playbackPreferences)
+        if (queue.isEmpty()) return
+        val current = StorageHelper.loadLastPlayedState(playbackPreferences)?.first
+            ?: return
+        val index = queue.indexOfFirst { it.id == current.id }
+        if (index < 0) return
+
+        val repeatOrdinal = playbackPreferences.getInt("saved_repeat_mode", RepeatMode.OFF.ordinal)
+            .coerceIn(RepeatMode.OFF.ordinal, RepeatMode.ONE.ordinal)
+        val repeatMode = RepeatMode.entries.getOrElse(repeatOrdinal) { RepeatMode.OFF }
+        val targetIndex = if (next) {
+            when {
+                index + 1 < queue.size -> index + 1
+                repeatMode == RepeatMode.ALL -> 0
+                else -> -1
+            }
+        } else {
+            when {
+                index > 0 -> index - 1
+                repeatMode == RepeatMode.ALL -> queue.lastIndex
+                else -> -1
+            }
+        }
+        val target = queue.getOrNull(targetIndex) ?: return
+
+        detachedQueueJob?.cancel()
+        detachedQueueJob = serviceScope.launch {
+            try {
+                val uri = withContext(Dispatchers.IO) { resolveSavedTrackUri(target) }
+                    ?: return@launch
+                val metadata = MediaMetadata.Builder()
+                    .setTitle(target.title)
+                    .setArtist(target.artist)
+                    .setAlbumTitle(target.album)
+                    .apply {
+                        target.customCoverUri?.takeIf { it.isNotBlank() }?.let {
+                            setArtworkUri(Uri.parse(it))
+                        }
+                    }
+                    .build()
+                val item = MediaItem.Builder()
+                    .setMediaId(target.id.toString())
+                    .setUri(uri)
+                    .setMediaMetadata(metadata)
+                    .build()
+
+                player.setMediaItem(item, 0L)
+                player.prepare()
+                player.play()
+                StorageHelper.saveLastPlayedState(playbackPreferences, target, 0L)
+                PlayerBridge.currentTrackId = target.id
+                PlayerBridge.currentLyricsText = ""
+                PlayerBridge.currentPositionMs = 0L
+                PlayerBridge.seekRequestedAtMs = 0L
+                MMPWidgetProvider.updateAllWidgets(this@MediaPlaybackService)
+            } catch (error: Throwable) {
+                PlaybackDiagnostics.log("detached-queue-skip failed next=$next type=${error.javaClass.simpleName} message=${error.message}")
+            }
+        }
+    }
+
+    private suspend fun resolveSavedTrackUri(track: Track): Uri? {
+        val raw = track.filePath.ifBlank { track.uri.toString() }
+        return when {
+            raw.startsWith("ytm://") -> {
+                val videoId = raw.removePrefix("ytm://").substringBefore('?').substringBefore('/')
+                YouTubeMusicClient.resolveAudioStreamUrl(
+                    videoId,
+                    fallbackArtist = track.artist,
+                    fallbackTitle = track.title
+                )?.let(Uri::parse)
+            }
+            raw.contains("soundcloud.com/") -> {
+                SoundCloudClient.resolveStreamUrl(raw, forceRefresh = true)?.let(Uri::parse)
+            }
+            else -> track.uri
+        }
     }
 
     private fun updateWidgetState() {
@@ -349,6 +521,8 @@ class MediaPlaybackService : MediaSessionService() {
         runCatching { sessionBassBoost?.release() }
         sessionEqualizer = null
         sessionBassBoost = null
+        detachedQueueJob?.cancel()
+        serviceScope.cancel()
         if (::mediaSession.isInitialized) mediaSession.release()
         if (::player.isInitialized) player.release()
         if (::mediaCache.isInitialized) mediaCache.release()
@@ -362,6 +536,7 @@ class MediaPlaybackService : MediaSessionService() {
         const val ACTION_SHUFFLE = "ACTION_SHUFFLE"
         const val ACTION_REPEAT = "ACTION_REPEAT"
         const val ACTION_UPDATE = "ACTION_UPDATE"
+        const val PREF_PLAYBACK_UI_ATTACHED = "playback_ui_attached"
 
         const val ACTION_REQUEST_NEXT = "com.clais.imma3.ACTION_REQUEST_NEXT"
         const val ACTION_REQUEST_PREVIOUS = "com.clais.imma3.ACTION_REQUEST_PREVIOUS"
