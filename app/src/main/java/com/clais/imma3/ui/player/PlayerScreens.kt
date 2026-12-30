@@ -760,24 +760,14 @@ fun FullScreenPlayerOverlay(
                                     else -> RoundedCornerShape(playCornerDp)
                                 }
                             )
-                            .background(
-                                when {
-                                    false -> Color.Transparent
-                                    minimalPlayer || ios15Player -> Color.White
-                                    else -> primaryColor
-                                }
-                            )
+                            .background(if (minimalPlayer || ios15Player) Color.White else primaryColor)
                             .clickable { onPlayPause() },
                         contentAlignment = Alignment.Center
                     ) {
                         PlaybackStateIcon(
                             isPlaying,
-                            when {
-                                false -> Color.White
-                                minimalPlayer || ios15Player -> Color(0xFF202027)
-                                primaryColor.luminance() > 0.179f -> Color.Black
-                                else -> Color.White
-                            },
+                            if (minimalPlayer || ios15Player) Color(0xFF202027)
+                            else if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
                             Modifier.size(34.dp)
                         )
                     }
