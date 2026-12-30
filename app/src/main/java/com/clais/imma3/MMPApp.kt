@@ -234,7 +234,7 @@ fun MMPApp(
     var activeWaveMood by remember { mutableStateOf("Любое") }
     var streamErrorMessage by remember { mutableStateOf<String?>(null) }
 
-    var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(prefs)) }
+    var currentQueue by remember { mutableStateOf(StorageHelper.loadLastQueue(context, prefs)) }
     var isShuffleEnabled by remember { mutableStateOf(prefs.getBoolean("saved_shuffle_enabled", false)) }
     var repeatMode by remember {
         val ord = prefs.getInt("saved_repeat_mode", 0)
@@ -466,9 +466,9 @@ fun MMPApp(
         if (newQueue != null) {
             if (isShuffleEnabled) {
                 // Retain the source order so turning shuffle off restores the playlist.
-                StorageHelper.saveUnshuffledQueue(prefs, newQueue)
+                StorageHelper.saveUnshuffledQueue(context, prefs, newQueue)
             } else {
-                StorageHelper.clearUnshuffledQueue(prefs)
+                StorageHelper.clearUnshuffledQueue(context, prefs)
             }
             val builtQueue = if (isShuffleEnabled) {
                 listOf(track) + newQueue.filter { it.id != track.id }.shuffled()
@@ -476,10 +476,10 @@ fun MMPApp(
                 newQueue
             }
             currentQueue = builtQueue
-            StorageHelper.saveLastQueue(prefs, builtQueue)
+            StorageHelper.saveLastQueue(context, prefs, builtQueue)
         } else if (currentQueue.isEmpty()) {
             currentQueue = deviceTracks
-            StorageHelper.saveLastQueue(prefs, deviceTracks)
+            StorageHelper.saveLastQueue(context, prefs, deviceTracks)
         }
 
         activePlayJob?.cancel()
@@ -718,7 +718,7 @@ fun MMPApp(
                 if (nextBatch.isNotEmpty()) {
                     val updatedQueue = currentQueue + nextBatch
                     currentQueue = updatedQueue
-                    StorageHelper.saveLastQueue(prefs, updatedQueue)
+                    StorageHelper.saveLastQueue(context, prefs, updatedQueue)
                     val shouldStartNextBatch = !waitForQueueEnd || shouldAutoPlayOnlineQueue
                     shouldAutoPlayOnlineQueue = false
                     if (shouldStartNextBatch) {
@@ -1017,7 +1017,7 @@ fun MMPApp(
         val cur = currentTrack
         if (enabled) {
             if (currentQueue.isNotEmpty()) {
-                StorageHelper.saveUnshuffledQueue(prefs, currentQueue)
+                StorageHelper.saveUnshuffledQueue(context, prefs, currentQueue)
             }
             if (currentQueue.size > 1) {
                 val shuffled = if (cur != null) {
@@ -1026,15 +1026,15 @@ fun MMPApp(
                     currentQueue.shuffled()
                 }
                 currentQueue = shuffled
-                StorageHelper.saveLastQueue(prefs, shuffled)
+                StorageHelper.saveLastQueue(context, prefs, shuffled)
             }
         } else {
-            val restoredOrder = StorageHelper.loadUnshuffledQueue(prefs)
+            val restoredOrder = StorageHelper.loadUnshuffledQueue(context, prefs)
             if (restoredOrder.isNotEmpty()) {
                 currentQueue = restoredOrder
-                StorageHelper.saveLastQueue(prefs, restoredOrder)
+                StorageHelper.saveLastQueue(context, prefs, restoredOrder)
             }
-            StorageHelper.clearUnshuffledQueue(prefs)
+            StorageHelper.clearUnshuffledQueue(context, prefs)
         }
         syncMediaService(cur, currentMetadata, isPlaying)
     }
@@ -2152,7 +2152,7 @@ fun MMPApp(
                             mutable.add(insertAt.coerceIn(0, mutable.size), item)
                             currentQueue = mutable
                             android.util.Log.d("QueueDrag", "queue moved from=$from to=$to")
-                            StorageHelper.saveLastQueue(prefs, mutable)
+                            StorageHelper.saveLastQueue(context, prefs, mutable)
                         }
                     },
                     onRemoveTrack = { idx ->
@@ -2161,7 +2161,7 @@ fun MMPApp(
                             val mutable = currentQueue.toMutableList()
                             mutable.removeAt(idx)
                             currentQueue = mutable
-                            StorageHelper.saveLastQueue(prefs, mutable)
+                            StorageHelper.saveLastQueue(context, prefs, mutable)
                         }
                     }
                 )
@@ -2192,7 +2192,7 @@ fun MMPApp(
                             scope.launch { currentMetadata = extractTrackMetadata(context, updatedTrack) }
                         }
                         currentQueue = currentQueue.map { if (it.id == target.id) updatedTrack else it }
-                        StorageHelper.saveLastQueue(prefs, currentQueue)
+                        StorageHelper.saveLastQueue(context, prefs, currentQueue)
                         trackToEditTags = null
                         Toast.makeText(context, "Сведения о треке обновлены!", Toast.LENGTH_SHORT).show()
                     }
