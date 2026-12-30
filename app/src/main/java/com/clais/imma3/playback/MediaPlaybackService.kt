@@ -407,20 +407,20 @@ class MediaPlaybackService : MediaSessionService() {
 
     private fun toggleSavedQueueShuffle() {
         val enabled = !playbackPreferences.getBoolean("saved_shuffle_enabled", false)
-        val queue = StorageHelper.loadLastQueue(playbackPreferences)
+        val queue = StorageHelper.loadLastQueue(this@MediaPlaybackService, playbackPreferences)
         val current = StorageHelper.loadLastPlayedState(playbackPreferences)?.first
         if (enabled) {
-            if (queue.isNotEmpty()) StorageHelper.saveUnshuffledQueue(playbackPreferences, queue)
+            if (queue.isNotEmpty()) StorageHelper.saveUnshuffledQueue(this@MediaPlaybackService, playbackPreferences, queue)
             if (queue.size > 1) {
                 val shuffled = if (current != null && queue.any { it.id == current.id }) {
                     listOf(current) + queue.filter { it.id != current.id }.shuffled()
                 } else queue.shuffled()
-                StorageHelper.saveLastQueue(playbackPreferences, shuffled)
+                StorageHelper.saveLastQueue(this@MediaPlaybackService, playbackPreferences, shuffled)
             }
         } else {
-            val original = StorageHelper.loadUnshuffledQueue(playbackPreferences)
-            if (original.isNotEmpty()) StorageHelper.saveLastQueue(playbackPreferences, original)
-            StorageHelper.clearUnshuffledQueue(playbackPreferences)
+            val original = StorageHelper.loadUnshuffledQueue(this@MediaPlaybackService, playbackPreferences)
+            if (original.isNotEmpty()) StorageHelper.saveLastQueue(this@MediaPlaybackService, playbackPreferences, original)
+            StorageHelper.clearUnshuffledQueue(this@MediaPlaybackService, playbackPreferences)
         }
         playbackPreferences.edit().putBoolean("saved_shuffle_enabled", enabled).apply()
     }
@@ -446,7 +446,7 @@ class MediaPlaybackService : MediaSessionService() {
             return
         }
 
-        val queue = StorageHelper.loadLastQueue(playbackPreferences)
+        val queue = StorageHelper.loadLastQueue(this@MediaPlaybackService, playbackPreferences)
         if (queue.isEmpty()) return
         val current = StorageHelper.loadLastPlayedState(playbackPreferences)?.first
             ?: return
