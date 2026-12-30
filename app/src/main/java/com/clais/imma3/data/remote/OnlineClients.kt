@@ -13,6 +13,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,40 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
+/**
+ * Builds a filesystem-safe component without discarding non-Latin writing systems.
+ * Keep letters and digits from every Unicode script; replace path separators,
+ * control characters, and unsupported punctuation rather than stripping whole words.
+ */
+internal fun safeMediaFileComponent(value: String, maxLength: Int, fallback: String): String {
+    val cleaned = buildString(value.length) {
+        value.trim().forEach { character ->
+            when {
+                character.isLetterOrDigit() -> append(character)
+                character.isWhitespace() -> append(' ')
+                character in " _-().&'[]," -> append(character)
+                else -> append(' ')
+            }
+        }
+    }.replace(Regex("""\\s+"""), " ")
+        .trim()
+        .trim('.', ' ')
+        .take(maxLength)
+        .trim()
+        .trim('.', ' ')
+
+    return cleaned.ifBlank { fallback }
+}
+
+/** Stable short suffix prevents distinct tracks with identical visible metadata overwriting each other. */
+internal fun stableMediaFileSuffix(identity: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
+    val hex = "0123456789abcdef"
+    return digest.take(4).joinToString("") { byte ->
+        val value = byte.toInt() and 0xff
+        "${hex[value ushr 4]}${hex[value and 0x0f]}"
+    }
+}
 data class SoundCloudTrack(
     val id: Long,
     val title: String,
@@ -361,15 +396,17 @@ object SoundCloudClient {
 
             val musicRoot = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
             val baseDir = if (subFolderName != null) {
-                File(File(musicRoot, "Playlists"), subFolderName)
+                val safeFolder = safeMediaFileComponent(subFolderName, 80, "Playlist")
+                File(File(musicRoot, "Playlists"), safeFolder)
             } else {
                 File(musicRoot, "MMP_SoundCloud")
             }
             if (!baseDir.exists()) baseDir.mkdirs()
 
-            val cleanArtist = artist.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(30)
-            val cleanTitle = title.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(40)
-            val fileName = "$cleanArtist - $cleanTitle".trim().ifBlank { "sc_${System.currentTimeMillis()}" }
+            val cleanArtist = safeMediaFileComponent(artist, 30, "Unknown artist")
+            val cleanTitle = safeMediaFileComponent(title, 40, "Unknown title")
+            val identity = stableMediaFileSuffix("$artist\n$title\n${transcodingUrl.substringBefore('?')}")
+            val fileName = "$cleanArtist - $cleanTitle [$identity]"
             val outFile = File(baseDir, "$fileName.mp3")
 
             if (directUrl.contains(".m3u8")) {
@@ -411,7 +448,7 @@ object SoundCloudClient {
         } else {
             fetchFullPlaylist(playlist.id).ifEmpty { playlist.tracks }
         }
-        val cleanPlFolder = playlist.title.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().ifBlank { "Playlist_${playlist.id}" }
+        val cleanPlFolder = safeMediaFileComponent(playlist.title, 56, "Playlist") + "_${playlist.id}"
         var successCount = 0
         val total = tracksToDownload.size
 
@@ -800,9 +837,9 @@ object YouTubeMusicClient {
             )
             if (!baseDir.exists()) baseDir.mkdirs()
 
-            val cleanArtist = ytTrack.artist.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(30)
-            val cleanTitle = ytTrack.title.replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(40)
-            val fileName = "$cleanArtist - $cleanTitle".trim().ifBlank { "yt_" + ytTrack.videoId }
+            val cleanArtist = safeMediaFileComponent(ytTrack.artist, 30, "Unknown artist")
+            val cleanTitle = safeMediaFileComponent(ytTrack.title, 40, "Unknown title")
+            val fileName = "$cleanArtist - $cleanTitle [${safeMediaFileComponent(ytTrack.videoId, 16, stableMediaFileSuffix(ytTrack.videoId))}]"
             val outFile = File(baseDir, fileName + "." + stream.extension)
 
             if (!downloadCompleteAudio(stream, outFile, ytTrack.durationMs)) return@withContext null
