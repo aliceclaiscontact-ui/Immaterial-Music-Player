@@ -35,7 +35,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object CoverCache {
-    private val cache = object : LruCache<Triple<Long, Int, String?>, Bitmap>(100) {}
+    // Keep the artwork cache bounded by actual bitmap memory, not entry count.
+    // 8 MiB minimum and 32 MiB maximum avoid starving low-memory devices while
+    // preventing a handful of large covers from occupying hundreds of MiB.
+    private val maxCacheSizeKb = (Runtime.getRuntime().maxMemory() / 1024L / 8L)
+        .coerceIn(8L * 1024L, 32L * 1024L)
+        .toInt()
+    private val cache = object : LruCache<Triple<Long, Int, String?>, Bitmap>(maxCacheSizeKb) {
+        override fun sizeOf(key: Triple<Long, Int, String?>, value: Bitmap): Int =
+            (value.allocationByteCount / 1024).coerceAtLeast(1)
+    }
 
     fun get(id: Long, maxSide: Int = 256, sourceUri: String? = null): Bitmap? =
         cache.get(Triple(id, maxSide, sourceUri))
