@@ -33,7 +33,7 @@ enum class LompeedVisualStyle(
     val description: String
 ) {
     EXPRESSIVE("Expressive", "Material 3 Expressive: живые формы и расширяющаяся навигация"),
-    LIQUID_GLASS("Liquid Glass", "Полупрозрачные поверхности, световые грани и многослойное стекло"),
+    APPLE("Apple", "Интерфейс в стиле Apple Music: крупные обложки, динамический фон и лаконичное управление"),
     MINIMALISM("Minimalism", "Минимум декора, чистая типографика и спокойные поверхности"),
     IOS_15("iOS 15", "Классическая эстетика iOS 15 с группированными карточками")
 }
@@ -100,6 +100,15 @@ data class MMPThemeConfig(
         const val THEME_FORMAT = "lompeed-theme"
         const val SCHEMA_VERSION = 2
 
+        /**
+         * Backward-compatible style migration. Saved themes and exported .mmpui
+         * files created before the Apple redesign used LIQUID_GLASS as the enum key.
+         */
+        private fun parseVisualStyleName(name: String): LompeedVisualStyle? = when (name) {
+            "LIQUID_GLASS" -> LompeedVisualStyle.APPLE
+            else -> LompeedVisualStyle.entries.firstOrNull { it.name == name }
+        }
+
         fun fromJson(jsonString: String): MMPThemeConfig? {
             return try {
                 val root = JSONObject(jsonString)
@@ -157,15 +166,13 @@ data class MMPThemeConfig(
                     val typography = requiredObject(root, "typography")
 
                     val importedName = requiredString(theme, "name").takeIf { it.length <= 64 } ?: return null
-                    val style = LompeedVisualStyle.entries.firstOrNull {
-                        it.name == requiredString(theme, "style")
-                    } ?: return null
+                    val style = parseVisualStyleName(requiredString(theme, "style")) ?: return null
                     val mode = ThemeMode.entries.firstOrNull {
                         it.name == requiredString(theme, "mode")
                     } ?: return null
 
-                    val navigationStyle = requiredString(navigation, "variant")
-                    if (navigationStyle != style.name) return null
+                    val navigationStyle = parseVisualStyleName(requiredString(navigation, "variant")) ?: return null
+                    if (navigationStyle != style) return null
                     if (!navigation.has("expandSelected") || navigation.getBoolean("expandSelected") !=
                         (style == LompeedVisualStyle.EXPRESSIVE)
                     ) return null
@@ -198,7 +205,7 @@ data class MMPThemeConfig(
                 if (!requiredLegacyFields.all(root::has)) return null
                 val legacyName = requiredString(root, "themeName").takeIf { it.length <= 64 } ?: return null
                 val legacyStyleName = root.optString("visualStyle", LompeedVisualStyle.EXPRESSIVE.name)
-                val legacyStyle = LompeedVisualStyle.entries.firstOrNull { it.name == legacyStyleName } ?: return null
+                val legacyStyle = parseVisualStyleName(legacyStyleName) ?: return null
                 val legacyModeName = root.optString("themeMode", ThemeMode.DARK.name)
                 val legacyMode = ThemeMode.entries.firstOrNull { it.name == legacyModeName } ?: return null
 
