@@ -749,53 +749,6 @@ fun SettingsAndThemeEditor(
                                 }
                             }
                         }
-                        if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
-                            item {
-                                Column(
-                                    Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text("Настройки стекла", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("Параметры используются для настройки глубины, преломляющих бликов и стеклянной поверхности.", color = textColor.copy(0.60f), fontSize = 12.sp)
-                                    Text("Плотность матового слоя", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.blurIntensity,
-                                        onValueChange = { onThemeChange(themeConfig.copy(blurIntensity = it)) },
-                                        valueRange = 0f..32f
-                                    )
-                                    Text("Изгиб блика", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassBend,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassBend = it)) },
-                                        valueRange = 0f..1f
-                                    )
-                                    Text("Глубина стекла", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassDepth,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassDepth = it)) },
-                                        valueRange = 0f..1f
-                                    )
-                                    Text("Блики по краям", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.rimShine,
-                                        onValueChange = { onThemeChange(themeConfig.copy(rimShine = it)) },
-                                        valueRange = 0f..1f
-                                    )
-                                    Text("Цветовая дисперсия", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassDispersion,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassDispersion = it)) },
-                                        valueRange = 0f..0.2f
-                                    )
-                                    Text("Увеличение линзы", color = textColor, fontSize = 12.sp)
-                                    Slider(
-                                        value = themeConfig.glassZoom,
-                                        onValueChange = { onThemeChange(themeConfig.copy(glassZoom = it)) },
-                                        valueRange = 1f..1.2f
-                                    )
-                                }
-                            }
-                        }
                         item {
                             Column(
                                 Modifier.fillMaxWidth()
