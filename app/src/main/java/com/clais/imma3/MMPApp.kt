@@ -182,7 +182,7 @@ fun MMPApp(
 
     var minDurationSec by remember { mutableStateOf(StorageHelper.loadMinDurationSec(prefs)) }
     var excludedFolders by remember { mutableStateOf(StorageHelper.loadExcludedFolders(prefs)) }
-    var tagOverrides by remember { mutableStateOf(StorageHelper.loadTagOverrides(prefs)) }
+    var tagOverrides by remember { mutableStateOf(StorageHelper.loadTagOverrides(context, prefs)) }
 
     var playlists by remember { mutableStateOf(StorageHelper.loadPlaylists(prefs)) }
     val artistSecondsAllTime = listeningStats.artistSecondsAllTime
@@ -389,7 +389,7 @@ fun MMPApp(
                     lyrics = foundLyrics
                 )
                 tagOverrides = updatedMap
-                StorageHelper.saveTagOverrides(prefs, updatedMap)
+                StorageHelper.saveTagOverrides(context, prefs, updatedMap)
                 val parsed = parseLrcText(foundLyrics)
                 if (currentTrack?.id == track.id) {
                     currentTrack = applyOverridesToTrack(track, updatedMap)
@@ -2184,7 +2184,7 @@ fun MMPApp(
                         val updatedMap = tagOverrides.toMutableMap()
                         updatedMap[target.id] = TrackTagOverride(newTitle, newArtist, newAlbum, newCover, newLyrics)
                         tagOverrides = updatedMap
-                        StorageHelper.saveTagOverrides(prefs, updatedMap)
+                        StorageHelper.saveTagOverrides(context, prefs, updatedMap)
                         CoverCache.remove(target.id)
                         val updatedTrack = applyOverridesToTrack(target, updatedMap)
                         if (currentTrack?.id == target.id) {
