@@ -209,7 +209,7 @@ fun MiniPlayerBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = onPlayPause, modifier = Modifier.size(if (minimalMiniPlayer) 40.dp else 44.dp).clip(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.IOS_15) CircleShape else if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
+        IconButton(onClick = onPlayPause, modifier = Modifier.size(48.dp).clip(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.IOS_15) CircleShape else if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
             PlaybackStateIcon(isPlaying, Color.Black)
         }
     }
@@ -268,8 +268,7 @@ fun FullScreenPlayerOverlay(
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
-    // Apple uses the album-art-first Apple Music layout, not the old Liquid Glass panel.
-    val liquidGlassPlayer = false
+    // Apple shares the clean transport treatment of iOS 15, but uses album-art atmosphere.
     val ios15Player = visualStyle == LompeedVisualStyle.IOS_15 || visualStyle == LompeedVisualStyle.APPLE
     val transportShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
@@ -360,54 +359,7 @@ fun FullScreenPlayerOverlay(
             )
         }
 
-        CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {
-        if (liquidGlassPlayer) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.54f)
-                    .prismalDynamicGlassSurface(
-                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                        cornerRadius = 32.dp,
-                        surfaceColor = Color(0xB51A2B39),
-                        primaryColor = primaryColor,
-                        isLightMode = false,
-                        depth = 1.38f,
-                        bend = 0.82f,
-                        dispersion = 0.022f,
-                        rimShine = 0.94f,
-                        blurIntensity = 24f
-                    )
-            ) {
-                Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.00f to Color.White.copy(alpha = 0.14f),
-                                0.07f to Color.White.copy(alpha = 0.045f),
-                                0.34f to Color(0xFF1A2B39).copy(alpha = 0.10f),
-                                1.00f to Color(0xFF07111C).copy(alpha = 0.28f)
-                            )
-                        )
-                    )
-                )
-                Box(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.2.dp)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.08f),
-                                    Color.White.copy(alpha = 0.56f),
-                                    primaryColor.copy(alpha = 0.32f),
-                                    Color.White.copy(alpha = 0.12f)
-                                )
-                            )
-                        )
-                )
-            }
-        }
-        Column(
+        CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
@@ -418,10 +370,10 @@ fun FullScreenPlayerOverlay(
                         LompeedVisualStyle.MINIMALISM -> 22.dp
                         else -> 24.dp
                     },
-                    vertical = if (liquidGlassPlayer) 12.dp else 10.dp
+                    vertical = 10.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = if (liquidGlassPlayer) Arrangement.Top else Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -538,13 +490,7 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
-            if (liquidGlassPlayer) {
-                // Keep the artwork visually dominant: metadata begins around the
-                // lower half of the display, like the supplied iOS-style reference.
-                Spacer(Modifier.weight(1.42f))
-            }
-
-            if (!liquidGlassPlayer) {
+            {
             val targetScale = if (isPlaying) 1f else 0.94f
             val coverScale by animateFloatAsState(targetValue = targetScale, animationSpec = tween(250), label = "coverScale")
             var coverWidthPx by remember { mutableFloatStateOf(1f) }
@@ -767,10 +713,6 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
-            if (liquidGlassPlayer) {
-                Spacer(Modifier.weight(0.46f))
-            }
-
             val playCornerDp by animateDpAsState(
                 targetValue = when (visualStyle) {
                     LompeedVisualStyle.EXPRESSIVE -> if (isPlaying) 26.dp else 34.dp
@@ -875,10 +817,6 @@ fun FullScreenPlayerOverlay(
                         }
                     }
                 }
-            }
-
-            if (liquidGlassPlayer) {
-                Spacer(Modifier.weight(0.28f))
             }
 
             val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
@@ -1157,7 +1095,7 @@ fun SpeedPitchSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
                         onClick = { onSpeedPitchChange(round1((speed - 0.1f).coerceIn(0.5f, 3.0f)), pitch) },
-                        modifier = Modifier.size(38.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                     ) {
                         Icon(Icons.Filled.Remove, "-0.1", tint = primaryColor)
                     }
@@ -1523,9 +1461,11 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                     )
                 }
                 if (isSearchingOnlineLyrics) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = primaryColor)
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LyricsEllipsis(primaryColor)
                         Text("Загружаем текст...", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                     }
                 } else if (lyricsList.isEmpty()) {
@@ -1792,12 +1732,9 @@ fun CurvedSleepTimerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.prismalDynamicGlassSurface(
-            shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
-            isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
-        ) else Modifier,
+        modifier = Modifier,
         shape = cardShape,
-        containerColor = if (visualStyle == LompeedVisualStyle.APPLE) Color.Transparent else surfaceColor,
+        containerColor = surfaceColor,
         title = { Text("Таймер сна", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
