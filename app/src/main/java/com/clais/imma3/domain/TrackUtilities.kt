@@ -141,15 +141,6 @@ fun splitArtists(rawArtist: String): List<String> {
         .ifEmpty { listOf(rawArtist.trim()) }
 }
 
-fun getTopArtistsOver25(artistSeconds: Map<String, Int>): List<Pair<String, Int>> {
-    val totalSec = artistSeconds.values.sum()
-    if (totalSec <= 0) return emptyList()
-    return artistSeconds.entries
-        .map { it.key to (((it.value.toFloat() / totalSec) * 100).toInt()) }
-        .filter { it.second > 25 }
-        .sortedByDescending { it.second }
-}
-
 fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fallbackCover: String? = null): Track {
     val rawName = file.nameWithoutExtension
     val parts = rawName.split(" - ", limit = 2)
