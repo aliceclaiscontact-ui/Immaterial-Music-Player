@@ -51,6 +51,9 @@ internal fun safeMediaFileComponent(value: String, maxLength: Int, fallback: Str
             }
         }
     }.replace(Regex("""\s+"""), " ")
+        .split(' ')
+        .filterNot { it == "." || it == ".." }
+        .joinToString(" ")
         .trim()
         .trim('.', ' ')
         .take(maxLength.coerceAtLeast(1))
