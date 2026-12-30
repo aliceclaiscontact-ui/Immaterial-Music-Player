@@ -73,7 +73,7 @@ fun YouTubeMusicScreen(
 ) {
     val resultShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(20.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(26.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(26.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
     }
@@ -512,7 +512,7 @@ private fun YtMusicTrackRow(
     val isLiked = likedTracks.any { it.id == trackId || it.id == -trackId }
     Row(
         modifier = Modifier.fillMaxWidth().then(
-            if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+            if (visualStyle == LompeedVisualStyle.APPLE) {
                 Modifier.liquidGlassSurface(
                     shape = resultShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
                     isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
@@ -593,7 +593,7 @@ fun SoundCloudScreen(
 ) {
     val resultShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(20.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(26.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(26.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
     }
@@ -691,7 +691,7 @@ fun SoundCloudScreen(
                 val isLiked = likedScTracks.any { kotlin.math.abs(it.id) == kotlin.math.abs(scTrack.id) }
                 Row(
                     modifier = Modifier.fillMaxWidth().then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+                        if (visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(
                             shape = resultShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
                             isLightMode = textColor.luminance() < 0.5f, depth = 0.36f
                         ) else Modifier.clip(resultShape).background(surfaceColor)
