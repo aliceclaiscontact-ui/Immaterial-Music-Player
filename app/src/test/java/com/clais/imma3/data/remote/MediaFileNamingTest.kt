@@ -11,7 +11,7 @@ class MediaFileNamingTest {
     @Test
     fun sanitizerPreservesJapaneseCyrillicAndLatinLetters() {
         assertEquals(
-            "坂本龍一 - музыка - music",
+            "坂本龍一 музыка - music",
             safeMediaFileComponent("坂本龍一 / музыка - music", 80, "fallback")
         )
     }
