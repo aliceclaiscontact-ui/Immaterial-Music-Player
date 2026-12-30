@@ -67,7 +67,7 @@ internal fun safeMediaFileComponent(value: String, maxLength: Int, fallback: Str
 internal fun stableMediaFileSuffix(identity: String): String {
     val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
     val hex = "0123456789abcdef"
-    return digest.take(4).joinToString("") { byte ->
+    return digest.take(8).joinToString("") { byte ->
         val value = byte.toInt() and 0xff
         "${hex[value ushr 4]}${hex[value and 0x0f]}"
     }
@@ -676,10 +676,15 @@ fun loadOfflineLyrics(context: Context, artist: String, title: String): String? 
         // Read the legacy ASCII/Cyrillic-only cache key once, then migrate it to
         // the Unicode-safe, collision-resistant filename on the next successful read.
         val dir = currentFile.parentFile ?: return null
-        val legacyName = "${artist}_$title"
+        val rawLegacyName = "${artist}_$title".trim().take(60)
+        val legacyName = rawLegacyName
             .replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "")
             .trim()
             .take(60)
+        // Older filenames discarded Japanese, Chinese, accented, and many other
+        // Unicode characters. Never migrate from a lossy key: several tracks could
+        // have collapsed to the same empty or shortened filename.
+        if (legacyName.isBlank() || legacyName != rawLegacyName) return null
         val legacyFile = File(dir, "$legacyName.lrc")
         if (!legacyFile.exists() || !legacyFile.canRead()) return null
         legacyFile.readText().also { legacyText ->
