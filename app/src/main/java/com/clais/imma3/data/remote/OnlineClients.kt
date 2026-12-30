@@ -804,7 +804,7 @@ object YouTubeMusicClient {
 
             val cleanArtist = safeMediaFileComponent(ytTrack.artist, 30, "Unknown artist")
             val cleanTitle = safeMediaFileComponent(ytTrack.title, 40, "Unknown title")
-            val fileName = "$cleanArtist - $cleanTitle [${safeMediaFileComponent(ytTrack.videoId, 16, stableMediaFileSuffix(ytTrack.videoId))}]"
+            val fileName = "$cleanArtist - $cleanTitle [${stableMediaFileSuffix(ytTrack.videoId)}]"
             val outFile = File(baseDir, fileName + "." + stream.extension)
 
             if (!downloadCompleteAudio(stream, outFile, ytTrack.durationMs)) return@withContext null
