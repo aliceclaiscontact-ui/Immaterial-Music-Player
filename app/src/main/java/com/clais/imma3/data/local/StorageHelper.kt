@@ -145,7 +145,7 @@ object StorageHelper {
         return arr.toString()
     }
 
-    private fun decodeQueue(raw: String, source: String): List<Track> {
+    private fun decodeQueue(raw: String): List<Track> {
         val tracks = mutableListOf<Track>()
         val arr = JSONArray(raw)
         for (index in 0 until arr.length()) {
@@ -180,7 +180,7 @@ object StorageHelper {
     private fun loadQueueFromKey(prefs: SharedPreferences, key: String): List<Track> {
         val raw = prefs.getString(key, null) ?: return emptyList()
         return try {
-            decodeQueue(raw, key)
+            decodeQueue(raw)
         } catch (error: Throwable) {
             android.util.Log.w("MMP", "Could not decode legacy queue key=$key", error)
             emptyList()
@@ -189,14 +189,17 @@ object StorageHelper {
 
     private fun saveQueueToFile(context: Context, fileName: String, queue: List<Track>): Boolean {
         val atomicFile = android.util.AtomicFile(File(context.filesDir, fileName))
-        var output: java.io.FileOutputStream? = null
         return try {
-            output = atomicFile.startWrite()
-            output.write(encodeQueue(queue).toByteArray(Charsets.UTF_8))
-            atomicFile.finishWrite(output)
-            true
+            val output = atomicFile.startWrite()
+            try {
+                output.write(encodeQueue(queue).toByteArray(Charsets.UTF_8))
+                atomicFile.finishWrite(output)
+                true
+            } catch (error: Throwable) {
+                atomicFile.failWrite(output)
+                throw error
+            }
         } catch (error: Throwable) {
-            output?.let { runCatching { atomicFile.failWrite(it) } }
             android.util.Log.w("MMP", "Could not persist queue file=$fileName", error)
             false
         }
@@ -207,7 +210,7 @@ object StorageHelper {
         if (!atomicFile.baseFile.exists()) return null
         return try {
             val raw = atomicFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
-            decodeQueue(raw, fileName)
+            decodeQueue(raw)
         } catch (error: Throwable) {
             android.util.Log.w("MMP", "Could not decode queue file=$fileName; trying legacy preferences", error)
             null
