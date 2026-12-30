@@ -1,5 +1,7 @@
 package com.clais.imma3.data.remote
 
+import com.clais.imma3.domain.safeMediaFileComponent
+import com.clais.imma3.domain.stableMediaFileSuffix
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
