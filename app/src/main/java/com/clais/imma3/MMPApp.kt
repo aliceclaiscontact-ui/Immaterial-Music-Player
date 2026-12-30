@@ -1292,22 +1292,41 @@ fun MMPApp(
         }
     }
 
-    LaunchedEffect(isPlaying, currentTrack, loopPointAMs, loopPointBMs) {
-        var tickCounter = 0
+    LaunchedEffect(isPlaying, currentTrack?.id, loopPointAMs, loopPointBMs) {
+        var lastUiPositionUpdateAtMs = SystemClock.elapsedRealtime()
+        var lastStatsSecondAtMs = lastUiPositionUpdateAtMs
+
         while (isPlaying && currentTrack != null) {
             delay(200L)
             if (isMediaPlayerPrepared && (try { exoPlayer.isPlaying } catch (_: Throwable) { false })) {
                 val trk = currentTrack ?: break
-                currentPositionMs = try { exoPlayer.currentPosition.coerceAtLeast(0L) } catch (_: Throwable) { currentPositionMs }
-                PlayerBridge.currentPositionMs = currentPositionMs
-                syncWidgetLyrics(trk, currentMetadata, currentPositionMs)
+                var playbackPositionMs = try {
+                    exoPlayer.currentPosition.coerceAtLeast(0L)
+                } catch (_: Throwable) {
+                    currentPositionMs
+                }
+                val elapsedRealtimeMs = SystemClock.elapsedRealtime()
+
+                // Keep internal playback logic and widgets fresh, but don't make
+                // the entire Compose screen recompose for every 200 ms position tick.
+                PlayerBridge.currentPositionMs = playbackPositionMs
+                if (elapsedRealtimeMs - lastUiPositionUpdateAtMs >= 400L ||
+                    kotlin.math.abs(playbackPositionMs - currentPositionMs) >= 1_000L
+                ) {
+                    currentPositionMs = playbackPositionMs
+                    lastUiPositionUpdateAtMs = elapsedRealtimeMs
+                }
+                syncWidgetLyrics(trk, currentMetadata, playbackPositionMs)
 
                 val ptA = loopPointAMs
                 val ptB = loopPointBMs
                 if (ptA != null && ptB != null && ptB > ptA + 400L) {
-                    if (currentPositionMs >= ptB) {
+                    if (playbackPositionMs >= ptB) {
                         exoPlayer.seekTo(ptA)
+                        playbackPositionMs = ptA
                         currentPositionMs = ptA
+                        PlayerBridge.currentPositionMs = ptA
+                        lastUiPositionUpdateAtMs = elapsedRealtimeMs
                     }
                 }
 
@@ -1317,8 +1336,8 @@ fun MMPApp(
                     val dur = if (playerDur > 1000L) playerDur else trk.durationMs.coerceAtLeast(1L)
                     if (cfSec > 0 && dur > cfSec * 2000L) {
                         val cfMs = cfSec * 1000f
-                        val pos = currentPositionMs.toFloat()
-                        val rem = (dur - currentPositionMs).toFloat()
+                        val pos = playbackPositionMs.toFloat()
+                        val rem = (dur - playbackPositionMs).toFloat()
                         val targetVol = when {
                             pos < cfMs -> (pos / cfMs).coerceIn(0.15f, 1f)
                             rem < cfMs -> (rem / cfMs).coerceIn(0.05f, 1f)
@@ -1331,7 +1350,9 @@ fun MMPApp(
                             when (repeatMode) {
                                 RepeatMode.ONE -> {
                                     exoPlayer.seekTo(0L)
+                                    playbackPositionMs = 0L
                                     currentPositionMs = 0L
+                                    PlayerBridge.currentPositionMs = 0L
                                     crossfadeTriggeredForTrackId = null
                                 }
                                 RepeatMode.ALL -> {
@@ -1348,15 +1369,19 @@ fun MMPApp(
                     } else if (kotlin.math.abs(exoPlayer.volume - playerVolume) > 0.001f) {
                         exoPlayer.volume = playerVolume
                     }
-                } catch (error: Throwable) { android.util.Log.w("MMP", "Could not update playback volume during crossfade", error); Unit }
+                } catch (error: Throwable) {
+                    android.util.Log.w("MMP", "Could not update playback volume during crossfade", error)
+                }
 
-                tickCounter += 1
-                if (tickCounter >= 10) {
-                    tickCounter = 0
+                // Count elapsed wall-clock seconds rather than every N UI ticks.
+                // The previous 10 x 200 ms counter only recorded half the actual time.
+                val statsNowMs = SystemClock.elapsedRealtime()
+                while (currentTrack?.id == trk.id && statsNowMs - lastStatsSecondAtMs >= 1_000L) {
+                    lastStatsSecondAtMs += 1_000L
                     currentTrackPlayedSeconds += 1
                     val shouldRecordPlay = currentTrackPlayedSeconds >= 20 && !currentTrackRecorded20Sec
                     if (shouldRecordPlay) currentTrackRecorded20Sec = true
-                    listeningStatsViewModel.recordListenedSecond(trk, currentPositionMs, shouldRecordPlay)
+                    listeningStatsViewModel.recordListenedSecond(trk, playbackPositionMs, shouldRecordPlay)
                 }
             }
         }
