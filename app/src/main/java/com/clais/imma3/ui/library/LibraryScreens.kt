@@ -527,8 +527,8 @@ fun AppleMusicArtistScreen(
             item {
                 Column(modifier = Modifier.fillMaxWidth().background(bgColor).padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack, modifier = Modifier.size(42.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(CircleShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.72f) else Modifier.clip(CircleShape).background(surfaceColor))) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp)) }
-                        Spacer(modifier = Modifier.size(42.dp))
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp).then(if (isLiquidGlass) Modifier.liquidGlassSurface(CircleShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.72f) else Modifier.clip(CircleShape).background(surfaceColor))) { Icon(Icons.Filled.ArrowBackIosNew, "Назад", tint = textColor, modifier = Modifier.size(20.dp)) }
+                        Spacer(modifier = Modifier.size(48.dp))
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Box(Modifier.fillMaxWidth().height(264.dp), contentAlignment = Alignment.Center) {
