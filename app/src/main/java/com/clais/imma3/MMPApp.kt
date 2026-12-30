@@ -1568,7 +1568,7 @@ fun MMPApp(
             large = RoundedCornerShape(28.dp),
             extraLarge = RoundedCornerShape(36.dp)
         )
-        LompeedVisualStyle.LIQUID_GLASS -> Shapes(
+        LompeedVisualStyle.APPLE -> Shapes(
             extraSmall = RoundedCornerShape(12.dp),
             small = RoundedCornerShape(18.dp),
             medium = RoundedCornerShape(24.dp),
@@ -2057,10 +2057,10 @@ fun MMPApp(
                         expressiveShape = expressiveShape,
                         primaryColor = primaryColor,
                         secondaryColor = secondaryColor,
-                        bgColor = if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color(0xFF111827) else bgColor,
-                        textColor = if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color.White else textColor,
+                        bgColor = if (themeConfig.visualStyle == LompeedVisualStyle.APPLE || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color(0xFF111827) else bgColor,
+                        textColor = if (themeConfig.visualStyle == LompeedVisualStyle.APPLE || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color.White else textColor,
                         surfaceColor = when (themeConfig.visualStyle) {
-                            LompeedVisualStyle.LIQUID_GLASS -> Color(0x80324456)
+                            LompeedVisualStyle.APPLE -> Color(0x80324456)
                             LompeedVisualStyle.IOS_15 -> Color(0xCC20243A)
                             else -> surfaceColor
                         },
@@ -2350,7 +2350,7 @@ fun MMPApp(
                             Text(
                                 when (imported.visualStyle) {
                                     LompeedVisualStyle.EXPRESSIVE -> "Material 3 Expressive с расширяющейся навигацией"
-                                    LompeedVisualStyle.LIQUID_GLASS -> "Полупрозрачные поверхности и световые акценты"
+                                    LompeedVisualStyle.APPLE -> "Полупрозрачные поверхности и световые акценты"
                                     LompeedVisualStyle.MINIMALISM -> "Минималистичный интерфейс"
                                     LompeedVisualStyle.IOS_15 -> "Классический стиль iOS 15"
                                 },
