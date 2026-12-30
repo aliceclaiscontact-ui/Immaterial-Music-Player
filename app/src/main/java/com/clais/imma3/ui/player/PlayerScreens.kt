@@ -1498,16 +1498,10 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 idx == activeLyricIndex - 1 -> 0.6f
                                 else -> (0.45f - distance * 0.08f).coerceIn(0.2f, 0.45f)
                             }
-                            val animatedAlpha by animateFloatAsState(
-                                targetValue = rawAlpha,
-                                animationSpec = tween(600, easing = FastOutSlowInEasing),
-                                label = "lyrics-line-alpha"
-                            )
-                            val animatedScale by animateFloatAsState(
-                                targetValue = if (isCurrent || !hasSynchronizedLyrics) 1f else 0.94f,
-                                animationSpec = tween(600, easing = FastOutSlowInEasing),
-                                label = "lyrics-line-scale"
-                            )
+                            // Avoid one independent animator per visible lyric row.
+                            // The active line still receives its own focused transition below.
+                            val animatedAlpha = rawAlpha
+                            val animatedScale = if (isCurrent || !hasSynchronizedLyrics) 1f else 0.97f
 
                             Box(
                                 modifier = Modifier
@@ -1557,10 +1551,12 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                         transitionSpec = { tween(600, easing = FastOutSlowInEasing) },
                                         label = "lyrics-motion-blur-radius"
                                     ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 7.0f else 0f }
-                                    val restingBlur by animateFloatAsState(
-                                        targetValue = if (hasSynchronizedLyrics && !isCurrent && blurLyricsEnabled) (1.6f + distance.coerceAtMost(4) * 0.35f) else 0f,
-                                        animationSpec = tween(600, easing = FastOutSlowInEasing), label = "lyrics-resting-blur"
-                                    )
+                                    // Keep only a light static falloff on distant lines.
+                                    // Avoid animating a blur layer for every row at each lyric change.
+                                    val restingBlur =
+                                        if (hasSynchronizedLyrics && !isCurrent && blurLyricsEnabled) {
+                                            (0.35f + distance.coerceAtMost(4) * 0.18f).coerceAtMost(1.1f)
+                                        } else 0f
                                     val totalBlur = motionBlur + restingBlur
 
                                     Column(
@@ -1592,11 +1588,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                                     fillProgress
                                                 )
                                             }
-                                            animateColorAsState(
-                                                targetValue = targetColor,
-                                                animationSpec = tween(80, easing = LinearOutSlowInEasing),
-                                                label = "lyric-word-fill-$idx-$wordIndex"
-                                            ).value
+                                            targetColor
                                         }
                                         val wordAnnotated = buildAnnotatedString {
                                             line.words.forEachIndexed { wordIndex, word ->
