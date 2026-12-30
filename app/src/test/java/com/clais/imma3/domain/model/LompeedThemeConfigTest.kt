@@ -15,7 +15,7 @@ class LompeedThemeConfigTest {
     @Test
     fun everyVisualStyleIsAvailable() {
         assertEquals(
-            listOf("EXPRESSIVE", "LIQUID_GLASS", "MINIMALISM", "IOS_15"),
+            listOf("EXPRESSIVE", "APPLE", "MINIMALISM", "IOS_15"),
             LompeedVisualStyle.entries.map { it.name }
         )
     }
@@ -49,6 +49,20 @@ class LompeedThemeConfigTest {
         assertEquals(original.glassDepth, restored.glassDepth)
         assertEquals(original.motionDurationMs, restored.motionDurationMs)
         assertEquals(original.typographyScale, restored.typographyScale)
+    }
+
+    @Test
+    fun liquidGlassSavedThemesMigrateToApple() {
+        val oldVersionedTheme = MMPThemeConfig(
+            themeName = "Old Glass",
+            visualStyle = LompeedVisualStyle.APPLE
+        ).toJson()
+            .replace("\"APPLE\"", "\"LIQUID_GLASS\"")
+
+        val restored = MMPThemeConfig.fromJson(oldVersionedTheme)
+        assertNotNull(restored)
+        assertEquals(LompeedVisualStyle.APPLE, restored!!.visualStyle)
+        assertEquals("Old Glass", restored.themeName)
     }
 
     @Test
