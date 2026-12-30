@@ -274,15 +274,7 @@ fun Modifier.prismalDynamicGlassSurface(
         )
 }
 
-object Material3ExpressivePalette {
-    const val Accent: Long = 0xFF6750A4L
-    const val Secondary: Long = 0xFF625B71L
-    const val Background: Long = 0xFF141218L
-    const val Surface: Long = 0xFF211F26L
-    const val LightBackground: Long = 0xFFF7F4FAL
-    const val LightSurface: Long = 0xFFF0ECF4L
-    const val DarkText: Long = 0xFFE6E1E9L
-}
+
 
 object MMPShapeRadii {
     val small = 12.dp
