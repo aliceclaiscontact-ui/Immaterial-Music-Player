@@ -141,11 +141,15 @@ fun splitArtists(rawArtist: String): List<String> {
         .ifEmpty { listOf(rawArtist.trim()) }
 }
 
+internal fun stripGeneratedDownloadFileSuffix(value: String): String =
+    value.replace(Regex("""\\s+\\[[A-Za-z0-9_-]{8,16}]$"""), "").trim()
+
 fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fallbackCover: String? = null): Track {
     val rawName = file.nameWithoutExtension
     val parts = rawName.split(" - ", limit = 2)
     val artist = if (parts.size == 2) parts[0].trim() else "SoundCloud"
     val title = if (parts.size == 2) parts[1].trim() else rawName
+    val displayTitle = stripGeneratedDownloadFileSuffix(title).ifBlank { title }
     var durationMs = 0L
     val retriever = MediaMetadataRetriever()
     try {
@@ -161,7 +165,7 @@ fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fal
     return Track(
         id = stableId,
         uri = Uri.fromFile(file),
-        title = title.ifBlank { rawName },
+        title = displayTitle.ifBlank { rawName },
         artist = artist.ifBlank { "SoundCloud" },
         album = parent?.name ?: fallbackAlbum,
         durationMs = durationMs.coerceAtLeast(5000L),
