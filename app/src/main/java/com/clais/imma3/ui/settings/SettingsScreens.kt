@@ -285,9 +285,7 @@ fun SettingsAndThemeEditor(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
-                                    if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
-                                        Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
-                                    } else {
+             else {
                                         Modifier.clip(cardShape).background(surfaceColor)
                                             .border(if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) primaryColor else textColor.copy(0.12f), cardShape)
                                     }
@@ -622,7 +620,7 @@ fun SettingsAndThemeEditor(
                                             listOf(Color(0xFF241B35), Color(0xFF514078), Color(0xFF8B79C7))
                                         )
                                         LompeedVisualStyle.APPLE -> Brush.linearGradient(
-                                            listOf(Color(0xFF14253C), Color(0xFF527B9D), Color(0xFFB4D7E9))
+                                            listOf(Color(0xFF160E09), Color(0xFF632B15), Color(0xFFC97836))
                                         )
                                         LompeedVisualStyle.MINIMALISM -> Brush.linearGradient(
                                             listOf(Color(0xFF171717), Color(0xFF303030))
@@ -633,7 +631,7 @@ fun SettingsAndThemeEditor(
                                     }
                                     val previewAccent = when (style) {
                                         LompeedVisualStyle.EXPRESSIVE -> Color(0xFFC8B7FF)
-                                        LompeedVisualStyle.APPLE -> Color(0xFFDDF5FF)
+                                        LompeedVisualStyle.APPLE -> Color(0xFFFFE5CE)
                                         LompeedVisualStyle.MINIMALISM -> Color(0xFFE8E8E8)
                                         LompeedVisualStyle.IOS_15 -> Color(0xFF6EA8FF)
                                     }
@@ -711,16 +709,7 @@ fun SettingsAndThemeEditor(
                                                     }
                                                 }
                                             }
-                                            if (style == LompeedVisualStyle.APPLE) {
-                                                Box(
-                                                    Modifier.fillMaxSize()
-                                                        .background(
-                                                            Brush.linearGradient(
-                                                                listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.White.copy(alpha = 0.08f))
-                                                            )
-                                                        )
-                                                )
-                                            }
+
                                         }
                                         Column(
                                             Modifier.weight(1f),
