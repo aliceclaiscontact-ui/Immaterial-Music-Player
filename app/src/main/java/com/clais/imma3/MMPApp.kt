@@ -1593,11 +1593,11 @@ fun MMPApp(
             extraLarge = RoundedCornerShape(36.dp)
         )
         LompeedVisualStyle.APPLE -> Shapes(
-            extraSmall = RoundedCornerShape(12.dp),
-            small = RoundedCornerShape(18.dp),
-            medium = RoundedCornerShape(24.dp),
-            large = RoundedCornerShape(30.dp),
-            extraLarge = RoundedCornerShape(38.dp)
+            extraSmall = RoundedCornerShape(6.dp),
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(18.dp),
+            large = RoundedCornerShape(24.dp),
+            extraLarge = RoundedCornerShape(28.dp)
         )
         LompeedVisualStyle.MINIMALISM -> Shapes(
             extraSmall = RoundedCornerShape(4.dp),
@@ -2081,10 +2081,14 @@ fun MMPApp(
                         expressiveShape = expressiveShape,
                         primaryColor = primaryColor,
                         secondaryColor = secondaryColor,
-                        bgColor = if (themeConfig.visualStyle == LompeedVisualStyle.APPLE || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color(0xFF111827) else bgColor,
+                        bgColor = when (themeConfig.visualStyle) {
+                        LompeedVisualStyle.APPLE -> Color(0xFF100C0A)
+                        LompeedVisualStyle.IOS_15 -> Color(0xFF111827)
+                        else -> bgColor
+                    },
                         textColor = if (themeConfig.visualStyle == LompeedVisualStyle.APPLE || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color.White else textColor,
                         surfaceColor = when (themeConfig.visualStyle) {
-                            LompeedVisualStyle.APPLE -> Color(0x80324456)
+                            LompeedVisualStyle.APPLE -> Color(0xAA2B201B)
                             LompeedVisualStyle.IOS_15 -> Color(0xCC20243A)
                             else -> surfaceColor
                         },
@@ -2374,7 +2378,7 @@ fun MMPApp(
                             Text(
                                 when (imported.visualStyle) {
                                     LompeedVisualStyle.EXPRESSIVE -> "Material 3 Expressive с расширяющейся навигацией"
-                                    LompeedVisualStyle.APPLE -> "Полупрозрачные поверхности и световые акценты"
+                                    LompeedVisualStyle.APPLE -> "Apple Music: крупные обложки, тёплый динамический фон и лаконичное управление"
                                     LompeedVisualStyle.MINIMALISM -> "Минималистичный интерфейс"
                                     LompeedVisualStyle.IOS_15 -> "Классический стиль iOS 15"
                                 },
