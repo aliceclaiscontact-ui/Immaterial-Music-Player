@@ -116,6 +116,67 @@ internal fun ArtworkAtmosphere(
 }
 
 @Composable
+private fun AppleAlbumTrackRow(
+    trackNumber: Int,
+    track: Track,
+    currentTrack: Track?,
+    isPlaying: Boolean,
+    textColor: Color,
+    primaryColor: Color,
+    onAddToPlaylist: () -> Unit,
+    onClick: () -> Unit
+) {
+    val isCurrent = currentTrack?.id == track.id
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.width(30.dp), contentAlignment = Alignment.CenterStart) {
+                if (isCurrent && isPlaying) {
+                    Icon(Icons.Filled.Equalizer, contentDescription = "Сейчас играет", tint = primaryColor, modifier = Modifier.size(19.dp))
+                } else {
+                    Text(
+                        trackNumber.toString(),
+                        color = if (isCurrent) primaryColor else textColor.copy(alpha = 0.58f),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    track.title,
+                    color = if (isCurrent) primaryColor else textColor,
+                    fontSize = 15.sp,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "${track.artist} · ${formatMillis(track.durationMs)}",
+                    color = textColor.copy(alpha = 0.60f),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.MoreVert, contentDescription = "Действия с треком", tint = textColor.copy(alpha = 0.68f), modifier = Modifier.size(21.dp))
+            }
+        }
+        Divider(
+            modifier = Modifier.padding(start = 46.dp, end = 18.dp),
+            color = textColor.copy(alpha = 0.12f),
+            thickness = 0.8.dp
+        )
+    }
+}
+
+@Composable
 fun CleanHeaderLayout(
     title: String,
     subtitle: String,
@@ -327,6 +388,15 @@ fun CleanHeaderLayout(
                     Text(title, color = textColor, fontSize = if (visualStyle == LompeedVisualStyle.IOS_15) 34.sp else 28.sp, fontWeight = if (visualStyle == LompeedVisualStyle.MINIMALISM) FontWeight.SemiBold else FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(subtitle, color = textColor.copy(0.65f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    if (visualStyle == LompeedVisualStyle.APPLE && !isArtistPage) {
+                        val albumDurationMs = tracks.sumOf { it.durationMs.coerceAtLeast(0L) }
+                        Text(
+                            "${tracks.size} треков · ${formatMillis(albumDurationMs)}",
+                            color = textColor.copy(alpha = 0.52f),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f).height(54.dp).clip(actionShape).background(shuffleContainer).clickable {
@@ -382,14 +452,27 @@ fun CleanHeaderLayout(
         if (tracks.isEmpty()) {
             item { Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("В этом списке пока нет треков.", color = textColor.copy(0.6f)) } }
         } else {
-            items(tracks, key = { trackStableKey(it) }) { track ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    TrackListItem(
-                        track, RoundedCornerShape(20.dp), expressiveShape, primaryColor, textColor,
-                        surfaceColor, null, true, false, false, onToggleTrackInPlaylist != null,
-                        { (onToggleTrackInPlaylist ?: onAddTrackToPlaylistClick)(track) }, {},
-                        visualStyle = visualStyle
-                    ) { onPlayContext(tracks, track) }
+            itemsIndexed(tracks, key = { _, track -> trackStableKey(track) }) { index, track ->
+                if (visualStyle == LompeedVisualStyle.APPLE && !isArtistPage) {
+                    AppleAlbumTrackRow(
+                        trackNumber = index + 1,
+                        track = track,
+                        currentTrack = currentTrack,
+                        isPlaying = isPlaying,
+                        textColor = textColor,
+                        primaryColor = primaryColor,
+                        onAddToPlaylist = { onAddTrackToPlaylistClick(track) },
+                        onClick = { onPlayContext(tracks, track) }
+                    )
+                } else {
+                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        TrackListItem(
+                            track, RoundedCornerShape(20.dp), expressiveShape, primaryColor, textColor,
+                            surfaceColor, null, true, false, false, onToggleTrackInPlaylist != null,
+                            { (onToggleTrackInPlaylist ?: onAddTrackToPlaylistClick)(track) }, {},
+                            visualStyle = visualStyle
+                        ) { onPlayContext(tracks, track) }
+                    }
                 }
             }
         }
