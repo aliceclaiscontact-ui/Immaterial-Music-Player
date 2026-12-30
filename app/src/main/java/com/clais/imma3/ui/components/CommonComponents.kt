@@ -361,7 +361,7 @@ fun ExpressiveFilterPill(
         label = "expressive-filter-pill-scale"
     )
     val pillShape = RoundedCornerShape(50)
-    val glass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val glass = visualStyle == LompeedVisualStyle.APPLE
     Box(
         modifier = Modifier
             .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
@@ -434,7 +434,7 @@ fun TrackListItem(
         visualStyle == LompeedVisualStyle.EXPRESSIVE -> Brush.verticalGradient(
             listOf(surfaceColor.copy(alpha = 0.98f), surfaceColor.copy(alpha = 0.82f))
         )
-        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+        visualStyle == LompeedVisualStyle.APPLE -> Brush.linearGradient(
             listOf(Color.White.copy(alpha = 0.15f), surfaceColor.copy(alpha = 0.86f), primaryColor.copy(alpha = 0.055f))
         )
         visualStyle == LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(
@@ -445,7 +445,7 @@ fun TrackListItem(
     val rowBorder = when {
         isSelected -> primaryColor.copy(alpha = 0.95f)
         visualStyle == LompeedVisualStyle.EXPRESSIVE -> textColor.copy(alpha = 0.055f)
-        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Color.White.copy(alpha = 0.22f)
+        visualStyle == LompeedVisualStyle.APPLE -> Color.White.copy(alpha = 0.22f)
         visualStyle == LompeedVisualStyle.IOS_15 -> textColor.copy(alpha = 0.12f)
         else -> Color.Transparent
     }
@@ -455,7 +455,7 @@ fun TrackListItem(
             .graphicsLayer { scaleX = selectedScale; scaleY = selectedScale }
             .clip(cardShape)
             .then(
-                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS && !isSelected) {
+                if (visualStyle == LompeedVisualStyle.APPLE && !isSelected) {
                     Modifier.liquidGlassSurface(
                         shape = cardShape,
                         surfaceColor = surfaceColor,
@@ -467,7 +467,7 @@ fun TrackListItem(
                     Modifier.background(rowBrush)
                         .then(
                             if (isSelected || visualStyle == LompeedVisualStyle.EXPRESSIVE ||
-                                visualStyle == LompeedVisualStyle.LIQUID_GLASS ||
+                                visualStyle == LompeedVisualStyle.APPLE ||
                                 visualStyle == LompeedVisualStyle.IOS_15
                             ) Modifier.border(if (isSelected) 1.5.dp else 1.dp, rowBorder, cardShape)
                             else Modifier
@@ -692,12 +692,12 @@ fun CreatePlaylistDetailsDialog(cardShape: Shape, expressiveShape: Shape, primar
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+        modifier = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(
             shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
             isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
         ) else Modifier,
         shape = cardShape,
-        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.APPLE) Color.Transparent else surfaceColor,
         title = { Text("Новый плейлист", color = textColor, fontWeight = FontWeight.Black) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
