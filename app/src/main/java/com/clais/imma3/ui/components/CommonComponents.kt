@@ -98,56 +98,6 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalAnimationApi::class)
-@Composable
-fun MotionText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    fontSize: TextUnit = TextUnit.Unspecified,
-    fontWeight: FontWeight? = null,
-    maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip
-) {
-    AnimatedContent(
-        targetState = text,
-        transitionSpec = {
-            (fadeIn(animationSpec = tween(260, easing = FastOutSlowInEasing)) +
-                slideInHorizontally(
-                    animationSpec = tween(300, easing = FastOutSlowInEasing)
-                ) { width -> width / 10 }
-            ).togetherWith(
-                fadeOut(animationSpec = tween(150, easing = LinearOutSlowInEasing)) +
-                    slideOutHorizontally(
-                        animationSpec = tween(210, easing = FastOutSlowInEasing)
-                    ) { width -> -width / 10 }
-            )
-        },
-        contentAlignment = Alignment.CenterStart,
-        label = "motion-blur-text"
-    ) { displayedText ->
-        val blurRadius by transition.animateFloat(
-            transitionSpec = { tween(300, easing = FastOutSlowInEasing) },
-            label = "motion-blur-radius"
-        ) { state ->
-            if (state == EnterExitState.Visible) 0f else 2.4f
-        }
-
-        Text(
-            text = displayedText,
-            modifier = modifier.blur(
-                radius = blurRadius.dp,
-                edgeTreatment = BlurredEdgeTreatment.Unbounded
-            ),
-            color = color,
-            fontSize = fontSize,
-            fontWeight = fontWeight,
-            maxLines = maxLines,
-            overflow = overflow
-        )
-    }
-}
-
 @Composable
 fun YouTubeMusicLogoBadge(sizeDp: Int = 44) {
     Canvas(modifier = Modifier.size(sizeDp.dp)) {
@@ -661,23 +611,6 @@ fun PlaylistTrackPickerSheet(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun CreateMenuSheet(cardShape: Shape, expressiveShape: Shape, primaryColor: Color, textColor: Color, surfaceColor: Color, onDismiss: () -> Unit, onSelectPlaylist: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(0.55f)).clickable { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding().clip(cardShape).background(surfaceColor).border(1.dp, textColor.copy(0.12f), cardShape).clickable(onClick = {}).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(modifier = Modifier.width(44.dp).height(4.dp).clip(CircleShape).background(textColor.copy(0.3f)))
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Что создаём?", color = textColor, fontWeight = FontWeight.Black, fontSize = 19.sp)
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(modifier = Modifier.fillMaxWidth().clip(cardShape).background(primaryColor.copy(0.18f)).border(1.dp, primaryColor, cardShape).clickable { onSelectPlaylist() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(46.dp).clip(expressiveShape).background(primaryColor), contentAlignment = Alignment.Center) { Icon(Icons.Filled.LibraryAdd, null, tint = Color.Black) }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column { Text("Плейлист", color = textColor, fontWeight = FontWeight.Medium, fontSize = 16.sp); Text("Выбрать свою обложку, имя и описание", color = textColor.copy(0.65f), fontSize = 12.sp) }
             }
         }
     }
