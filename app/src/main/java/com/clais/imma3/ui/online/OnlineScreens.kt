@@ -127,7 +127,7 @@ fun YouTubeMusicScreen(
                         onQueryChange(previousQuery)
                         if (previousQuery.isNotBlank()) onSearchCommit(previousQuery)
                     }
-                }, modifier = Modifier.size(38.dp)) {
+                }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Filled.ArrowBack, "Назад", tint = textColor)
                 }
             } else {
@@ -555,13 +555,13 @@ private fun YtMusicTrackRow(
             }
         }
         if (track.durationMs > 0L) Text(formatDuration(track.durationMs), color = textColor.copy(0.48f), fontSize = 10.sp)
-        IconButton(onClick = { onLike(track) }, modifier = Modifier.size(34.dp)) {
+        IconButton(onClick = { onLike(track) }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.Favorite, null, tint = if (isLiked) primaryColor else textColor.copy(0.45f), modifier = Modifier.size(18.dp))
         }
-        IconButton(onClick = { onAdd(track) }, modifier = Modifier.size(34.dp)) {
+        IconButton(onClick = { onAdd(track) }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.Add, null, tint = textColor.copy(0.7f), modifier = Modifier.size(19.dp))
         }
-        IconButton(onClick = { onDownload(track) }, modifier = Modifier.size(34.dp)) {
+        IconButton(onClick = { onDownload(track) }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.Download, null, tint = textColor.copy(0.7f), modifier = Modifier.size(18.dp))
         }
     }
@@ -708,10 +708,10 @@ fun SoundCloudScreen(
                         Text(scTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${scTrack.artist} • ${formatDuration(scTrack.durationMs)}", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                     }
-                    IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(48.dp)) {
                         Icon(if (isLiked) Icons.Filled.Favorite else Icons.Filled.Favorite, null, tint = if (isLiked) primaryColor else textColor.copy(0.6f), modifier = Modifier.size(20.dp))
                     }
-                    IconButton(onClick = { onAddScToPlaylist(scTrack) }, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { onAddScToPlaylist(scTrack) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Filled.Add, null, tint = primaryColor, modifier = Modifier.size(20.dp))
                     }
                 }
@@ -857,7 +857,7 @@ fun SoundCloudScreen(
                                     Text(pl.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${pl.author} • ${pl.trackCount} треков", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                                 }
-                                IconButton(onClick = { onDownloadScPlaylist(pl) }, modifier = Modifier.size(38.dp)) {
+                                IconButton(onClick = { onDownloadScPlaylist(pl) }, modifier = Modifier.size(48.dp)) {
                                     Icon(Icons.Filled.Download, "Скачать плейлист", tint = primaryColor, modifier = Modifier.size(24.dp))
                                 }
                                 Icon(Icons.Filled.ChevronRight, null, tint = primaryColor)
@@ -892,13 +892,13 @@ fun SoundCloudScreen(
                                     Text(scTrack.title, color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${scTrack.artist} • ${formatDuration(scTrack.durationMs)}", color = textColor.copy(0.6f), fontSize = 12.sp, maxLines = 1)
                                 }
-                                IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(36.dp)) {
+                                IconButton(onClick = { onToggleLikeScTrack(scTrack) }, modifier = Modifier.size(48.dp)) {
                                     Icon(if (isLiked) Icons.Filled.Favorite else Icons.Filled.Favorite, null, tint = if (isLiked) primaryColor else textColor.copy(0.6f), modifier = Modifier.size(20.dp))
                                 }
-                                IconButton(onClick = { onDownloadScTrack(scTrack) }, modifier = Modifier.size(36.dp)) {
+                                IconButton(onClick = { onDownloadScTrack(scTrack) }, modifier = Modifier.size(48.dp)) {
                                     Icon(Icons.Filled.Download, null, tint = primaryColor, modifier = Modifier.size(20.dp))
                                 }
-                                IconButton(onClick = { onAddScToPlaylist(scTrack) }, modifier = Modifier.size(36.dp)) {
+                                IconButton(onClick = { onAddScToPlaylist(scTrack) }, modifier = Modifier.size(48.dp)) {
                                     Icon(Icons.Filled.Add, null, tint = textColor.copy(0.75f), modifier = Modifier.size(20.dp))
                                 }
                             }
