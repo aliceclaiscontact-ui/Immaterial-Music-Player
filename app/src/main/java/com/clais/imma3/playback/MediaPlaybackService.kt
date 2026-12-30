@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaMetadata
@@ -81,9 +84,71 @@ class MediaPlaybackService : MediaSessionService() {
     private lateinit var mediaSession: MediaSession
     private lateinit var mediaCache: SimpleCache
     private var bufferingStartedAtMs: Long = 0L
+    private lateinit var playbackPreferences: SharedPreferences
+    private var sessionEqualizer: Equalizer? = null
+    private var sessionBassBoost: BassBoost? = null
+    private var audioEffectsSessionId: Int = -1
+
+    private val playbackPreferencesListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != null && (key.startsWith("eq_") || key == "bass_boost_level")) {
+                applyAudioEffects()
+            }
+        }
+
+    private fun applyAudioEffects(sessionId: Int = if (::player.isInitialized) player.audioSessionId else 0) {
+        if (sessionId <= 0 || !::playbackPreferences.isInitialized) return
+        try {
+            if (audioEffectsSessionId != sessionId || sessionEqualizer == null || sessionBassBoost == null) {
+                runCatching { sessionEqualizer?.release() }
+                runCatching { sessionBassBoost?.release() }
+                sessionEqualizer = Equalizer(0, sessionId)
+                sessionBassBoost = BassBoost(0, sessionId)
+                audioEffectsSessionId = sessionId
+            }
+
+            val enabled = playbackPreferences.getBoolean("eq_enabled", false)
+            val equalizer = sessionEqualizer
+            val bassBoost = sessionBassBoost
+            equalizer?.enabled = enabled
+            bassBoost?.enabled = enabled
+
+            if (enabled && equalizer != null) {
+                val range = equalizer.bandLevelRange
+                val minLevel = range[0].toInt()
+                val maxLevel = range[1].toInt()
+                val savedBands = listOf(
+                    playbackPreferences.getFloat("eq_b0", 0f),
+                    playbackPreferences.getFloat("eq_b1", 0f),
+                    playbackPreferences.getFloat("eq_b2", 0f),
+                    playbackPreferences.getFloat("eq_b3", 0f),
+                    playbackPreferences.getFloat("eq_b4", 0f)
+                )
+                val bandCount = minOf(equalizer.numberOfBands.toInt(), savedBands.size)
+                for (band in 0 until bandCount) {
+                    val milliBel = (savedBands[band] * 100f)
+                        .toInt()
+                        .coerceIn(minLevel, maxLevel)
+                        .toShort()
+                    equalizer.setBandLevel(band.toShort(), milliBel)
+                }
+            }
+
+            if (bassBoost != null && bassBoost.strengthSupported) {
+                val strength = if (enabled) {
+                    playbackPreferences.getInt("bass_boost_level", 0) * 10
+                } else 0
+                bassBoost.setStrength(strength.coerceIn(0, 1000).toShort())
+            }
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not apply audio effects to the playback session", error)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
+        playbackPreferences = getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE)
+        playbackPreferences.registerOnSharedPreferenceChangeListener(playbackPreferencesListener)
         PlaybackDiagnostics.initialize(applicationContext)
         PlaybackDiagnostics.log("service-created android=${android.os.Build.VERSION.RELEASE} sdk=${android.os.Build.VERSION.SDK_INT}")
 
@@ -173,6 +238,14 @@ class MediaPlaybackService : MediaSessionService() {
         })
 
         player.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                applyAudioEffects(audioSessionId)
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) applyAudioEffects()
+            }
+
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val cause = generateSequence(error as Throwable?) { it.cause }
                     .take(8)
@@ -272,6 +345,13 @@ class MediaPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         PlaybackDiagnostics.log("service-destroyed finalPosition=${if (::player.isInitialized) player.currentPosition else -1}ms")
+        if (::playbackPreferences.isInitialized) {
+            playbackPreferences.unregisterOnSharedPreferenceChangeListener(playbackPreferencesListener)
+        }
+        runCatching { sessionEqualizer?.release() }
+        runCatching { sessionBassBoost?.release() }
+        sessionEqualizer = null
+        sessionBassBoost = null
         if (::mediaSession.isInitialized) mediaSession.release()
         if (::player.isInitialized) player.release()
         if (::mediaCache.isInitialized) mediaCache.release()
