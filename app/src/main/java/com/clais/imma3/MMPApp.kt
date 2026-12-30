@@ -529,6 +529,12 @@ fun MMPApp(
             currentMetadata = DetailedMetadata()
         }
         if (newQueue != null) {
+            if (isShuffleEnabled) {
+                // Retain the source order so turning shuffle off restores the playlist.
+                StorageHelper.saveUnshuffledQueue(prefs, newQueue)
+            } else {
+                StorageHelper.clearUnshuffledQueue(prefs)
+            }
             val builtQueue = if (isShuffleEnabled) {
                 listOf(track) + newQueue.filter { it.id != track.id }.shuffled()
             } else {
@@ -1080,14 +1086,26 @@ fun MMPApp(
         isShuffleEnabled = enabled
         prefs.edit().putBoolean("saved_shuffle_enabled", enabled).apply()
         val cur = currentTrack
-        if (enabled && currentQueue.size > 1) {
-            val shuffled = if (cur != null) {
-                listOf(cur) + currentQueue.filter { it.id != cur.id }.shuffled()
-            } else {
-                currentQueue.shuffled()
+        if (enabled) {
+            if (currentQueue.isNotEmpty()) {
+                StorageHelper.saveUnshuffledQueue(prefs, currentQueue)
             }
-            currentQueue = shuffled
-            StorageHelper.saveLastQueue(prefs, shuffled)
+            if (currentQueue.size > 1) {
+                val shuffled = if (cur != null) {
+                    listOf(cur) + currentQueue.filter { it.id != cur.id }.shuffled()
+                } else {
+                    currentQueue.shuffled()
+                }
+                currentQueue = shuffled
+                StorageHelper.saveLastQueue(prefs, shuffled)
+            }
+        } else {
+            val restoredOrder = StorageHelper.loadUnshuffledQueue(prefs)
+            if (restoredOrder.isNotEmpty()) {
+                currentQueue = restoredOrder
+                StorageHelper.saveLastQueue(prefs, restoredOrder)
+            }
+            StorageHelper.clearUnshuffledQueue(prefs)
         }
         syncMediaService(cur, currentMetadata, isPlaying)
     }
