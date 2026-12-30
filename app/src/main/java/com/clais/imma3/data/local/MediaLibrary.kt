@@ -154,13 +154,7 @@ suspend fun scanUnindexedDownloadTracks(context: Context): List<Track> = withCon
     byPath.values.toList()
 }
 
-suspend fun scanDeviceMusic(context: Context): List<Track> {
-    val mediaStore = scanDeviceMusicResult(context)
-    val fallback = scanUnindexedDownloadTracks(context)
-    return (mediaStore.tracks + fallback).distinctBy {
-        it.filePath.ifBlank { it.uri.toString() }
-    }
-}
+
 private const val MAX_ARTWORK_BYTES = 16 * 1024 * 1024
 
 private fun readArtworkBytes(input: InputStream): ByteArray? {
