@@ -291,9 +291,9 @@ object MMPShapeRadii {
 }
 
 /**
- * Layered Liquid Glass material used by cards and floating controls.
- * The translucent tint, specular top edge and cool rim keep the surface
- * readable while letting the screen's color field show through.
+ * Compatibility surface retained for existing call sites while old Glass
+ * layouts are migrated. Apple uses a restrained, opaque-enough material:
+ * no lens refraction, chromatic dispersion, or heavy blur.
  */
 fun Modifier.liquidGlassSurface(
     shape: androidx.compose.ui.graphics.Shape,
@@ -302,25 +302,18 @@ fun Modifier.liquidGlassSurface(
     isLightMode: Boolean,
     depth: Float = 1f
 ): Modifier {
-    val depthFactor = depth.coerceIn(0f, 1.5f) / 1.5f
+    val elevation = (2f + depth.coerceIn(0f, 1.5f) * 2f).dp
     val fill = if (isLightMode) {
-        Color.White.copy(alpha = 0.76f + depthFactor * 0.06f)
+        Color.White.copy(alpha = 0.94f)
     } else {
-        surfaceColor.copy(alpha = 0.88f + depthFactor * 0.06f)
+        surfaceColor.copy(alpha = 0.96f)
     }
-    val rim = Brush.linearGradient(
-        listOf(
-            Color.White.copy(alpha = if (isLightMode) 0.82f else 0.52f),
-            Color.White.copy(alpha = 0.12f),
-            primaryColor.copy(alpha = 0.20f + depthFactor * 0.08f),
-            Color.White.copy(alpha = if (isLightMode) 0.34f else 0.24f)
-        )
-    )
+    val rim = if (isLightMode) Color(0x1F000000) else Color.White.copy(alpha = 0.12f)
     return this
-        .shadow((5f + depthFactor * 7f).dp, shape)
+        .shadow(elevation, shape)
         .clip(shape)
         .background(fill, shape)
-        .border(1.dp, rim, shape)
+        .border(0.8.dp, rim, shape)
 }
 
 private data class NavDestination(
@@ -358,10 +351,8 @@ fun ExpressiveNavigationBar(
             destinations, selectedTab, primaryColor, textColor, surfaceColor,
             motionScale, motionDurationMs, onTabSelected
         )
-        LompeedVisualStyle.APPLE -> LiquidGlassNavigationDock(
-            destinations, selectedTab, primaryColor, textColor, surfaceColor,
-            isLightMode, glassBend, glassDepth, glassDispersion, rimShine,
-            glassZoom, blurIntensity, motionScale, motionDurationMs, onTabSelected
+        LompeedVisualStyle.APPLE -> AppleMusicNavigationDock(
+            destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
         )
         LompeedVisualStyle.MINIMALISM -> MinimalNavigationDock(
             destinations, selectedTab, primaryColor, textColor, onTabSelected
@@ -369,6 +360,56 @@ fun ExpressiveNavigationBar(
         LompeedVisualStyle.IOS_15 -> IOS15NavigationBar(
             destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
         )
+    }
+}
+
+@Composable
+private fun AppleMusicNavigationDock(
+    destinations: List<NavDestination>,
+    selectedTab: Int,
+    primaryColor: Color,
+    textColor: Color,
+    surfaceColor: Color,
+    onTabSelected: (Int) -> Unit
+) {
+    val shape = RoundedCornerShape(50.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .shadow(10.dp, shape)
+            .clip(shape)
+            .background(surfaceColor.copy(alpha = 0.96f))
+            .border(1.dp, textColor.copy(alpha = 0.13f), shape)
+            .padding(horizontal = 4.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            val selected = selectedTab == index
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier.weight(1f).heightIn(min = 54.dp)
+                    .clip(RoundedCornerShape(50.dp))
+                    .clickable(role = Role.Tab) { onTabSelected(index) }
+                    .semantics { this.selected = selected }
+                    .padding(horizontal = 2.dp, vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Icon(
+                    destination.icon,
+                    contentDescription = destination.label,
+                    tint = if (selected) primaryColor else textColor.copy(alpha = 0.72f),
+                    modifier = Modifier.size(23.dp)
+                )
+                Text(
+                    destination.label,
+                    color = if (selected) primaryColor else textColor.copy(alpha = 0.72f),
+                    fontSize = 10.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
     }
 }
 
