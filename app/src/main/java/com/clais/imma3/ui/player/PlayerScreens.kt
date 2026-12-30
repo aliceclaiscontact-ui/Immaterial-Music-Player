@@ -891,6 +891,26 @@ fun FullScreenPlayerOverlay(
                                 IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                                 IconButton(onClick = onAddToPlaylistClick) { Icon(Icons.Filled.PlaylistAdd, "Добавить в плейлист", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                             }
+                            Row(
+                                Modifier.fillMaxWidth().height(52.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IconButton(onClick = onToggleShuffle, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else Color.White.copy(alpha = 0.68f), modifier = Modifier.size(22.dp))
+                                }
+                                IconButton(onClick = onToggleRepeat, modifier = Modifier.size(48.dp)) {
+                                    Icon(
+                                        if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                                        "Повтор",
+                                        tint = if (repeatMode == RepeatMode.OFF) Color.White.copy(alpha = 0.68f) else primaryColor,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                                IconButton(onClick = { showSpeedPitchPopup = true }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Filled.Tune, "Скорость и питч", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(22.dp))
+                                }
+                            }
                         }
                     }
                     LompeedVisualStyle.MINIMALISM -> {
@@ -922,6 +942,26 @@ fun FullScreenPlayerOverlay(
                                 IconButton(onClick = { showFullLyricsOverlay = true }) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp)) }
                                 IconButton(onClick = onOpenSleepTimerClick) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(21.dp)) }
                                 IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp)) }
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().height(52.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IconButton(onClick = onToggleShuffle, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else Color.White.copy(alpha = 0.68f), modifier = Modifier.size(22.dp))
+                                }
+                                IconButton(onClick = onToggleRepeat, modifier = Modifier.size(48.dp)) {
+                                    Icon(
+                                        if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                                        "Повтор",
+                                        tint = if (repeatMode == RepeatMode.OFF) Color.White.copy(alpha = 0.68f) else primaryColor,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                                IconButton(onClick = { showSpeedPitchPopup = true }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Filled.Tune, "Скорость и питч", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(22.dp))
+                                }
                             }
                         }
                     }
