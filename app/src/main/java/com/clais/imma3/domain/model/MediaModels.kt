@@ -33,7 +33,8 @@ enum class LompeedVisualStyle(
     val description: String
 ) {
     EXPRESSIVE("Expressive", "Material 3 Expressive: живые формы и расширяющаяся навигация"),
-    LIQUID_GLASS("Liquid Glass", "Полупрозрачные поверхности, световые грани и многослойное стекло"),
+    // Keep the enum identifier for backward compatibility with saved theme JSON and .mmpui files.
+    LIQUID_GLASS("Apple", "Интерфейс в стиле Apple Music: адаптивные обложки, спокойные поверхности и чёткая типографика"),
     MINIMALISM("Minimalism", "Минимум декора, чистая типографика и спокойные поверхности"),
     IOS_15("iOS 15", "Классическая эстетика iOS 15 с группированными карточками")
 }
