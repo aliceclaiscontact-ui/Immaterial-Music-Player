@@ -915,7 +915,7 @@ fun FullScreenPlayerOverlay(
                     }
                     LompeedVisualStyle.MINIMALISM -> {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = onToggleRepeat, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onToggleRepeat, modifier = Modifier.size(48.dp)) {
                                 Icon(if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
                                     "Повтор", tint = if (repeatMode == RepeatMode.OFF) textColor.copy(alpha = 0.60f) else textColor, modifier = Modifier.size(21.dp))
                             }
