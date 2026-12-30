@@ -142,7 +142,7 @@ fun splitArtists(rawArtist: String): List<String> {
 }
 
 internal fun stripGeneratedDownloadFileSuffix(value: String): String =
-    value.replace(Regex("""\\s+\\[[A-Za-z0-9_-]{8,16}]$"""), "").trim()
+    value.replace(Regex("""\s+\[[A-Za-z0-9_-]{8,16}]$"""), "").trim()
 
 fun buildTrackFromLocalFile(file: File, fallbackAlbum: String = "Playlists", fallbackCover: String? = null): Track {
     val rawName = file.nameWithoutExtension
