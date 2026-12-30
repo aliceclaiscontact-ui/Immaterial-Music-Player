@@ -176,7 +176,7 @@ fun CleanHeaderLayout(
     val actionShape = RoundedCornerShape(
         when (visualStyle) {
             LompeedVisualStyle.EXPRESSIVE -> 18.dp
-            LompeedVisualStyle.LIQUID_GLASS -> 24.dp
+            LompeedVisualStyle.APPLE -> 24.dp
             LompeedVisualStyle.MINIMALISM -> 10.dp
             LompeedVisualStyle.IOS_15 -> 14.dp
         }
@@ -283,7 +283,7 @@ fun CleanHeaderLayout(
                                 expanded = showArtistPhotoMenu,
                                 onDismissRequest = { showArtistPhotoMenu = false },
                         containerColor = Color.Transparent,
-                                modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                modifier = if (visualStyle == LompeedVisualStyle.APPLE) {
                                     Modifier.liquidGlassSurface(
                                         shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
                                         primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.72f
@@ -420,7 +420,7 @@ fun AppleMusicArtistScreen(
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
-    val isLiquidGlass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val isLiquidGlass = visualStyle == LompeedVisualStyle.APPLE
     val glassShape = RoundedCornerShape(22.dp)
     var heroBitmap by remember(artistName) { mutableStateOf<Bitmap?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -778,7 +778,7 @@ fun LibraryScreen(
                             Icon(Icons.Filled.Sort, "Сортировка", tint = primaryColor, modifier = Modifier.size(20.dp))
                         }
                         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
-                        containerColor = Color.Transparent, modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        containerColor = Color.Transparent, modifier = if (visualStyle == LompeedVisualStyle.APPLE) {
                                 Modifier.liquidGlassSurface(
                                     shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
                                     primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.72f
@@ -813,14 +813,14 @@ fun LibraryScreen(
 
             val categoryDockShape = when (visualStyle) {
                 LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(50.dp)
-                LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(30.dp)
+                LompeedVisualStyle.APPLE -> RoundedCornerShape(30.dp)
                 LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(12.dp)
                 LompeedVisualStyle.IOS_15 -> RoundedCornerShape(14.dp)
             }
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.liquidGlassSurface(
                                 categoryDockShape, surfaceColor, primaryColor,
                                 isLightMode = textColor.luminance() < 0.5f,
@@ -860,12 +860,12 @@ fun LibraryScreen(
                             .background(
                                 when {
                                     !selected -> Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
-                                    visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.28f)))
+                                    visualStyle == LompeedVisualStyle.APPLE -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), primaryColor.copy(alpha = 0.52f), primaryColor.copy(alpha = 0.28f)))
                                     visualStyle == LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(textColor.copy(alpha = 0.10f), textColor.copy(alpha = 0.10f)))
                                     else -> Brush.verticalGradient(listOf(primaryColor, primaryColor.copy(alpha = 0.90f)))
                                 }
                             )
-                            .then(if (selected && visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.border(1.dp, Color.White.copy(alpha = 0.36f), RoundedCornerShape(50.dp)) else Modifier)
+                            .then(if (selected && visualStyle == LompeedVisualStyle.APPLE) Modifier.border(1.dp, Color.White.copy(alpha = 0.36f), RoundedCornerShape(50.dp)) else Modifier)
                             .clickable { category = index }
                             .padding(horizontal = if (selected && expressive) 12.dp else 4.dp),
                         horizontalArrangement = Arrangement.Center,
