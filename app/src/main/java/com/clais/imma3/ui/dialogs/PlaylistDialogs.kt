@@ -123,12 +123,12 @@ fun EditPlaylistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+        modifier = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(
             shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
             isLightMode = textColor.luminance() < 0.5f, depth = 0.86f
         ) else Modifier,
         shape = cardShape,
-        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.APPLE) Color.Transparent else surfaceColor,
         title = { Text("Настройки плейлиста", color = textColor, fontWeight = FontWeight.Black, fontSize = 18.sp) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -180,12 +180,12 @@ fun EditTrackTagsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(
+        modifier = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(
             shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
             isLightMode = textColor.luminance() < 0.5f, depth = 0.86f
         ) else Modifier,
         shape = cardShape,
-        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.APPLE) Color.Transparent else surfaceColor,
         title = { Text("Изменить сведения о треке", color = textColor, fontWeight = FontWeight.Black, fontSize = 18.sp) },
         text = {
             LazyColumn(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
@@ -314,7 +314,7 @@ fun QueueManagementSheet(
                 Row(
                     Modifier.fillMaxWidth()
                         .then(
-                            if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                            if (visualStyle == LompeedVisualStyle.APPLE) {
                                 Modifier.prismalDynamicGlassSurface(
                                     shape = currentTrackShape,
                                     cornerRadius = if (expressiveQueue) 25.dp else 24.dp,
@@ -435,7 +435,7 @@ fun QueueManagementSheet(
                                         isDragging || isDropTarget -> Modifier.clip(rowShape)
                                             .background(if (isDragging) primaryColor.copy(0.18f) else primaryColor.copy(0.10f))
                                             .border(1.5.dp, primaryColor.copy(0.72f), rowShape)
-                                        visualStyle == LompeedVisualStyle.LIQUID_GLASS -> Modifier.prismalDynamicGlassSurface(
+                                        visualStyle == LompeedVisualStyle.APPLE -> Modifier.prismalDynamicGlassSurface(
                                             shape = rowShape,
                                             cornerRadius = if (expressiveQueue) 19.dp else 22.dp,
                                             surfaceColor = surfaceColor,
