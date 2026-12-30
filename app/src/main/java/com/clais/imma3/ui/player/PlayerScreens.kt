@@ -147,7 +147,7 @@ fun MiniPlayerBar(
     val miniPlayerShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(25.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(28.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(28.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(13.dp)
     }
 
@@ -155,7 +155,7 @@ fun MiniPlayerBar(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                if (visualStyle == LompeedVisualStyle.APPLE) {
                     Modifier.prismalDynamicGlassSurface(
                         shape = miniPlayerShape,
                         cornerRadius = 28.dp,
@@ -172,12 +172,12 @@ fun MiniPlayerBar(
                             )
                             LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                             LompeedVisualStyle.IOS_15 -> Brush.verticalGradient(listOf(surfaceColor.copy(0.96f), surfaceColor.copy(0.96f)))
-                            LompeedVisualStyle.LIQUID_GLASS -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                            LompeedVisualStyle.APPLE -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                         }
                     )
                 }
             )
-            .then(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier else Modifier.border(
+            .then(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.APPLE) Modifier else Modifier.border(
                 1.dp,
                 if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f) else textColor.copy(0.12f),
                 miniPlayerShape
@@ -279,11 +279,11 @@ fun FullScreenPlayerOverlay(
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
-    val liquidGlassPlayer = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val liquidGlassPlayer = visualStyle == LompeedVisualStyle.APPLE
     val ios15Player = visualStyle == LompeedVisualStyle.IOS_15
     val transportShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(22.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
         LompeedVisualStyle.IOS_15 -> CircleShape
     }
@@ -321,7 +321,7 @@ fun FullScreenPlayerOverlay(
 
     Box(modifier = Modifier.fillMaxSize().background(bgColor).clickable(enabled = true, onClick = {})) {
         when (visualStyle) {
-            LompeedVisualStyle.LIQUID_GLASS -> {
+            LompeedVisualStyle.APPLE -> {
                 Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
                     if (validArt != null) {
                         Image(validArt.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -424,7 +424,7 @@ fun FullScreenPlayerOverlay(
                 .navigationBarsPadding()
                 .padding(
                     horizontal = when (visualStyle) {
-                        LompeedVisualStyle.LIQUID_GLASS -> 20.dp
+                        LompeedVisualStyle.APPLE -> 20.dp
                         LompeedVisualStyle.MINIMALISM -> 22.dp
                         else -> 24.dp
                     },
@@ -472,7 +472,7 @@ fun FullScreenPlayerOverlay(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
                         containerColor = Color.Transparent,
-                        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        modifier = if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.prismalDynamicGlassSurface(
                                 shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
                                 primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.76f
@@ -544,21 +544,21 @@ fun FullScreenPlayerOverlay(
                         RoundedCornerShape(
                             when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> 24.dp
-                                LompeedVisualStyle.LIQUID_GLASS -> 34.dp
+                                LompeedVisualStyle.APPLE -> 34.dp
                                 LompeedVisualStyle.MINIMALISM -> 8.dp
                                 LompeedVisualStyle.IOS_15 -> 13.dp
                             }
                         )
                     )
                     .background(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Brush.linearGradient(
                                 listOf(Color.White.copy(alpha = 0.18f), surfaceColor, primaryColor.copy(alpha = 0.10f))
                             )
                         } else Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                     )
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.border(
                                 1.dp,
                                 Brush.linearGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f), primaryColor.copy(alpha = 0.30f))),
@@ -635,13 +635,13 @@ fun FullScreenPlayerOverlay(
                             color = textColor,
                             fontSize = when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> 24.sp
-                                LompeedVisualStyle.LIQUID_GLASS -> 23.sp
+                                LompeedVisualStyle.APPLE -> 23.sp
                                 LompeedVisualStyle.MINIMALISM -> 22.sp
                                 LompeedVisualStyle.IOS_15 -> 23.sp
                             },
                             fontWeight = when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> FontWeight.Black
-                                LompeedVisualStyle.LIQUID_GLASS -> FontWeight.SemiBold
+                                LompeedVisualStyle.APPLE -> FontWeight.SemiBold
                                 LompeedVisualStyle.MINIMALISM -> FontWeight.Medium
                                 LompeedVisualStyle.IOS_15 -> FontWeight.SemiBold
                             },
@@ -759,7 +759,7 @@ fun FullScreenPlayerOverlay(
             val playCornerDp by animateDpAsState(
                 targetValue = when (visualStyle) {
                     LompeedVisualStyle.EXPRESSIVE -> if (isPlaying) 26.dp else 34.dp
-                    LompeedVisualStyle.LIQUID_GLASS -> if (isPlaying) 28.dp else 38.dp
+                    LompeedVisualStyle.APPLE -> if (isPlaying) 28.dp else 38.dp
                     LompeedVisualStyle.MINIMALISM -> 10.dp
                     LompeedVisualStyle.IOS_15 -> if (isPlaying) 24.dp else 44.dp
                 },
@@ -894,7 +894,7 @@ fun FullScreenPlayerOverlay(
                                             .height(48.dp)
                                             .width(64.dp)
                                             .then(
-                                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                if (visualStyle == LompeedVisualStyle.APPLE) {
                                                     Modifier.prismalDynamicGlassSurface(
                                                         shape = lyricsButtonShape,
                                                         cornerRadius = 22.dp,
@@ -910,7 +910,7 @@ fun FullScreenPlayerOverlay(
                                                 }
                                             )
                                             .then(
-                                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                if (showFullLyricsOverlay && visualStyle == LompeedVisualStyle.APPLE) {
                                                     Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
                                                 } else Modifier
                                             )
@@ -929,7 +929,7 @@ fun FullScreenPlayerOverlay(
                                             .height(48.dp)
                                             .width(64.dp)
                                             .then(
-                                                if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                                if (visualStyle == LompeedVisualStyle.APPLE) {
                                                     Modifier.prismalDynamicGlassSurface(
                                                         shape = RoundedCornerShape(22.dp),
                                                         surfaceColor = surfaceColor,
@@ -957,7 +957,7 @@ fun FullScreenPlayerOverlay(
                             }
             } else {
                 when (visualStyle) {
-                    LompeedVisualStyle.LIQUID_GLASS -> {
+                    LompeedVisualStyle.APPLE -> {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Filled.VolumeDown, "Тише", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
@@ -1021,7 +1021,7 @@ fun FullScreenPlayerOverlay(
             Box(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp)
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.prismalDynamicGlassSurface(
                                 shape = RoundedCornerShape(24.dp),
                                 surfaceColor = surfaceColor,
@@ -1138,7 +1138,7 @@ fun SpeedPitchSheet(
                 .padding(16.dp)
                 .navigationBarsPadding()
                 .then(
-                    if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                    if (visualStyle == LompeedVisualStyle.APPLE) {
                         Modifier.prismalDynamicGlassSurface(
                             shape = cardShape,
                             surfaceColor = surfaceColor,
@@ -1291,7 +1291,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     onSearchLyricsByQuery: (String?) -> Unit,
     visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
-    val isLiquidGlass = visualStyle == LompeedVisualStyle.LIQUID_GLASS
+    val isLiquidGlass = visualStyle == LompeedVisualStyle.APPLE
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
     val lyricsPositionState = rememberUpdatedState(syncedPosMs)
@@ -1815,12 +1815,12 @@ fun CurvedSleepTimerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.prismalDynamicGlassSurface(
+        modifier = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.prismalDynamicGlassSurface(
             shape = cardShape, surfaceColor = surfaceColor, primaryColor = primaryColor,
             isLightMode = textColor.luminance() < 0.5f, depth = 0.88f
         ) else Modifier,
         shape = cardShape,
-        containerColor = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Color.Transparent else surfaceColor,
+        containerColor = if (visualStyle == LompeedVisualStyle.APPLE) Color.Transparent else surfaceColor,
         title = { Text("Таймер сна", color = textColor, fontWeight = FontWeight.Black, fontSize = 20.sp) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
