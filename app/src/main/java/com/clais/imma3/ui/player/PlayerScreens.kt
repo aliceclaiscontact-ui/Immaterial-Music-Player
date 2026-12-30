@@ -1185,9 +1185,12 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
     val lyricsPositionState = rememberUpdatedState(syncedPosMs)
-    val activeLyricIndex by remember(lyricsList) {
+    val hasSynchronizedLyrics = remember(lyricsList) {
+        lyricsList.any { it.timeMs != UNSYNCED_LYRICS_TIMESTAMP_MS }
+    }
+    val activeLyricIndex by remember(lyricsList, hasSynchronizedLyrics) {
         derivedStateOf {
-            if (lyricsList.isEmpty()) -1
+            if (lyricsList.isEmpty() || !hasSynchronizedLyrics) -1
             else lyricsList.indexOfLast { it.timeMs <= lyricsPositionState.value }
         }
     }
@@ -1345,8 +1348,15 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         modifier = Modifier.background(surfaceColor)
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Лупер по тексту", color = Color.White, fontWeight = FontWeight.Medium) },
-                            leadingIcon = { Icon(Icons.Filled.Loop, null, tint = primaryColor) },
+                            enabled = hasSynchronizedLyrics,
+                            text = {
+                                Text(
+                                    "Лупер по тексту",
+                                    color = if (hasSynchronizedLyrics) Color.White else Color.White.copy(alpha = 0.38f),
+                                    fontWeight = FontWeight.Medium
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Filled.Loop, null, tint = primaryColor.copy(alpha = if (hasSynchronizedLyrics) 1f else 0.38f)) },
                             onClick = {
                                 showLyricsMenu = false
                                 isLyricLoopSelectionMode = true
@@ -1468,8 +1478,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(lyricsList, key = { idx, item -> "${idx}_${item.timeMs}" }) { idx, line ->
-                            val isCurrent = idx == activeLyricIndex
-                            val distance = abs(idx - activeLyricIndex)
+                            val isCurrent = hasSynchronizedLyrics && idx == activeLyricIndex
+                            val distance = if (hasSynchronizedLyrics) abs(idx - activeLyricIndex) else 0
                             val ctx = LocalContext.current
                             val prefs = remember { ctx.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
                             val blurLyricsEnabled = remember { prefs.getBoolean("anim_lyrics_blur", true) }
@@ -1478,6 +1488,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 (loopStartLineIdx == idx)
 
                             val rawAlpha = when {
+                                !hasSynchronizedLyrics -> 0.92f
                                 isInSelectedLoop -> 1f
                                 isCurrent -> 1f
                                 idx == activeLyricIndex - 1 -> 0.6f
@@ -1489,7 +1500,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 label = "lyrics-line-alpha"
                             )
                             val animatedScale by animateFloatAsState(
-                                targetValue = if (isCurrent) 1f else 0.94f,
+                                targetValue = if (isCurrent || !hasSynchronizedLyrics) 1f else 0.94f,
                                 animationSpec = tween(600, easing = FastOutSlowInEasing),
                                 label = "lyrics-line-scale"
                             )
@@ -1499,7 +1510,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(MMPShapeRadii.small))
                                     .background(if (isInSelectedLoop) primaryColor.copy(0.28f) else Color.Transparent)
-                                    .clickable {
+                                    .clickable(enabled = hasSynchronizedLyrics) {
                                         if (isLyricLoopSelectionMode) {
                                             val startIdx = loopStartLineIdx
                                             if (startIdx == null) {
@@ -1543,7 +1554,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                         label = "lyrics-motion-blur-radius"
                                     ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 7.0f else 0f }
                                     val restingBlur by animateFloatAsState(
-                                        targetValue = if (!isCurrent && blurLyricsEnabled) (1.6f + distance.coerceAtMost(4) * 0.35f) else 0f,
+                                        targetValue = if (hasSynchronizedLyrics && !isCurrent && blurLyricsEnabled) (1.6f + distance.coerceAtMost(4) * 0.35f) else 0f,
                                         animationSpec = tween(600, easing = FastOutSlowInEasing), label = "lyrics-resting-blur"
                                     )
                                     val totalBlur = motionBlur + restingBlur
@@ -1602,7 +1613,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                     } else {
                                         Text(
                                             text = line.text,
-                                            color = if (isInSelectedLoop) primaryColor else Color.White.copy(alpha = if (activeLine) 1f else rawAlpha),
+                                            color = if (isInSelectedLoop) primaryColor else Color.White.copy(alpha = if (!hasSynchronizedLyrics || activeLine) 0.92f else rawAlpha),
                                             fontSize = 22.sp,
                                             fontWeight = FontWeight.Medium,
                                             lineHeight = 30.sp,
