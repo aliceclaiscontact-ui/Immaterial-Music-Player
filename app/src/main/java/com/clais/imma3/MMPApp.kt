@@ -1023,6 +1023,12 @@ fun MMPApp(
             }
         }
         exoPlayer.addListener(listener)
+        // Reconcile Compose state immediately when the Activity/Composition is recreated.
+        // The MediaSession may have continued playing while no UI was attached.
+        isPlaying = exoPlayer.isPlaying
+        wantsPlayback = exoPlayer.playWhenReady
+        currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
+        isMediaPlayerPrepared = exoPlayer.playbackState == Player.STATE_READY
         onDispose { exoPlayer.removeListener(listener) }
     }
 
@@ -1340,7 +1346,7 @@ fun MMPApp(
     LaunchedEffect(isPlaying, currentTrack, loopPointAMs, loopPointBMs) {
         var tickCounter = 0
         while (isPlaying && currentTrack != null) {
-            delay(100L)
+            delay(200L)
             if (isMediaPlayerPrepared && (try { exoPlayer.isPlaying } catch (_: Throwable) { false })) {
                 val trk = currentTrack ?: break
                 currentPositionMs = try { exoPlayer.currentPosition.coerceAtLeast(0L) } catch (_: Throwable) { currentPositionMs }
@@ -2162,7 +2168,7 @@ fun MMPApp(
                         if (from in currentQueue.indices && to in currentQueue.indices && from != to) {
                             val mutable = currentQueue.toMutableList()
                             val item = mutable.removeAt(from)
-                            val insertAt = if (from < to) to - 1 else to
+                            val insertAt = to
                             mutable.add(insertAt.coerceIn(0, mutable.size), item)
                             currentQueue = mutable
                             android.util.Log.d("QueueDrag", "queue moved from=$from to=$to")
@@ -2248,7 +2254,7 @@ fun MMPApp(
             ) {
                 playlistTrackPickerTarget?.let { target ->
                     PlaylistTrackPickerSheet(
-                        playlist = playlists.find { it.name == target.name } ?: target,
+                        playlist = playlists.find { it.id == target.id } ?: target,
                         allTracks = allMergedTracks,
                         currentTracks = resolvePlaylistTracks(playlists.find { it.name == target.name } ?: target, allMergedTracks),
                         cardShape = cardShape, expressiveShape = expressiveShape, primaryColor = primaryColor,
