@@ -19,6 +19,22 @@ class TrackUtilitiesLyricsTest {
     }
 
     @Test
+    fun generatedDownloadSuffixIsHiddenFromFallbackTrackTitles() {
+        assertEquals(
+            "Future Starts Now",
+            stripGeneratedDownloadFileSuffix("Future Starts Now [a1b2c3d4e5f60718]")
+        )
+        assertEquals(
+            "Future Starts Now",
+            stripGeneratedDownloadFileSuffix("Future Starts Now [dQw4w9WgXcQ]")
+        )
+        assertEquals(
+            "Future Starts Now [Live]",
+            stripGeneratedDownloadFileSuffix("Future Starts Now [Live]")
+        )
+    }
+
+    @Test
     fun japaneseOfflineLyricsNamesRemainDistinct() {
         val first = safeMediaFileComponent("坂本龍一", 28, "Unknown artist")
         val second = safeMediaFileComponent("坂本龍一", 36, "Untitled")
