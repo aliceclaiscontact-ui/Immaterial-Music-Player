@@ -358,7 +358,7 @@ fun ExpressiveNavigationBar(
             destinations, selectedTab, primaryColor, textColor, surfaceColor,
             motionScale, motionDurationMs, onTabSelected
         )
-        LompeedVisualStyle.LIQUID_GLASS -> LiquidGlassNavigationDock(
+        LompeedVisualStyle.APPLE -> LiquidGlassNavigationDock(
             destinations, selectedTab, primaryColor, textColor, surfaceColor,
             isLightMode, glassBend, glassDepth, glassDispersion, rimShine,
             glassZoom, blurIntensity, motionScale, motionDurationMs, onTabSelected
