@@ -471,7 +471,7 @@ fun TrackListItem(
         }
         Spacer(modifier = Modifier.width(8.dp))
         if (!isSelectionMode && onAddToPlaylist != null) {
-            IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(36.dp).clip(CircleShape)) {
+            IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(48.dp).clip(CircleShape)) {
                 Icon(if (isInPlaylist) Icons.Filled.Check else Icons.Filled.Add, null, tint = if (isInPlaylist) Color(0xFF42C878) else primaryColor, modifier = Modifier.size(24.dp))
             }
         }
@@ -509,7 +509,7 @@ fun AddToPlaylistSheet(
                     Text("Добавить в плейлист", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (tracks.size == 1) tracks.first().title else "Выбрано треков: ${tracks.size}", color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().height(68.dp).clip(RoundedCornerShape(18.dp)).background(primaryColor.copy(0.14f)).clickable { onCreateNewPlaylistClick() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -581,7 +581,7 @@ fun PlaylistTrackPickerSheet(
                     Text("Добавить треки", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Medium)
                     Text("В плейлист «${playlist.name}»", color = textColor.copy(0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Close, "Закрыть", tint = textColor, modifier = Modifier.size(20.dp)) }
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp, max = 56.dp),
