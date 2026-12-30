@@ -35,7 +35,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object CoverCache {
-    private val cache = object : LruCache<Triple<Long, Int, String?>, Bitmap>(100) {}
+    // Bound decoded artwork by memory, not item count. A 100-item cache can retain
+    // hundreds of megabytes when high-resolution artwork is requested.
+    private val cache = object : LruCache<Triple<Long, Int, String?>, Bitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: Triple<Long, Int, String?>, value: Bitmap): Int =
+            (value.allocationByteCount / 1024).coerceAtLeast(1)
+    }
 
     fun get(id: Long, maxSide: Int = 256, sourceUri: String? = null): Bitmap? =
         cache.get(Triple(id, maxSide, sourceUri))
