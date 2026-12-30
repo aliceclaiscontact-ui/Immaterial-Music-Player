@@ -27,7 +27,7 @@ class LompeedThemeConfigTest {
             primaryHex = 0xFF54D9E6,
             secondaryHex = 0xFF7188A8,
             bgHex = 0xFF0C1420,
-            visualStyle = LompeedVisualStyle.LIQUID_GLASS,
+            visualStyle = LompeedVisualStyle.APPLE,
             blurIntensity = 24f,
             glassBend = 0.42f,
             glassDepth = 0.7f,
