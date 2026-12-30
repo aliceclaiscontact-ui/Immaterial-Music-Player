@@ -314,20 +314,9 @@ fun QueueManagementSheet(
                 Row(
                     Modifier.fillMaxWidth()
                         .then(
-                            if (visualStyle == LompeedVisualStyle.APPLE) {
-                                Modifier.prismalDynamicGlassSurface(
-                                    shape = currentTrackShape,
-                                    cornerRadius = if (expressiveQueue) 25.dp else 24.dp,
-                                    surfaceColor = surfaceColor,
-                                    primaryColor = primaryColor,
-                                    isLightMode = textColor.luminance() < 0.5f,
-                                    depth = 0.58f
-                                )
-                            } else {
-                                Modifier.clip(currentTrackShape)
-                                    .background(primaryColor.copy(0.14f))
-                                    .then(if (expressiveQueue) Modifier.border(1.dp, primaryColor.copy(0.18f), currentTrackShape) else Modifier)
-                            }
+                            Modifier.clip(currentTrackShape)
+                                .background(primaryColor.copy(0.14f))
+                                .then(if (expressiveQueue) Modifier.border(1.dp, primaryColor.copy(0.18f), currentTrackShape) else Modifier)
                         )
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -462,12 +451,12 @@ fun QueueManagementSheet(
                             IconButton(
                                 onClick = { onRemoveTrack(originalIndex) },
                                 enabled = draggingIndex < 0,
-                                modifier = Modifier.size(38.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(Icons.Filled.Close, "Убрать из очереди", tint = textColor.copy(0.56f), modifier = Modifier.size(20.dp))
                             }
                             Box(
-                                Modifier.size(40.dp).clip(CircleShape)
+                                Modifier.size(48.dp).clip(CircleShape)
                                     .background(if (isDragging) primaryColor.copy(0.22f) else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
