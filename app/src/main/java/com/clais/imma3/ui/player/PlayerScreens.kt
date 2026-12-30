@@ -155,17 +155,7 @@ fun MiniPlayerBar(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (false) {
-                    Modifier.prismalDynamicGlassSurface(
-                        shape = miniPlayerShape,
-                        cornerRadius = 28.dp,
-                        surfaceColor = surfaceColor,
-                        primaryColor = primaryColor,
-                        isLightMode = textColor.luminance() < 0.5f,
-                        depth = 0.72f
-                    )
-                } else {
-                    Modifier.clip(miniPlayerShape).background(
+                Modifier.clip(miniPlayerShape).background(
                         when (visualStyle) {
                             LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
                                 listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
@@ -175,7 +165,6 @@ fun MiniPlayerBar(
                             LompeedVisualStyle.APPLE -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                         }
                     )
-                }
             )
             .then(if (minimalMiniPlayer) Modifier else Modifier.border(
                 1.dp,
@@ -920,27 +909,11 @@ fun FullScreenPlayerOverlay(
                                             .height(48.dp)
                                             .width(64.dp)
                                             .then(
-                                                if (visualStyle == LompeedVisualStyle.APPLE) {
-                                                    Modifier.prismalDynamicGlassSurface(
-                                                        shape = lyricsButtonShape,
-                                                        cornerRadius = 22.dp,
-                                                        surfaceColor = surfaceColor,
-                                                        primaryColor = primaryColor,
-                                                        isLightMode = textColor.luminance() < 0.5f,
-                                                        depth = 1.12f
-                                                    )
-                                                } else {
-                                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                                                        .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
-                                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
-                                                }
+                                                Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                                    .background(if (showFullLyricsOverlay) primaryColor else surfaceColor)
+                                                    .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
                                             )
-                                            .then(
-                                                if (false) {
-                                                    Modifier.background(primaryColor.copy(alpha = 0.16f), lyricsButtonShape)
-                                                } else Modifier
-                                            )
-                                            .clickable { showFullLyricsOverlay = true },
+.clickable { showFullLyricsOverlay = true },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -955,19 +928,9 @@ fun FullScreenPlayerOverlay(
                                             .height(48.dp)
                                             .width(64.dp)
                                             .then(
-                                                if (visualStyle == LompeedVisualStyle.APPLE) {
-                                                    Modifier.prismalDynamicGlassSurface(
-                                                        shape = RoundedCornerShape(22.dp),
-                                                        surfaceColor = surfaceColor,
-                                                        primaryColor = primaryColor,
-                                                        isLightMode = textColor.luminance() < 0.5f,
-                                                        depth = 0.62f
-                                                    )
-                                                } else {
-                                                    Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
-                                                        .background(surfaceColor)
-                                                        .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
-                                                }
+                                                Modifier.clip(if (expressivePlayer) RoundedCornerShape(17.dp) else RoundedCornerShape(16.dp))
+                                                    .background(surfaceColor)
+                                                    .then(if (expressivePlayer) Modifier.border(1.dp, textColor.copy(0.08f), RoundedCornerShape(17.dp)) else Modifier)
                                             )
                                             .clickable { onOpenQueueClick() },
                                         contentAlignment = Alignment.Center
@@ -1047,19 +1010,9 @@ fun FullScreenPlayerOverlay(
             Box(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp)
                     .then(
-                        if (visualStyle == LompeedVisualStyle.APPLE) {
-                            Modifier.prismalDynamicGlassSurface(
-                                shape = RoundedCornerShape(24.dp),
-                                surfaceColor = surfaceColor,
-                                primaryColor = primaryColor,
-                                isLightMode = textColor.luminance() < 0.5f,
-                                depth = 0.78f
-                            )
-                        } else {
-                            Modifier.clip(RoundedCornerShape(22.dp))
-                                .background(surfaceColor.copy(alpha = 0.96f))
-                                .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
-                        }
+                        Modifier.clip(RoundedCornerShape(22.dp))
+                            .background(surfaceColor.copy(alpha = 0.96f))
+                            .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
                     )
                     .padding(horizontal = 22.dp, vertical = 18.dp),
                 contentAlignment = Alignment.Center
@@ -1164,19 +1117,9 @@ fun SpeedPitchSheet(
                 .padding(16.dp)
                 .navigationBarsPadding()
                 .then(
-                    if (visualStyle == LompeedVisualStyle.APPLE) {
-                        Modifier.prismalDynamicGlassSurface(
-                            shape = cardShape,
-                            surfaceColor = surfaceColor,
-                            primaryColor = primaryColor,
-                            isLightMode = textColor.luminance() < 0.5f,
-                            depth = 1.0f
-                        )
-                    } else {
-                        Modifier.clip(cardShape)
-                            .background(surfaceColor)
-                            .border(1.dp, textColor.copy(0.14f), cardShape)
-                    }
+                    Modifier.clip(cardShape)
+                        .background(surfaceColor)
+                        .border(1.dp, textColor.copy(0.14f), cardShape)
                 )
                 .clickable(onClick = {})
                 .padding(20.dp),
@@ -1237,7 +1180,7 @@ fun SpeedPitchSheet(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Питч", color = textColor.copy(0.8f), fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                    Text(String.format(Locale.US, "%.1fst", pitch), color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text(String.format(Locale.US, "%.1fx", pitch), color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
@@ -1467,6 +1410,14 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
 
                 Text("Текст песни", color = Color.White.copy(0.92f), fontWeight = FontWeight.Black, fontSize = 16.sp)
 
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { isLyricsExpanded = false },
+                        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(0.14f))
+                    ) {
+                        Icon(Icons.Filled.ExpandMore, "Свернуть текст", tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
+                }
                 Box {
                     IconButton(
                         onClick = { showLyricsMenu = true },
