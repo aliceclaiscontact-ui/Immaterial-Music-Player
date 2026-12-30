@@ -30,7 +30,17 @@ class ListeningStatsRepository(context: Context) {
         )
     }
 
-    fun saveTrackPlayCounts(counts: Map<Long, Int>) {
+    fun saveTrackPlayCounts(
+        counts: Map<Long, Int>,
+        snapshotYear: Int = Calendar.getInstance().get(Calendar.YEAR)
+    ) {
+        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+        if (snapshotYear != currentYear) {
+            // A queued background write from the previous year must never
+            // repopulate counters after the annual reset has completed.
+            StorageHelper.checkAndResetYearlyStats(preferences)
+            return
+        }
         StorageHelper.saveTrackPlayCounts(preferences, counts)
     }
 
