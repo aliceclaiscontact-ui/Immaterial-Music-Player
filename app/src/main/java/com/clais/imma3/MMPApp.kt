@@ -2347,7 +2347,7 @@ fun MMPApp(
                             Text(
                                 when (imported.visualStyle) {
                                     LompeedVisualStyle.EXPRESSIVE -> "Material 3 Expressive с расширяющейся навигацией"
-                                    LompeedVisualStyle.LIQUID_GLASS -> "Полупрозрачные поверхности и световые акценты"
+                                    LompeedVisualStyle.LIQUID_GLASS -> "Apple Music: адаптивные цвета обложек и сдержанный интерфейс"
                                     LompeedVisualStyle.MINIMALISM -> "Минималистичный интерфейс"
                                     LompeedVisualStyle.IOS_15 -> "Классический стиль iOS 15"
                                 },
