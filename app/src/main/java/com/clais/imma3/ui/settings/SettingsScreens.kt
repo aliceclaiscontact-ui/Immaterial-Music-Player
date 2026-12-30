@@ -113,7 +113,7 @@ fun SettingsCategoryItem(
 ) {
     val itemShape = shape
     val itemSurface = if (textColor.luminance() > 0.5f) Color(0xFF222A2D) else Color(0xFFE6ECEA)
-    val itemMaterial = if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(itemShape, itemSurface, primaryColor, textColor.luminance() < 0.5f, 0.42f) else Modifier.clip(itemShape).background(itemSurface)
+    val itemMaterial = if (visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(itemShape, itemSurface, primaryColor, textColor.luminance() < 0.5f, 0.42f) else Modifier.clip(itemShape).background(itemSurface)
     if (compact) {
         Row(
             modifier = Modifier
@@ -285,14 +285,14 @@ fun SettingsAndThemeEditor(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
-                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
                                         Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
                                     } else {
                                         Modifier.clip(cardShape).background(surfaceColor)
                                             .border(if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) primaryColor else textColor.copy(0.12f), cardShape)
                                     }
                                 )
-                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS && selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
+                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE && selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
                                 .clickable {
                                     selectedStreamState = StreamingProvider.YOUTUBE_MUSIC
                                     onStreamingProviderSelected(StreamingProvider.YOUTUBE_MUSIC)
@@ -327,14 +327,14 @@ fun SettingsAndThemeEditor(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
-                                    if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
                                         Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
                                     } else {
                                         Modifier.clip(cardShape).background(surfaceColor)
                                             .border(if (selectedStreamState == StreamingProvider.SOUNDCLOUD) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.SOUNDCLOUD) primaryColor else textColor.copy(0.12f), cardShape)
                                     }
                                 )
-                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS && selectedStreamState == StreamingProvider.SOUNDCLOUD) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
+                                .then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE && selectedStreamState == StreamingProvider.SOUNDCLOUD) Modifier.border(1.5.dp, primaryColor.copy(0.72f), cardShape) else Modifier)
                                 .clickable {
                                     selectedStreamState = StreamingProvider.SOUNDCLOUD
                                     onStreamingProviderSelected(StreamingProvider.SOUNDCLOUD)
@@ -406,7 +406,7 @@ fun SettingsAndThemeEditor(
                         }
                     }
                     item {
-                        Column(modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.58f) else Modifier.clip(cardShape).background(surfaceColor)).padding(16.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.58f) else Modifier.clip(cardShape).background(surfaceColor)).padding(16.dp)) {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(stringResource(R.string.settings_skip_short_audio), color = textColor, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                 Text("Короче $minDurationSec сек", color = primaryColor, fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -493,7 +493,7 @@ fun SettingsAndThemeEditor(
                     if (selectedAppearanceTab == 0) {
                         item {
                         Column(
-                            modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -613,7 +613,7 @@ fun SettingsAndThemeEditor(
                                     )
                                     val previewShape = when (style) {
                                         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(22.dp)
-                                        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
+                                        LompeedVisualStyle.APPLE -> RoundedCornerShape(22.dp)
                                         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(9.dp)
                                         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(15.dp)
                                     }
@@ -621,7 +621,7 @@ fun SettingsAndThemeEditor(
                                         LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
                                             listOf(Color(0xFF241B35), Color(0xFF514078), Color(0xFF8B79C7))
                                         )
-                                        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+                                        LompeedVisualStyle.APPLE -> Brush.linearGradient(
                                             listOf(Color(0xFF14253C), Color(0xFF527B9D), Color(0xFFB4D7E9))
                                         )
                                         LompeedVisualStyle.MINIMALISM -> Brush.linearGradient(
@@ -633,7 +633,7 @@ fun SettingsAndThemeEditor(
                                     }
                                     val previewAccent = when (style) {
                                         LompeedVisualStyle.EXPRESSIVE -> Color(0xFFC8B7FF)
-                                        LompeedVisualStyle.LIQUID_GLASS -> Color(0xFFDDF5FF)
+                                        LompeedVisualStyle.APPLE -> Color(0xFFDDF5FF)
                                         LompeedVisualStyle.MINIMALISM -> Color(0xFFE8E8E8)
                                         LompeedVisualStyle.IOS_15 -> Color(0xFF6EA8FF)
                                     }
@@ -696,7 +696,7 @@ fun SettingsAndThemeEditor(
                                                 Row(
                                                     Modifier.fillMaxWidth().height(12.dp)
                                                         .clip(RoundedCornerShape(50.dp))
-                                                        .background(Color.Black.copy(alpha = if (style == LompeedVisualStyle.LIQUID_GLASS) 0.20f else 0.28f))
+                                                        .background(Color.Black.copy(alpha = if (style == LompeedVisualStyle.APPLE) 0.20f else 0.28f))
                                                         .padding(horizontal = 7.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -711,7 +711,7 @@ fun SettingsAndThemeEditor(
                                                     }
                                                 }
                                             }
-                                            if (style == LompeedVisualStyle.LIQUID_GLASS) {
+                                            if (style == LompeedVisualStyle.APPLE) {
                                                 Box(
                                                     Modifier.fillMaxSize()
                                                         .background(
@@ -760,10 +760,10 @@ fun SettingsAndThemeEditor(
                                 }
                             }
                         }
-                        if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
                             item {
                                 Column(
-                                    Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
+                                    Modifier.fillMaxWidth().then(if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) Modifier.liquidGlassSurface(RoundedCornerShape(26.dp), surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.62f) else Modifier.clip(RoundedCornerShape(24.dp)).background(surfaceColor).border(1.dp, textColor.copy(alpha = 0.08f), RoundedCornerShape(24.dp))).padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text("Настройки стекла", color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
