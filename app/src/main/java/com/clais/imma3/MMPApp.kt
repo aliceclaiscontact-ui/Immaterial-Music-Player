@@ -86,8 +86,13 @@ fun MMPApp(
     val preloadedYtStreams = remember { ConcurrentHashMap<String, Pair<Long, String>>() }
     val preloadingYtKeys = remember { ConcurrentHashMap.newKeySet<String>() }
     val prefs = remember { context.getSharedPreferences("mmp_prefs_v3", Context.MODE_PRIVATE) }
+    // Reset persisted year-scoped counters before the ViewModel's first load.
+    val annualStatsWereReset = remember(prefs) { StorageHelper.checkAndResetYearlyStats(prefs) }
     val listeningStatsViewModel: ListeningStatsViewModel = viewModel()
     val listeningStats by listeningStatsViewModel.stats.collectAsState()
+    LaunchedEffect(annualStatsWereReset) {
+        if (annualStatsWereReset) listeningStatsViewModel.reloadFromStorage()
+    }
     val firstLaunchDate = remember { StorageHelper.getOrInitFirstLaunchDate(context, prefs) }
 
     var showOnboarding by remember { mutableStateOf(!StorageHelper.isOnboardingCompleted(prefs)) }
