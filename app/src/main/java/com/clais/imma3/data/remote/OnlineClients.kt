@@ -13,7 +13,6 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -21,40 +20,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Builds a filesystem-safe component without discarding non-Latin writing systems.
- * Keep letters and digits from every Unicode script; replace path separators,
- * control characters, and unsupported punctuation rather than stripping whole words.
- */
-internal fun safeMediaFileComponent(value: String, maxLength: Int, fallback: String): String {
-    val cleaned = buildString(value.length) {
-        value.trim().forEach { character ->
-            when {
-                character.isLetterOrDigit() -> append(character)
-                character.isWhitespace() -> append(' ')
-                character in " _-().&'[]," -> append(character)
-                else -> append(' ')
-            }
-        }
-    }.replace(Regex("""\s+"""), " ")
-        .trim()
-        .trim('.', ' ')
-        .take(maxLength.coerceAtLeast(1))
-        .trim()
-        .trim('.', ' ')
-
-    return cleaned.ifBlank { fallback }
-}
-
-/** Stable short suffix prevents distinct tracks with identical visible metadata overwriting each other. */
-internal fun stableMediaFileSuffix(identity: String): String {
-    val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
-    val hex = "0123456789abcdef"
-    return digest.take(4).joinToString("") { byte ->
-        val value = byte.toInt() and 0xff
-        "${hex[value ushr 4]}${hex[value and 0x0f]}"
-    }
-}
 data class SoundCloudTrack(
     val id: Long,
     val title: String,
