@@ -1077,7 +1077,9 @@ fun MMPApp(
             addAction(MediaPlaybackService.ACTION_REQUEST_REPEAT)
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        prefs.edit().putBoolean(MediaPlaybackService.PREF_PLAYBACK_UI_ATTACHED, true).apply()
         onDispose {
+            prefs.edit().putBoolean(MediaPlaybackService.PREF_PLAYBACK_UI_ATTACHED, false).apply()
             try { context.unregisterReceiver(receiver) } catch (error: IllegalArgumentException) {
                 android.util.Log.w("MMPPlayer", "Playback command receiver already unregistered", error)
             }
