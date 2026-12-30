@@ -2,18 +2,24 @@ package com.clais.imma3.ui.home
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.clais.imma3.data.local.StorageHelper
 import com.clais.imma3.data.repository.ListeningStatsRepository
 import com.clais.imma3.data.repository.ListeningStatsSnapshot
 import com.clais.imma3.domain.splitArtists
 import com.clais.imma3.domain.model.DailyStatRecord
 import com.clais.imma3.domain.model.Track
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
 
 class ListeningStatsViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ListeningStatsRepository(application)
+    private val persistenceMutex = Mutex()
     private val _stats = MutableStateFlow(repository.load())
     val stats = _stats.asStateFlow()
 
@@ -61,9 +67,19 @@ class ListeningStatsViewModel(application: Application) : AndroidViewModel(appli
         )
         _stats.value = updated
 
-        if (countPlay) repository.saveTrackPlayCounts(playCounts)
-        if (updated.listenedSecondsTotal % 5 == 0) {
-            repository.saveSnapshot(updated, track, positionMs)
+        val shouldSaveSnapshot = updated.listenedSecondsTotal % 5 == 0
+        if (countPlay || shouldSaveSnapshot) {
+            // JSON serialization and SharedPreferences writes can become expensive
+            // as listening history grows. Keep both off the playback/UI thread and
+            // serialize writes so an older snapshot cannot overtake a newer one.
+            viewModelScope.launch(Dispatchers.IO) {
+                persistenceMutex.withLock {
+                    if (countPlay) repository.saveTrackPlayCounts(playCounts)
+                    if (shouldSaveSnapshot) {
+                        repository.saveSnapshot(updated, track, positionMs)
+                    }
+                }
+            }
         }
     }
 }
