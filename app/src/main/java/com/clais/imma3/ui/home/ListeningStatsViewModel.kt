@@ -74,7 +74,7 @@ class ListeningStatsViewModel(application: Application) : AndroidViewModel(appli
             // serialize writes so an older snapshot cannot overtake a newer one.
             viewModelScope.launch(Dispatchers.IO) {
                 persistenceMutex.withLock {
-                    if (countPlay) repository.saveTrackPlayCounts(playCounts)
+                    if (countPlay) repository.saveTrackPlayCounts(playCounts, updated.statsYear)
                     if (shouldSaveSnapshot) {
                         repository.saveSnapshot(updated, track, positionMs)
                     }
