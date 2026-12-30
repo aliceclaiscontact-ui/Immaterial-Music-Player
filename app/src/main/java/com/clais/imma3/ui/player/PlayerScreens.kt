@@ -100,6 +100,9 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private fun accentContentColor(accent: Color): Color =
+    if (accent.luminance() > 0.179f) Color(0xFF18181B) else Color.White
+
 @Composable
 private fun PlaybackStateIcon(
     isPlaying: Boolean,
@@ -210,7 +213,7 @@ fun MiniPlayerBar(
             )
         }
         IconButton(onClick = onPlayPause, modifier = Modifier.size(48.dp).clip(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.IOS_15) CircleShape else if (expressiveMiniPlayer) RoundedCornerShape(16.dp) else expressiveShape).background(primaryColor)) {
-            PlaybackStateIcon(isPlaying, Color.Black)
+            PlaybackStateIcon(isPlaying, accentContentColor(primaryColor))
         }
     }
 }
@@ -763,8 +766,7 @@ fun FullScreenPlayerOverlay(
                     ) {
                         PlaybackStateIcon(
                             isPlaying,
-                            if (minimalPlayer || ios15Player) Color(0xFF202027)
-                            else if (primaryColor.luminance() > 0.179f) Color.Black else Color.White,
+                            accentContentColor(primaryColor),
                             Modifier.size(34.dp)
                         )
                     }
@@ -1222,6 +1224,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     }
 
     val validArt = metadata.coverArt?.takeIf { !it.isRecycled }
+    val lyricsMenuContentColor =
+        if (surfaceColor.luminance() > 0.5f) Color(0xFF202027) else Color.White
 
     BoxWithConstraints(
         modifier = Modifier
@@ -1352,7 +1356,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             text = {
                                 Text(
                                     "Лупер по тексту",
-                                    color = if (hasSynchronizedLyrics) Color.White else Color.White.copy(alpha = 0.38f),
+                                    color = if (hasSynchronizedLyrics) lyricsMenuContentColor else lyricsMenuContentColor.copy(alpha = 0.38f),
                                     fontWeight = FontWeight.Medium
                                 )
                             },
@@ -1365,7 +1369,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Обновить текст", color = Color.White, fontWeight = FontWeight.Medium) },
+                            text = { Text("Обновить текст", color = lyricsMenuContentColor, fontWeight = FontWeight.Medium) },
                             leadingIcon = { Icon(Icons.Filled.CloudDownload, null, tint = primaryColor) },
                             onClick = {
                                 showLyricsMenu = false
@@ -1465,9 +1469,9 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
                         ) {
-                            Icon(Icons.Filled.CloudDownload, null, tint = Color.Black, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.CloudDownload, null, tint = accentContentColor(primaryColor), modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Найти текст", color = Color.Black, fontWeight = FontWeight.Medium)
+                            Text("Найти текст", color = accentContentColor(primaryColor), fontWeight = FontWeight.Medium)
                         }
                     }
                 } else {
@@ -1680,7 +1684,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             onClick = onPlayPause,
                             modifier = Modifier.size(48.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor)
                         ) {
-                            PlaybackStateIcon(isPlaying, Color.Black, Modifier.size(24.dp))
+                            PlaybackStateIcon(isPlaying, accentContentColor(primaryColor), Modifier.size(24.dp))
                         }
                         IconButton(onClick = onNext, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Filled.SkipNext, null, tint = Color.White, modifier = Modifier.size(24.dp))
@@ -1801,13 +1805,13 @@ fun CurvedSleepTimerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("Остановить после конца трека", color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Switch(checked = stopEndTrack, onCheckedChange = { stopEndTrack = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = primaryColor))
+                    Switch(checked = stopEndTrack, onCheckedChange = { stopEndTrack = it }, colors = SwitchDefaults.colors(checkedThumbColor = accentContentColor(primaryColor), checkedTrackColor = primaryColor))
                 }
             }
         },
         confirmButton = {
             Button(onClick = { onApplyTimer(selectedMinutes, stopEndTrack) }, shape = RoundedCornerShape(50), colors = ButtonDefaults.buttonColors(containerColor = primaryColor)) {
-                Text("Запустить", color = Color.Black, fontWeight = FontWeight.Medium)
+                Text("Запустить", color = accentContentColor(primaryColor), fontWeight = FontWeight.Medium)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = textColor.copy(0.7f)) } }
