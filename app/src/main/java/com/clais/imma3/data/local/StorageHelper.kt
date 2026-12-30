@@ -123,7 +123,7 @@ object StorageHelper {
         }
     }
 
-    fun saveLastQueue(prefs: SharedPreferences, queue: List<Track>) {
+    private fun saveQueueToKey(prefs: SharedPreferences, key: String, queue: List<Track>) {
         val arr = JSONArray()
         queue.forEach { track ->
             val obj = JSONObject().apply {
@@ -143,11 +143,11 @@ object StorageHelper {
             }
             arr.put(obj)
         }
-        prefs.edit().putString("last_saved_queue_v1", arr.toString()).apply()
+        prefs.edit().putString(key, arr.toString()).apply()
     }
 
-    fun loadLastQueue(prefs: SharedPreferences): List<Track> {
-        val raw = prefs.getString("last_saved_queue_v1", null) ?: return emptyList()
+    private fun loadQueueFromKey(prefs: SharedPreferences, key: String): List<Track> {
+        val raw = prefs.getString(key, null) ?: return emptyList()
         val list = mutableListOf<Track>()
         try {
             val arr = JSONArray(raw)
@@ -171,8 +171,26 @@ object StorageHelper {
                     )
                 )
             }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not decode saved device track", error); Unit }
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not decode saved queue key=$key", error)
+        }
         return list
+    }
+
+    fun saveLastQueue(prefs: SharedPreferences, queue: List<Track>) =
+        saveQueueToKey(prefs, "last_saved_queue_v1", queue)
+
+    fun loadLastQueue(prefs: SharedPreferences): List<Track> =
+        loadQueueFromKey(prefs, "last_saved_queue_v1")
+
+    fun saveUnshuffledQueue(prefs: SharedPreferences, queue: List<Track>) =
+        saveQueueToKey(prefs, "unshuffled_queue_v1", queue)
+
+    fun loadUnshuffledQueue(prefs: SharedPreferences): List<Track> =
+        loadQueueFromKey(prefs, "unshuffled_queue_v1")
+
+    fun clearUnshuffledQueue(prefs: SharedPreferences) {
+        prefs.edit().remove("unshuffled_queue_v1").apply()
     }
 
     fun saveDeviceLibraryCache(context: Context, tracks: List<Track>) {
