@@ -200,6 +200,9 @@ object StorageHelper {
                 throw error
             }
         } catch (error: Throwable) {
+            // If file persistence fails, prefer the SharedPreferences fallback on
+            // the next read rather than an older atomic-file snapshot.
+            runCatching { atomicFile.delete() }
             android.util.Log.w("MMP", "Could not persist queue file=$fileName", error)
             false
         }
@@ -207,10 +210,13 @@ object StorageHelper {
 
     private fun loadQueueFromFile(context: Context, fileName: String): List<Track>? {
         val atomicFile = android.util.AtomicFile(File(context.filesDir, fileName))
-        if (!atomicFile.baseFile.exists()) return null
         return try {
+            // Always use openRead(): AtomicFile restores its backup after an
+            // interrupted write, even when the base file is temporarily absent.
             val raw = atomicFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
             decodeQueue(raw)
+        } catch (_: java.io.FileNotFoundException) {
+            null
         } catch (error: Throwable) {
             android.util.Log.w("MMP", "Could not decode queue file=$fileName; trying legacy preferences", error)
             null
