@@ -654,7 +654,7 @@ fun FullScreenPlayerOverlay(
                                 onSetLoopPointB(null)
                                 showAbLooperBar = false
                             },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(Icons.Filled.Close, "Сброс", tint = textColor.copy(0.7f), modifier = Modifier.size(16.dp))
                         }
@@ -726,7 +726,7 @@ fun FullScreenPlayerOverlay(
                     Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
                         IconButton(
                             onClick = onToggleShuffle,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                 .background(if (isShuffleEnabled) primaryColor.copy(0.18f) else Color.Transparent)
                         ) {
                             Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor.copy(0.65f), modifier = Modifier.size(22.dp))
@@ -789,7 +789,7 @@ fun FullScreenPlayerOverlay(
                         val repeatTint = if (repeatMode == RepeatMode.OFF) textColor.copy(0.65f) else primaryColor
                         IconButton(
                             onClick = onToggleRepeat,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                 .background(if (repeatMode != RepeatMode.OFF) primaryColor.copy(0.18f) else Color.Transparent)
                         ) {
                             Icon(
@@ -880,11 +880,11 @@ fun FullScreenPlayerOverlay(
                                 Icon(Icons.Filled.VolumeUp, "Громче", tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(19.dp))
                             }
                             Row(
-                                Modifier.fillMaxWidth().height(46.dp),
+                                Modifier.fillMaxWidth().height(52.dp),
                                 horizontalArrangement = Arrangement.SpaceEvenly,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(44.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
+                                IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                                 IconButton(onClick = onOpenSleepTimerClick) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(22.dp)) }
                                 IconButton(onClick = onOpenQueueClick) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
                                 IconButton(onClick = onAddToPlaylistClick) { Icon(Icons.Filled.PlaylistAdd, "Добавить в плейлист", tint = Color.White.copy(alpha = 0.90f), modifier = Modifier.size(23.dp)) }
@@ -898,10 +898,10 @@ fun FullScreenPlayerOverlay(
                                     "Повтор", tint = if (repeatMode == RepeatMode.OFF) textColor.copy(alpha = 0.60f) else textColor, modifier = Modifier.size(21.dp))
                             }
                             TextButton(onClick = { showSpeedPitchPopup = true }) { Text(speedText, color = textColor.copy(alpha = 0.78f), fontWeight = FontWeight.Medium, fontSize = 13.sp) }
-                            IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = textColor, modifier = Modifier.size(22.dp)) }
-                            IconButton(onClick = onOpenSleepTimerClick, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = textColor.copy(alpha = 0.78f), modifier = Modifier.size(21.dp)) }
-                            IconButton(onClick = onToggleShuffle, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor.copy(alpha = 0.65f), modifier = Modifier.size(21.dp)) }
-                            IconButton(onClick = onOpenQueueClick, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = textColor, modifier = Modifier.size(22.dp)) }
+                            IconButton(onClick = { showFullLyricsOverlay = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.FormatQuote, "Текст песни", tint = textColor, modifier = Modifier.size(22.dp)) }
+                            IconButton(onClick = onOpenSleepTimerClick, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Bedtime, "Таймер сна", tint = textColor.copy(alpha = 0.78f), modifier = Modifier.size(21.dp)) }
+                            IconButton(onClick = onToggleShuffle, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Shuffle, "Перемешать", tint = if (isShuffleEnabled) primaryColor else textColor.copy(alpha = 0.65f), modifier = Modifier.size(21.dp)) }
+                            IconButton(onClick = onOpenQueueClick, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.QueueMusic, "Очередь", tint = textColor, modifier = Modifier.size(22.dp)) }
                         }
                     }
                     LompeedVisualStyle.IOS_15 -> {
@@ -1107,7 +1107,7 @@ fun SpeedPitchSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
                         onClick = { onSpeedPitchChange(speed, round1((pitch - 0.1f).coerceIn(0.1f, 5.0f))) },
-                        modifier = Modifier.size(38.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                     ) {
                         Icon(Icons.Filled.Remove, "-0.1", tint = primaryColor)
                     }
@@ -1120,7 +1120,7 @@ fun SpeedPitchSheet(
                     )
                     IconButton(
                         onClick = { onSpeedPitchChange(speed, round1((pitch + 0.1f).coerceIn(0.1f, 5.0f))) },
-                        modifier = Modifier.size(38.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                     ) {
                         Icon(Icons.Filled.Add, "+0.1", tint = primaryColor)
                     }
@@ -1270,7 +1270,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             Text("ТЕКСТ ПЕСНИ", color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
                             Text(track.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        IconButton(onClick = onClose, modifier = Modifier.size(34.dp)) {
+                        IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Filled.Close, "Закрыть", tint = Color.White.copy(alpha = 0.8f))
                         }
                     }
@@ -1320,7 +1320,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
             ) {
                 IconButton(
                     onClick = onClose,
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(0.14f))
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(0.14f))
                 ) {
                     Icon(Icons.Filled.KeyboardArrowDown, "Закрыть", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
@@ -1330,7 +1330,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = { isLyricsExpanded = false },
-                        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(0.14f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(0.14f))
                     ) {
                         Icon(Icons.Filled.ExpandMore, "Свернуть текст", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
@@ -1338,7 +1338,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 Box {
                     IconButton(
                         onClick = { showLyricsMenu = true },
-                        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(0.14f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(0.14f))
                     ) {
                         Icon(Icons.Filled.MoreVert, "Меню текста", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
@@ -1673,16 +1673,16 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        IconButton(onClick = onPrev, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = onPrev, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Filled.SkipPrevious, null, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         IconButton(
                             onClick = onPlayPause,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor)
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(MMPShapeRadii.small)).background(primaryColor)
                         ) {
                             PlaybackStateIcon(isPlaying, Color.Black, Modifier.size(24.dp))
                         }
-                        IconButton(onClick = onNext, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = onNext, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Filled.SkipNext, null, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
