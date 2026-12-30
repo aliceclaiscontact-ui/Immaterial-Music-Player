@@ -242,10 +242,6 @@ class MediaPlaybackService : MediaSessionService() {
                 applyAudioEffects(audioSessionId)
             }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY) applyAudioEffects()
-            }
-
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val cause = generateSequence(error as Throwable?) { it.cause }
                     .take(8)
@@ -278,6 +274,7 @@ class MediaPlaybackService : MediaSessionService() {
                 updateWidgetState()
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) applyAudioEffects()
                 val stateName = when (playbackState) {
                     Player.STATE_IDLE -> "IDLE"
                     Player.STATE_BUFFERING -> "BUFFERING"
