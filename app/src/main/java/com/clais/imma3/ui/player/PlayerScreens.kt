@@ -487,7 +487,6 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
-            {
             val targetScale = if (isPlaying) 1f else 0.94f
             val coverScale by animateFloatAsState(targetValue = targetScale, animationSpec = tween(250), label = "coverScale")
             var coverWidthPx by remember { mutableFloatStateOf(1f) }
@@ -578,7 +577,6 @@ fun FullScreenPlayerOverlay(
                         Text(doubleTapFeedback ?: "", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 18.sp)
                     }
                 }
-            }
             }
 
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -692,9 +690,22 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
+                    val actualProgress = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
+                    var scrubProgress by remember(track.id) { mutableFloatStateOf(actualProgress) }
+                    var isScrubbing by remember(track.id) { mutableStateOf(false) }
+                    LaunchedEffect(actualProgress, isScrubbing) {
+                        if (!isScrubbing) scrubProgress = actualProgress
+                    }
                     Slider(
-                        value = (currentPosMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f),
-                        onValueChange = { fraction -> onSeek((fraction * safeDur).toLong()) },
+                        value = if (isScrubbing) scrubProgress else actualProgress,
+                        onValueChange = {
+                            scrubProgress = it
+                            isScrubbing = true
+                        },
+                        onValueChangeFinished = {
+                            onSeek((scrubProgress * safeDur).toLong())
+                            isScrubbing = false
+                        },
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
                             thumbColor = if (ios15Player) Color.White else textColor,
