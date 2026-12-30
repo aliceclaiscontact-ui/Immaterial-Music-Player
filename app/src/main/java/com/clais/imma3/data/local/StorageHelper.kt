@@ -395,38 +395,97 @@ object StorageHelper {
         } catch (_: Exception) { emptySet() }
     }
 
-    fun saveTagOverrides(prefs: SharedPreferences, map: Map<Long, TrackTagOverride>) {
+    private fun encodeTagOverrides(map: Map<Long, TrackTagOverride>): String {
         val root = JSONObject()
-        map.forEach { (id, ov) ->
-            val obj = JSONObject()
-            obj.put("title", ov.title)
-            obj.put("artist", ov.artist)
-            obj.put("album", ov.album)
-            if (ov.coverUri != null) obj.put("coverUri", ov.coverUri)
-            if (ov.lyrics != null) obj.put("lyrics", ov.lyrics)
-            root.put(id.toString(), obj)
+        map.forEach { (id, override) ->
+            root.put(id.toString(), JSONObject().apply {
+                put("title", override.title)
+                put("artist", override.artist)
+                put("album", override.album)
+                if (override.coverUri != null) put("coverUri", override.coverUri)
+                if (override.lyrics != null) put("lyrics", override.lyrics)
+            })
         }
-        prefs.edit().putString("track_tag_overrides", root.toString()).apply()
+        return root.toString()
     }
 
-    fun loadTagOverrides(prefs: SharedPreferences): Map<Long, TrackTagOverride> {
-        return try {
-            val root = JSONObject(prefs.getString("track_tag_overrides", "{}") ?: "{}")
-            val map = mutableMapOf<Long, TrackTagOverride>()
-            root.keys().forEach { k ->
-                k.toLongOrNull()?.let { id ->
-                    val obj = root.getJSONObject(k)
-                    map[id] = TrackTagOverride(
-                        title = obj.optString("title", ""),
-                        artist = obj.optString("artist", ""),
-                        album = obj.optString("album", ""),
-                        coverUri = obj.optString("coverUri", "").ifBlank { null },
-                        lyrics = obj.optString("lyrics", "").ifBlank { null }
-                    )
-                }
+    private fun decodeTagOverrides(raw: String): Map<Long, TrackTagOverride> {
+        val root = JSONObject(raw)
+        val map = mutableMapOf<Long, TrackTagOverride>()
+        root.keys().forEach { key ->
+            key.toLongOrNull()?.let { id ->
+                val obj = root.getJSONObject(key)
+                map[id] = TrackTagOverride(
+                    title = obj.optString("title", ""),
+                    artist = obj.optString("artist", ""),
+                    album = obj.optString("album", ""),
+                    coverUri = obj.optString("coverUri", "").ifBlank { null },
+                    lyrics = obj.optString("lyrics", "").ifBlank { null }
+                )
             }
-            map
-        } catch (_: Exception) { emptyMap() }
+        }
+        return map
+    }
+
+    private fun saveTagOverridesToFile(context: Context, raw: String): Boolean {
+        val atomicFile = android.util.AtomicFile(File(context.filesDir, "track_tag_overrides_v2.json"))
+        return try {
+            val output = atomicFile.startWrite()
+            try {
+                output.write(raw.toByteArray(Charsets.UTF_8))
+                atomicFile.finishWrite(output)
+                true
+            } catch (error: Throwable) {
+                atomicFile.failWrite(output)
+                throw error
+            }
+        } catch (error: Throwable) {
+            runCatching { atomicFile.delete() }
+            android.util.Log.w("MMP", "Could not save track tag overrides", error)
+            false
+        }
+    }
+
+    fun saveTagOverrides(context: Context, prefs: SharedPreferences, map: Map<Long, TrackTagOverride>) {
+        val raw = encodeTagOverrides(map)
+        if (saveTagOverridesToFile(context, raw)) {
+            prefs.edit().remove("track_tag_overrides").apply()
+        } else {
+            // Retain the previous format as a fallback if file storage is unavailable.
+            prefs.edit().putString("track_tag_overrides", raw).apply()
+        }
+    }
+
+    fun loadTagOverrides(context: Context, prefs: SharedPreferences): Map<Long, TrackTagOverride> {
+        val atomicFile = android.util.AtomicFile(File(context.filesDir, "track_tag_overrides_v2.json"))
+        val fileRaw = try {
+            atomicFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } catch (_: java.io.FileNotFoundException) {
+            null
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not read track tag override file; trying legacy preferences", error)
+            null
+        }
+        if (fileRaw != null) {
+            return try {
+                decodeTagOverrides(fileRaw)
+            } catch (error: Throwable) {
+                android.util.Log.w("MMP", "Could not decode track tag override file", error)
+                emptyMap()
+            }
+        }
+
+        val legacyRaw = prefs.getString("track_tag_overrides", null) ?: return emptyMap()
+        val legacy = try {
+            decodeTagOverrides(legacyRaw)
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not decode legacy track tag overrides", error)
+            emptyMap()
+        }
+        if (saveTagOverridesToFile(context, legacyRaw)) {
+            prefs.edit().remove("track_tag_overrides").apply()
+        }
+        return legacy
     }
 
     fun saveTrackPlayCounts(prefs: SharedPreferences, counts: Map<Long, Int>) {
