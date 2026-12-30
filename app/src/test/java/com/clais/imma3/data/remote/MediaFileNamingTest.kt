@@ -36,6 +36,6 @@ class MediaFileNamingTest {
         val first = stableMediaFileSuffix("artist\ntitle\nsource-a")
         assertEquals(first, stableMediaFileSuffix("artist\ntitle\nsource-a"))
         assertNotEquals(first, stableMediaFileSuffix("artist\ntitle\nsource-b"))
-        assertEquals(8, first.length)
+        assertEquals(16, first.length)
     }
 }
