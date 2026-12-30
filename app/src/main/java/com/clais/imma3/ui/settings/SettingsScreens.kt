@@ -866,7 +866,7 @@ fun SettingsAndThemeEditor(
                 ) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
-                            IconButton(onClick = { activeSettingsMenu = "MAIN" }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { activeSettingsMenu = "MAIN" }, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Filled.ArrowBackIosNew, null, tint = textColor, modifier = Modifier.size(20.dp))
                             }
                             Text(stringResource(R.string.settings_sound_and_equalizer), color = textColor, fontWeight = FontWeight.Black, fontSize = 21.sp, textAlign = TextAlign.Start)
