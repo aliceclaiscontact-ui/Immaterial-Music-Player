@@ -311,27 +311,13 @@ fun FullScreenPlayerOverlay(
     Box(modifier = Modifier.fillMaxSize().background(bgColor).clickable(enabled = true, onClick = {})) {
         when (visualStyle) {
             LompeedVisualStyle.APPLE -> {
-                Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
-                    if (validArt != null) {
-                        Image(validArt.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    } else {
-                        Box(Modifier.fillMaxSize().background(bgColor))
-                    }
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.00f to Color.Black.copy(alpha = 0.10f),
-                                    0.34f to Color.Black.copy(alpha = 0.08f),
-                                    0.54f to Color.Black.copy(alpha = 0.24f),
-                                    0.72f to Color.Black.copy(alpha = 0.50f),
-                                    0.88f to Color.Black.copy(alpha = 0.72f),
-                                    1.00f to Color.Black.copy(alpha = 0.88f)
-                                )
-                            )
-                        )
-                    )
-                }
+                ArtworkAtmosphere(
+                    bitmap = validArt,
+                    accentColor = primaryColor,
+                    backgroundColor = bgColor,
+                    modifier = Modifier.fillMaxSize(),
+                    overlayAlpha = 0.78f
+                )
             }
             LompeedVisualStyle.IOS_15 -> {
                 Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
@@ -519,7 +505,7 @@ fun FullScreenPlayerOverlay(
                             Modifier.border(
                                 1.dp,
                                 Brush.linearGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f), primaryColor.copy(alpha = 0.30f))),
-                                RoundedCornerShape(34.dp)
+                                RoundedCornerShape(8.dp)
                             )
                         } else Modifier
                     )
