@@ -435,14 +435,9 @@ fun QueueManagementSheet(
                                         isDragging || isDropTarget -> Modifier.clip(rowShape)
                                             .background(if (isDragging) primaryColor.copy(0.18f) else primaryColor.copy(0.10f))
                                             .border(1.5.dp, primaryColor.copy(0.72f), rowShape)
-                                        visualStyle == LompeedVisualStyle.APPLE -> Modifier.prismalDynamicGlassSurface(
-                                            shape = rowShape,
-                                            cornerRadius = if (expressiveQueue) 19.dp else 22.dp,
-                                            surfaceColor = surfaceColor,
-                                            primaryColor = primaryColor,
-                                            isLightMode = textColor.luminance() < 0.5f,
-                                            depth = 0.34f
-                                        )
+                                        visualStyle == LompeedVisualStyle.APPLE -> Modifier.clip(rowShape)
+                                            .background(surfaceColor.copy(alpha = 0.94f))
+                                            .border(1.dp, textColor.copy(alpha = 0.12f), rowShape)
                                         else -> Modifier.clip(rowShape)
                                             .background(if (expressiveQueue) surfaceColor.copy(alpha = 0.66f) else textColor.copy(0.045f))
                                     }
