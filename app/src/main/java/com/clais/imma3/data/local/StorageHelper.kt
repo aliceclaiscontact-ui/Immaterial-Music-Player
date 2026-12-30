@@ -32,19 +32,27 @@ object StorageHelper {
         prefs.edit().putString("active_streaming_provider", provider.name).commit()
     }
 
-    fun checkAndResetYearlyStats(prefs: SharedPreferences) {
+    /**
+     * Resets year-scoped counters synchronously before the stats ViewModel loads.
+     * Returning whether a reset happened lets an already-retained ViewModel reload
+     * instead of writing its stale in-memory snapshot back over the cleared data.
+     */
+    fun checkAndResetYearlyStats(prefs: SharedPreferences): Boolean {
         val currentYear = Calendar.getInstance().get(Calendar.YEAR)
         val savedYear = prefs.getInt("stats_current_year", currentYear)
         if (currentYear > savedYear) {
-            prefs.edit()
+            return prefs.edit()
                 .putInt("stats_current_year", currentYear)
                 .putInt("listened_seconds_total", 0)
                 .remove("artist_listen_seconds")
                 .remove("track_play_counts_all")
-                .apply()
-        } else if (!prefs.contains("stats_current_year")) {
-            prefs.edit().putInt("stats_current_year", currentYear).apply()
+                .remove("daily_history_stats")
+                .commit()
         }
+        if (!prefs.contains("stats_current_year")) {
+            prefs.edit().putInt("stats_current_year", currentYear).commit()
+        }
+        return false
     }
 
     fun getOrInitFirstLaunchDate(context: Context, prefs: SharedPreferences): String {
@@ -117,7 +125,7 @@ object StorageHelper {
 
     fun saveLastQueue(prefs: SharedPreferences, queue: List<Track>) {
         val arr = JSONArray()
-        queue.take(150).forEach { track ->
+        queue.forEach { track ->
             val obj = JSONObject().apply {
                 put("id", track.id)
                 put("uri", track.uri.toString())
