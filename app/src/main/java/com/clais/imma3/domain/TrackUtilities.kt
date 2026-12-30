@@ -19,6 +19,7 @@ import android.util.LruCache
 import com.clais.imma3.domain.model.*
 import java.io.File
 import java.io.StringReader
+import java.security.MessageDigest
 import java.util.Locale
 import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
@@ -34,6 +35,40 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
+/**
+ * Builds a filesystem-safe component without discarding non-Latin writing systems.
+ * Keep letters and digits from every Unicode script; replace path separators,
+ * control characters, and unsupported punctuation rather than stripping whole words.
+ */
+internal fun safeMediaFileComponent(value: String, maxLength: Int, fallback: String): String {
+    val cleaned = buildString(value.length) {
+        value.trim().forEach { character ->
+            when {
+                character.isLetterOrDigit() -> append(character)
+                character.isWhitespace() -> append(' ')
+                character in " _-().&'[]," -> append(character)
+                else -> append(' ')
+            }
+        }
+    }.replace(Regex("""\s+"""), " ")
+        .trim()
+        .trim('.', ' ')
+        .take(maxLength.coerceAtLeast(1))
+        .trim()
+        .trim('.', ' ')
+
+    return cleaned.ifBlank { fallback }
+}
+
+/** Stable short suffix prevents distinct tracks with identical visible metadata overwriting each other. */
+internal fun stableMediaFileSuffix(identity: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
+    val hex = "0123456789abcdef"
+    return digest.take(4).joinToString("") { byte ->
+        val value = byte.toInt() and 0xff
+        "${hex[value ushr 4]}${hex[value and 0x0f]}"
+    }
+}
 object CoverCache {
     // Keep the artwork cache bounded by actual bitmap memory, not entry count.
     // 8 MiB minimum and 32 MiB maximum avoid starving low-memory devices while
@@ -561,6 +596,8 @@ fun parseTtmlText(raw: String): List<LyricLine>? {
     }
 }
 
+const val UNSYNCED_LYRICS_TIMESTAMP_MS: Long = Long.MAX_VALUE
+
 fun parseLrcText(raw: String): List<LyricLine> {
     if (raw.isBlank()) return emptyList()
     parseTtmlText(raw)?.let { return it }
@@ -604,17 +641,21 @@ fun parseLrcText(raw: String): List<LyricLine> {
         }
     }
     if (lines.isNotEmpty()) return lines.sortedBy { it.timeMs }
-    return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapIndexed { index, line ->
+    // Plain lyrics have no synchronization metadata. Never fabricate timestamps:
+    // doing so creates a fake karaoke highlight that drifts away from the recording.
+    return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
         val (mainText, backgroundText) = splitLyricBackgroundVocal(line)
-        LyricLine(index * 4_000L, mainText, backgroundText = backgroundText)
+        LyricLine(UNSYNCED_LYRICS_TIMESTAMP_MS, mainText, backgroundText = backgroundText)
     }
 }
 
 fun getOfflineLyricsFile(context: Context, artist: String, title: String): File {
     val dir = File(context.filesDir, "lyrics_offline")
     if (!dir.exists()) dir.mkdirs()
-    val clean = "${artist}_$title".replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "").trim().take(60)
-    return File(dir, "$clean.lrc")
+    val cleanArtist = safeMediaFileComponent(artist, 28, "Unknown artist")
+    val cleanTitle = safeMediaFileComponent(title, 36, "Untitled")
+    val suffix = stableMediaFileSuffix("$artist\n$title")
+    return File(dir, "${cleanArtist}_${cleanTitle}_$suffix.lrc")
 }
 
 fun saveOfflineLyrics(context: Context, artist: String, title: String, lrcText: String) {
@@ -626,8 +667,21 @@ fun saveOfflineLyrics(context: Context, artist: String, title: String, lrcText: 
 
 fun loadOfflineLyrics(context: Context, artist: String, title: String): String? {
     return try {
-        val f = getOfflineLyricsFile(context, artist, title)
-        if (f.exists() && f.canRead()) f.readText() else null
+        val currentFile = getOfflineLyricsFile(context, artist, title)
+        if (currentFile.exists() && currentFile.canRead()) return currentFile.readText()
+
+        // Read the legacy ASCII/Cyrillic-only cache key once, then migrate it to
+        // the Unicode-safe, collision-resistant filename on the next successful read.
+        val dir = currentFile.parentFile ?: return null
+        val legacyName = "${artist}_$title"
+            .replace(Regex("[^a-zA-Z0-9а-яА-ЯёЁ _-]"), "")
+            .trim()
+            .take(60)
+        val legacyFile = File(dir, "$legacyName.lrc")
+        if (!legacyFile.exists() || !legacyFile.canRead()) return null
+        legacyFile.readText().also { legacyText ->
+            runCatching { currentFile.writeText(legacyText) }
+        }
     } catch (_: Throwable) { null }
 }
 
