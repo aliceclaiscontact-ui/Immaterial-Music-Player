@@ -8,8 +8,6 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.database.ContentObserver
-import android.media.audiofx.BassBoost
-import android.media.audiofx.Equalizer
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -216,8 +214,6 @@ fun MMPApp(
         return
     }
 
-    var activeAudioSessionId by remember { mutableIntStateOf(0) }
-
     var currentTrack by remember { mutableStateOf<Track?>(null) }
     var currentPlaybackSource by remember { mutableStateOf(prefs.getString("last_playback_source", "Моя Медиатека") ?: "Моя Медиатека") }
     var currentMetadata by remember { mutableStateOf(DetailedMetadata()) }
@@ -265,67 +261,6 @@ fun MMPApp(
         if (!isPlaying && downloadingPlaylistTitle == null) {
             delay(7200_000L)
             onKillAppIdle()
-        }
-    }
-
-    val globalEqRef = remember { mutableStateOf<Equalizer?>(null) }
-    val globalBassRef = remember { mutableStateOf<BassBoost?>(null) }
-    val boundSessionId = remember { mutableIntStateOf(-1) }
-
-    fun applySystemEqualizer(sessionId: Int) {
-        val targetSession = if (sessionId > 0) sessionId else 0
-        try {
-            val enabled = prefs.getBoolean("eq_enabled", false)
-            if (globalEqRef.value == null || boundSessionId.intValue != targetSession) {
-                try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release previous Equalizer instance", error); Unit }
-                try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release previous BassBoost instance", error); Unit }
-                globalEqRef.value = Equalizer(0, targetSession)
-                globalBassRef.value = BassBoost(0, targetSession)
-                boundSessionId.intValue = targetSession
-            }
-
-            val eq = globalEqRef.value
-            val bass = globalBassRef.value
-            eq?.enabled = enabled
-            bass?.enabled = enabled
-
-            if (enabled && eq != null) {
-                val range = eq.bandLevelRange
-                val minMb = range[0].toInt()
-                val maxMb = range[1].toInt()
-                val bands = listOf(
-                    prefs.getFloat("eq_b0", 0f),
-                    prefs.getFloat("eq_b1", 0f),
-                    prefs.getFloat("eq_b2", 0f),
-                    prefs.getFloat("eq_b3", 0f),
-                    prefs.getFloat("eq_b4", 0f)
-                )
-                val numBands = eq.numberOfBands.toInt()
-                for (b in 0 until numBands) {
-                    val db = bands.getOrElse(b) { 0f }
-                    val mb = (db * 100f).toInt().coerceIn(minMb, maxMb).toShort()
-                    eq.setBandLevel(b.toShort(), mb)
-                }
-            }
-            if (bass != null && bass.strengthSupported) {
-                val prefBass = if (enabled) prefs.getInt("bass_boost_level", 0) * 10 else 0
-                bass.setStrength(prefBass.coerceIn(0, 1000).toShort())
-            }
-        } catch (error: Throwable) { android.util.Log.w("MMP", "Could not apply audio effects to the playback session", error); Unit }
-    }
-
-    DisposableEffect(Unit) {
-        val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _: SharedPreferences?, key: String? ->
-            if (key != null && (key.startsWith("eq_") || key == "bass_boost_level")) {
-                applySystemEqualizer(activeAudioSessionId)
-            }
-        }
-        prefs.registerOnSharedPreferenceChangeListener(prefListener)
-
-        onDispose {
-            prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
-            try { globalEqRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release Equalizer instance during cleanup", error); Unit }
-            try { globalBassRef.value?.release() } catch (error: Throwable) { android.util.Log.w("MMP", "Could not release BassBoost instance during cleanup", error); Unit }
         }
     }
 
@@ -885,11 +820,6 @@ fun MMPApp(
                 }
             }
 
-            override fun onAudioSessionIdChanged(audioSessionId: Int) {
-                activeAudioSessionId = audioSessionId
-                applySystemEqualizer(audioSessionId)
-            }
-
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 when (reason) {
                     Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> {
@@ -918,7 +848,6 @@ fun MMPApp(
                     if (exoPlayer.playWhenReady != wantsPlayback) {
                         exoPlayer.playWhenReady = wantsPlayback
                     }
-                    applySystemEqualizer(activeAudioSessionId)
                     currentTrack?.let { trk ->
                         val realDur = exoPlayer.duration
                         if (realDur > 1000L && (
