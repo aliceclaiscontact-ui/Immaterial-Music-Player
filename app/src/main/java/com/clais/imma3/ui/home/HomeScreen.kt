@@ -93,7 +93,7 @@ fun HomeScreen(
             fontSize = when (themeConfig.visualStyle) {
                 LompeedVisualStyle.MINIMALISM -> 30.sp
                 LompeedVisualStyle.IOS_15 -> 34.sp
-                LompeedVisualStyle.LIQUID_GLASS -> 29.sp
+                LompeedVisualStyle.APPLE -> 29.sp
                 LompeedVisualStyle.EXPRESSIVE -> 26.sp
             },
             fontWeight = when (themeConfig.visualStyle) {
@@ -237,7 +237,7 @@ fun ListeningStatisticsContent(
 ) {
     val statsShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(24.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(28.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(28.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(16.dp)
     }
@@ -279,7 +279,7 @@ fun ListeningStatisticsContent(
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.liquidGlassSurface(
                                 statsShape, surfaceColor, primaryColor,
                                 isLightMode = textColor.luminance() < 0.5f,
@@ -301,7 +301,7 @@ fun ListeningStatisticsContent(
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.liquidGlassSurface(
                                 statsShape, surfaceColor, primaryColor,
                                 isLightMode = textColor.luminance() < 0.5f,
@@ -348,7 +348,7 @@ fun ListeningStatisticsContent(
                 Column(
                     modifier = Modifier.fillMaxWidth()
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.liquidGlassSurface(
                                 statsShape, surfaceColor, primaryColor,
                                 isLightMode = textColor.luminance() < 0.5f,
@@ -377,7 +377,7 @@ fun ListeningStatisticsContent(
                 Column(
                     modifier = Modifier.fillMaxWidth()
                     .then(
-                        if (visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                        if (visualStyle == LompeedVisualStyle.APPLE) {
                             Modifier.liquidGlassSurface(
                                 statsShape, surfaceColor, primaryColor,
                                 isLightMode = textColor.luminance() < 0.5f,
@@ -429,7 +429,7 @@ private fun MyWaveHeroCard(
 ) {
     val shape = when (themeConfig.visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(34.dp)
-        LompeedVisualStyle.LIQUID_GLASS -> RoundedCornerShape(38.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(38.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(20.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(24.dp)
     }
@@ -448,7 +448,7 @@ private fun MyWaveHeroCard(
         LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
             listOf(Color(0xFF090B12), primaryColor.copy(alpha = 0.55f), Color(0xFF21152D))
         )
-        LompeedVisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+        LompeedVisualStyle.APPLE -> Brush.linearGradient(
             listOf(Color(0xFF23364B), primaryColor.copy(alpha = 0.26f), Color(0xFF101824))
         )
         LompeedVisualStyle.MINIMALISM -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
@@ -460,7 +460,7 @@ private fun MyWaveHeroCard(
             .clip(shape)
             .background(cardBackground)
             .then(
-                if (themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS) {
+                if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
                     Modifier.border(
                         1.dp,
                         Brush.linearGradient(
@@ -477,7 +477,7 @@ private fun MyWaveHeroCard(
             .padding(horizontal = 19.dp, vertical = 17.dp)
     ) {
         if (themeConfig.visualStyle == LompeedVisualStyle.EXPRESSIVE ||
-            themeConfig.visualStyle == LompeedVisualStyle.LIQUID_GLASS
+            themeConfig.visualStyle == LompeedVisualStyle.APPLE
         ) {
             Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 55.dp, y = (-88).dp)
