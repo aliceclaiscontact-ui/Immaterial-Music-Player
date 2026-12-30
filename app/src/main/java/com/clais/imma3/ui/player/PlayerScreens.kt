@@ -414,12 +414,9 @@ fun FullScreenPlayerOverlay(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
                         containerColor = Color.Transparent,
-                        modifier = if (visualStyle == LompeedVisualStyle.APPLE) {
-                            Modifier.prismalDynamicGlassSurface(
-                                shape = RoundedCornerShape(20.dp), surfaceColor = surfaceColor,
-                                primaryColor = primaryColor, isLightMode = textColor.luminance() < 0.5f, depth = 0.76f
-                            )
-                        } else Modifier.background(surfaceColor)
+                        modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                            .background(surfaceColor)
+                            .border(1.dp, textColor.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
                     ) {
                         DropdownMenuItem(
                             text = { Text("Повтор фрагмента", color = textColor, fontWeight = FontWeight.Medium) },
@@ -622,14 +619,14 @@ fun FullScreenPlayerOverlay(
                     Spacer(modifier = Modifier.width(12.dp))
                     IconButton(
                         onClick = onAddToPlaylistClick,
-                        modifier = Modifier.size(44.dp)
+                        modifier = Modifier.size(48.dp)
                             .clip(if (expressivePlayer) RoundedCornerShape(15.dp) else CircleShape)
-                            .background(if (liquidGlassPlayer || ios15Player || minimalPlayer) Color.Transparent else primaryColor.copy(0.14f))
+                            .background(if (ios15Player || minimalPlayer) Color.Transparent else primaryColor.copy(0.14f))
                     ) {
                         Icon(
                             Icons.Filled.Add,
                             "Добавить в плейлист",
-                            tint = if (liquidGlassPlayer || ios15Player) Color.White else if (minimalPlayer) textColor else primaryColor,
+                            tint = if (ios15Player) Color.White else if (minimalPlayer) textColor else primaryColor,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -700,9 +697,9 @@ fun FullScreenPlayerOverlay(
                         onValueChange = { fraction -> onSeek((fraction * safeDur).toLong()) },
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
-                            thumbColor = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                            activeTrackColor = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                            inactiveTrackColor = (if (liquidGlassPlayer || ios15Player) Color.White else textColor).copy(alpha = 0.30f)
+                            thumbColor = if (ios15Player) Color.White else textColor,
+                            activeTrackColor = if (ios15Player) Color.White else textColor,
+                            inactiveTrackColor = (if (ios15Player) Color.White else textColor).copy(alpha = 0.30f)
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -742,15 +739,15 @@ fun FullScreenPlayerOverlay(
                 Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
                     IconButton(
                         onClick = onPrev,
-                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                        modifier = Modifier.size(if (ios15Player) 52.dp else 48.dp)
                             .clip(if (expressivePlayer) transportShape else CircleShape)
                             .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
                     ) {
                         Icon(
                             Icons.Filled.SkipPrevious,
                             "Назад",
-                            tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                            modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp)
+                            tint = if (ios15Player) Color.White else textColor,
+                            modifier = Modifier.size(if (ios15Player) 34.dp else 30.dp)
                         )
                     }
                 }
@@ -759,13 +756,13 @@ fun FullScreenPlayerOverlay(
                         modifier = Modifier.size(if (expressivePlayer) 76.dp else 68.dp)
                             .clip(
                                 when {
-                                    minimalPlayer || ios15Player || liquidGlassPlayer -> CircleShape
+                                    minimalPlayer || ios15Player -> CircleShape
                                     else -> RoundedCornerShape(playCornerDp)
                                 }
                             )
                             .background(
                                 when {
-                                    liquidGlassPlayer -> Color.Transparent
+                                    false -> Color.Transparent
                                     minimalPlayer || ios15Player -> Color.White
                                     else -> primaryColor
                                 }
@@ -776,27 +773,27 @@ fun FullScreenPlayerOverlay(
                         PlaybackStateIcon(
                             isPlaying,
                             when {
-                                liquidGlassPlayer -> Color.White
+                                false -> Color.White
                                 minimalPlayer || ios15Player -> Color(0xFF202027)
                                 primaryColor.luminance() > 0.179f -> Color.Black
                                 else -> Color.White
                             },
-                            Modifier.size(if (liquidGlassPlayer) 42.dp else 34.dp)
+                            Modifier.size(34.dp)
                         )
                     }
                 }
                 Box(Modifier.weight(1f).height(76.dp), contentAlignment = Alignment.Center) {
                     IconButton(
                         onClick = onNext,
-                        modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 52.dp else 48.dp)
+                        modifier = Modifier.size(if (ios15Player) 52.dp else 48.dp)
                             .clip(if (expressivePlayer) RoundedCornerShape(18.dp) else CircleShape)
                             .background(if (expressivePlayer) primaryColor.copy(0.18f) else Color.Transparent)
                     ) {
                         Icon(
                             Icons.Filled.SkipNext,
                             "Вперёд",
-                            tint = if (liquidGlassPlayer || ios15Player) Color.White else textColor,
-                            modifier = Modifier.size(if (liquidGlassPlayer || ios15Player) 34.dp else 30.dp)
+                            tint = if (ios15Player) Color.White else textColor,
+                            modifier = Modifier.size(if (ios15Player) 34.dp else 30.dp)
                         )
                     }
                 }
@@ -1108,7 +1105,7 @@ fun SpeedPitchSheet(
                     )
                     IconButton(
                         onClick = { onSpeedPitchChange(round1((speed + 0.1f).coerceIn(0.5f, 3.0f)), pitch) },
-                        modifier = Modifier.size(38.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(primaryColor.copy(0.18f))
                     ) {
                         Icon(Icons.Filled.Add, "+0.1", tint = primaryColor)
                     }
@@ -1198,7 +1195,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     onSearchLyricsByQuery: (String?) -> Unit,
     visualStyle: LompeedVisualStyle = LompeedVisualStyle.EXPRESSIVE
 ) {
-    val isLiquidGlass = false
     val lyricsList = metadata.lyrics
     val syncedPosMs = currentPosMs + 220L
     val lyricsPositionState = rememberUpdatedState(syncedPosMs)
@@ -1265,15 +1261,8 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 .align(Alignment.Center)
                 .width(panelWidth)
                 .height(panelHeight)
-                .then(
-                    if (isLiquidGlass) Modifier.prismalDynamicGlassSurface(
-                        shape = RoundedCornerShape(panelCorner),
-                        surfaceColor = bgColor,
-                        primaryColor = primaryColor,
-                        isLightMode = bgColor.luminance() > 0.5f,
-                        depth = 1.05f
-                    ) else Modifier.clip(RoundedCornerShape(panelCorner)).background(bgColor)
-                )
+                .clip(RoundedCornerShape(panelCorner))
+                .background(bgColor)
                 .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow))
         ) {
             if (!isLyricsExpanded) {
