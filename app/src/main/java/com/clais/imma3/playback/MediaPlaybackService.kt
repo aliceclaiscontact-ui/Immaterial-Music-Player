@@ -376,7 +376,7 @@ class MediaPlaybackService : MediaSessionService() {
 
     private fun isPlaybackUiAttached(): Boolean =
         ::playbackPreferences.isInitialized &&
-            playbackPreferences.getBoolean(PREF_PLAYBACK_UI_ATTACHED, false)
+            playbackPreferences.getInt(PREF_PLAYBACK_UI_PID, -1) == android.os.Process.myPid()
 
     private fun sendAppCommand(action: String): Boolean {
         if (isPlaybackUiAttached()) {
@@ -555,7 +555,7 @@ class MediaPlaybackService : MediaSessionService() {
         const val ACTION_SHUFFLE = "ACTION_SHUFFLE"
         const val ACTION_REPEAT = "ACTION_REPEAT"
         const val ACTION_UPDATE = "ACTION_UPDATE"
-        const val PREF_PLAYBACK_UI_ATTACHED = "playback_ui_attached"
+        const val PREF_PLAYBACK_UI_PID = "playback_ui_pid"
 
         const val ACTION_REQUEST_NEXT = "com.clais.imma3.ACTION_REQUEST_NEXT"
         const val ACTION_REQUEST_PREVIOUS = "com.clais.imma3.ACTION_REQUEST_PREVIOUS"
