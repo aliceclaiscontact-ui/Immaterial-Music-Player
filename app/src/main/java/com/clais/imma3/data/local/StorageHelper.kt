@@ -123,10 +123,10 @@ object StorageHelper {
         }
     }
 
-    private fun saveQueueToKey(prefs: SharedPreferences, key: String, queue: List<Track>) {
+    private fun encodeQueue(queue: List<Track>): String {
         val arr = JSONArray()
         queue.forEach { track ->
-            val obj = JSONObject().apply {
+            arr.put(JSONObject().apply {
                 put("id", track.id)
                 put("uri", track.uri.toString())
                 put("title", track.title)
@@ -140,56 +140,127 @@ object StorageHelper {
                 put("folderName", track.folderName)
                 if (track.customCoverUri != null) put("customCoverUri", track.customCoverUri)
                 if (track.customLyrics != null) put("customLyrics", track.customLyrics)
-            }
-            arr.put(obj)
+            })
         }
-        prefs.edit().putString(key, arr.toString()).apply()
+        return arr.toString()
+    }
+
+    private fun decodeQueue(raw: String, source: String): List<Track> {
+        val tracks = mutableListOf<Track>()
+        val arr = JSONArray(raw)
+        for (index in 0 until arr.length()) {
+            val obj = arr.getJSONObject(index)
+            val uri = obj.optString("uri", "")
+            if (uri.isBlank()) continue
+            tracks.add(
+                Track(
+                    id = obj.optLong("id"),
+                    uri = Uri.parse(uri),
+                    title = obj.optString("title", "Неизвестный трек"),
+                    artist = obj.optString("artist", "Неизвестный исполнитель"),
+                    album = obj.optString("album", "Без альбома"),
+                    durationMs = obj.optLong("durationMs", 0L),
+                    mimeType = obj.optString("mimeType", "audio/mpeg"),
+                    sizeBytes = obj.optLong("sizeBytes", 0L),
+                    filePath = obj.optString("filePath", ""),
+                    folderPath = obj.optString("folderPath", ""),
+                    folderName = obj.optString("folderName", "Память"),
+                    customCoverUri = obj.optString("customCoverUri", "").ifBlank { null },
+                    customLyrics = obj.optString("customLyrics", "").ifBlank { null }
+                )
+            )
+        }
+        return tracks
+    }
+
+    private fun saveQueueToKey(prefs: SharedPreferences, key: String, queue: List<Track>) {
+        prefs.edit().putString(key, encodeQueue(queue)).apply()
     }
 
     private fun loadQueueFromKey(prefs: SharedPreferences, key: String): List<Track> {
         val raw = prefs.getString(key, null) ?: return emptyList()
-        val list = mutableListOf<Track>()
-        try {
-            val arr = JSONArray(raw)
-            for (i in 0 until arr.length()) {
-                val obj = arr.getJSONObject(i)
-                list.add(
-                    Track(
-                        id = obj.optLong("id"),
-                        uri = Uri.parse(obj.optString("uri")),
-                        title = obj.optString("title", "Неизвестный трек"),
-                        artist = obj.optString("artist", "Неизвестный исполнитель"),
-                        album = obj.optString("album", "Без альбома"),
-                        durationMs = obj.optLong("durationMs", 0L),
-                        mimeType = obj.optString("mimeType", "audio/mpeg"),
-                        sizeBytes = obj.optLong("sizeBytes", 0L),
-                        filePath = obj.optString("filePath", ""),
-                        folderPath = obj.optString("folderPath", ""),
-                        folderName = obj.optString("folderName", "Память"),
-                        customCoverUri = obj.optString("customCoverUri", "").ifBlank { null },
-                        customLyrics = obj.optString("customLyrics", "").ifBlank { null }
-                    )
-                )
-            }
+        return try {
+            decodeQueue(raw, key)
         } catch (error: Throwable) {
-            android.util.Log.w("MMP", "Could not decode saved queue key=$key", error)
+            android.util.Log.w("MMP", "Could not decode legacy queue key=$key", error)
+            emptyList()
         }
-        return list
     }
 
-    fun saveLastQueue(prefs: SharedPreferences, queue: List<Track>) =
-        saveQueueToKey(prefs, "last_saved_queue_v1", queue)
+    private fun saveQueueToFile(context: Context, fileName: String, queue: List<Track>): Boolean {
+        val atomicFile = android.util.AtomicFile(File(context.filesDir, fileName))
+        var output: java.io.FileOutputStream? = null
+        return try {
+            output = atomicFile.startWrite()
+            output.write(encodeQueue(queue).toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(output)
+            true
+        } catch (error: Throwable) {
+            output?.let { runCatching { atomicFile.failWrite(it) } }
+            android.util.Log.w("MMP", "Could not persist queue file=$fileName", error)
+            false
+        }
+    }
 
-    fun loadLastQueue(prefs: SharedPreferences): List<Track> =
-        loadQueueFromKey(prefs, "last_saved_queue_v1")
+    private fun loadQueueFromFile(context: Context, fileName: String): List<Track>? {
+        val atomicFile = android.util.AtomicFile(File(context.filesDir, fileName))
+        if (!atomicFile.baseFile.exists()) return null
+        return try {
+            val raw = atomicFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
+            decodeQueue(raw, fileName)
+        } catch (error: Throwable) {
+            android.util.Log.w("MMP", "Could not decode queue file=$fileName; trying legacy preferences", error)
+            null
+        }
+    }
 
-    fun saveUnshuffledQueue(prefs: SharedPreferences, queue: List<Track>) =
-        saveQueueToKey(prefs, "unshuffled_queue_v1", queue)
+    private fun saveQueue(
+        context: Context,
+        prefs: SharedPreferences,
+        legacyKey: String,
+        fileName: String,
+        queue: List<Track>
+    ) {
+        if (saveQueueToFile(context, fileName, queue)) {
+            prefs.edit().remove(legacyKey).apply()
+        } else {
+            // Keep the previous persistence path as a fallback if storage is unavailable.
+            saveQueueToKey(prefs, legacyKey, queue)
+        }
+    }
 
-    fun loadUnshuffledQueue(prefs: SharedPreferences): List<Track> =
-        loadQueueFromKey(prefs, "unshuffled_queue_v1")
+    private fun loadQueue(
+        context: Context,
+        prefs: SharedPreferences,
+        legacyKey: String,
+        fileName: String
+    ): List<Track> {
+        loadQueueFromFile(context, fileName)?.let { return it }
 
-    fun clearUnshuffledQueue(prefs: SharedPreferences) {
+        // One-time migration from the previous SharedPreferences representation.
+        val legacy = loadQueueFromKey(prefs, legacyKey)
+        if (saveQueueToFile(context, fileName, legacy)) {
+            prefs.edit().remove(legacyKey).apply()
+        }
+        return legacy
+    }
+
+    fun saveLastQueue(context: Context, prefs: SharedPreferences, queue: List<Track>) =
+        saveQueue(context, prefs, "last_saved_queue_v1", "last_saved_queue_v2.json", queue)
+
+    fun loadLastQueue(context: Context, prefs: SharedPreferences): List<Track> =
+        loadQueue(context, prefs, "last_saved_queue_v1", "last_saved_queue_v2.json")
+
+    fun saveUnshuffledQueue(context: Context, prefs: SharedPreferences, queue: List<Track>) =
+        saveQueue(context, prefs, "unshuffled_queue_v1", "unshuffled_queue_v2.json", queue)
+
+    fun loadUnshuffledQueue(context: Context, prefs: SharedPreferences): List<Track> =
+        loadQueue(context, prefs, "unshuffled_queue_v1", "unshuffled_queue_v2.json")
+
+    fun clearUnshuffledQueue(context: Context, prefs: SharedPreferences) {
+        runCatching {
+            android.util.AtomicFile(File(context.filesDir, "unshuffled_queue_v2.json")).delete()
+        }
         prefs.edit().remove("unshuffled_queue_v1").apply()
     }
 
