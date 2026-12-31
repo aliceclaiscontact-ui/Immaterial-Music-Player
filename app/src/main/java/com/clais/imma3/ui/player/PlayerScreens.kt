@@ -429,10 +429,10 @@ fun FullScreenPlayerOverlay(
                         LompeedVisualStyle.MINIMALISM -> 22.dp
                         else -> 24.dp
                     },
-                    vertical = 10.dp
+                    vertical = if (liquidGlassPlayer) 12.dp else 10.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = if (liquidGlassPlayer) Arrangement.Top else Arrangement.SpaceBetween
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -544,6 +544,11 @@ fun FullScreenPlayerOverlay(
                         }
                     }
                 }
+            }
+
+            if (liquidGlassPlayer) {
+                // Keep the cover visually dominant, with the metadata lower on the glass panel.
+                Spacer(Modifier.weight(1.42f))
             }
 
             val targetScale = if (isPlaying) 1f else 0.94f
@@ -780,6 +785,8 @@ fun FullScreenPlayerOverlay(
                 }
             }
 
+            if (liquidGlassPlayer) Spacer(Modifier.weight(0.46f))
+
             val playCornerDp by animateDpAsState(
                 targetValue = when (visualStyle) {
                     LompeedVisualStyle.EXPRESSIVE -> if (isPlaying) 26.dp else 34.dp
@@ -874,6 +881,8 @@ fun FullScreenPlayerOverlay(
                     }
                 }
             }
+
+            if (liquidGlassPlayer) Spacer(Modifier.weight(0.28f))
 
             val speedText = if (abs(playbackSpeed - 1.0f) < 0.05f && abs(playbackPitch - 1.0f) < 0.05f) "1x" else String.format(Locale.US, "%.1fx", playbackSpeed)
             if (expressivePlayer) {
@@ -1620,8 +1629,6 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                 idx == activeLyricIndex - 1 -> 0.6f
                                 else -> (0.45f - distance * 0.08f).coerceIn(0.2f, 0.45f)
                             }
-                            // Avoid one independent animator per visible lyric row.
-                            // The active line still receives its own focused transition below.
                             val animatedAlpha by animateFloatAsState(
                                 targetValue = rawAlpha,
                                 animationSpec = tween(600, easing = FastOutSlowInEasing),
