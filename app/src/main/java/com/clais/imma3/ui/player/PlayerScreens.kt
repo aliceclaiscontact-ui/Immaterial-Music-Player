@@ -150,7 +150,7 @@ fun MiniPlayerBar(
     val miniPlayerShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(25.dp)
         LompeedVisualStyle.MINIMALISM -> RoundedCornerShape(10.dp)
-        LompeedVisualStyle.APPLE -> RoundedCornerShape(16.dp)
+        LompeedVisualStyle.APPLE -> RoundedCornerShape(28.dp)
         LompeedVisualStyle.IOS_15 -> RoundedCornerShape(13.dp)
     }
 
@@ -158,7 +158,17 @@ fun MiniPlayerBar(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                Modifier.clip(miniPlayerShape).background(
+                if (visualStyle == LompeedVisualStyle.APPLE) {
+                    Modifier.prismalDynamicGlassSurface(
+                        shape = miniPlayerShape,
+                        cornerRadius = 28.dp,
+                        surfaceColor = surfaceColor,
+                        primaryColor = primaryColor,
+                        isLightMode = textColor.luminance() < 0.5f,
+                        depth = 0.72f
+                    )
+                } else {
+                    Modifier.clip(miniPlayerShape).background(
                         when (visualStyle) {
                             LompeedVisualStyle.EXPRESSIVE -> Brush.linearGradient(
                                 listOf(surfaceColor, surfaceColor.copy(alpha = 0.96f), primaryColor.copy(alpha = 0.075f))
@@ -168,8 +178,9 @@ fun MiniPlayerBar(
                             LompeedVisualStyle.APPLE -> Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
                         }
                     )
+                }
             )
-            .then(if (minimalMiniPlayer) Modifier else Modifier.border(
+            .then(if (minimalMiniPlayer || visualStyle == LompeedVisualStyle.APPLE) Modifier else Modifier.border(
                 1.dp,
                 if (visualStyle == LompeedVisualStyle.EXPRESSIVE) primaryColor.copy(0.17f) else textColor.copy(0.12f),
                 miniPlayerShape
@@ -271,8 +282,8 @@ fun FullScreenPlayerOverlay(
     val scope = rememberCoroutineScope()
     val expressivePlayer = visualStyle == LompeedVisualStyle.EXPRESSIVE
     val minimalPlayer = visualStyle == LompeedVisualStyle.MINIMALISM
-    // Apple shares the clean transport treatment of iOS 15, but uses album-art atmosphere.
-    val ios15Player = visualStyle == LompeedVisualStyle.IOS_15 || visualStyle == LompeedVisualStyle.APPLE
+    val liquidGlassPlayer = visualStyle == LompeedVisualStyle.APPLE
+    val ios15Player = visualStyle == LompeedVisualStyle.IOS_15
     val transportShape = when (visualStyle) {
         LompeedVisualStyle.EXPRESSIVE -> RoundedCornerShape(18.dp)
         LompeedVisualStyle.APPLE -> RoundedCornerShape(22.dp)
@@ -314,13 +325,25 @@ fun FullScreenPlayerOverlay(
     Box(modifier = Modifier.fillMaxSize().background(bgColor).clickable(enabled = true, onClick = {})) {
         when (visualStyle) {
             LompeedVisualStyle.APPLE -> {
-                ArtworkAtmosphere(
-                    bitmap = validArt,
-                    accentColor = primaryColor,
-                    backgroundColor = bgColor,
-                    modifier = Modifier.fillMaxSize(),
-                    overlayAlpha = 0.78f
-                )
+                Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
+                    if (validArt != null) {
+                        Image(validArt.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Box(Modifier.fillMaxSize().background(bgColor))
+                    }
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = 0.16f),
+                                    Color.Black.copy(alpha = 0.08f),
+                                    Color.Black.copy(alpha = 0.36f),
+                                    Color.Black.copy(alpha = 0.78f)
+                                )
+                            )
+                        )
+                    )
+                }
             }
             LompeedVisualStyle.IOS_15 -> {
                 Box(Modifier.fillMaxSize().prismalGlassLayer(playerGlassBackdrop)) {
@@ -348,7 +371,54 @@ fun FullScreenPlayerOverlay(
             )
         }
 
-        CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {        Column(
+        CompositionLocalProvider(LocalLompeedGlassBackdrop provides playerGlassBackdrop) {
+        if (liquidGlassPlayer) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.54f)
+                    .prismalDynamicGlassSurface(
+                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                        cornerRadius = 32.dp,
+                        surfaceColor = Color(0xB51A2B39),
+                        primaryColor = primaryColor,
+                        isLightMode = false,
+                        depth = 1.38f,
+                        bend = 0.82f,
+                        dispersion = 0.022f,
+                        rimShine = 0.94f,
+                        blurIntensity = 24f
+                    )
+            ) {
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.00f to Color.White.copy(alpha = 0.14f),
+                                0.07f to Color.White.copy(alpha = 0.045f),
+                                0.34f to Color(0xFF1A2B39).copy(alpha = 0.10f),
+                                1.00f to Color(0xFF07111C).copy(alpha = 0.28f)
+                            )
+                        )
+                    )
+                )
+                Box(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.2.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.08f),
+                                    Color.White.copy(alpha = 0.56f),
+                                    primaryColor.copy(alpha = 0.32f),
+                                    Color.White.copy(alpha = 0.12f)
+                                )
+                            )
+                        )
+                )
+            }
+        }
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
@@ -490,7 +560,7 @@ fun FullScreenPlayerOverlay(
                         RoundedCornerShape(
                             when (visualStyle) {
                                 LompeedVisualStyle.EXPRESSIVE -> 24.dp
-                                LompeedVisualStyle.APPLE -> 8.dp
+                                LompeedVisualStyle.APPLE -> 34.dp
                                 LompeedVisualStyle.MINIMALISM -> 8.dp
                                 LompeedVisualStyle.IOS_15 -> 13.dp
                             }
@@ -508,7 +578,7 @@ fun FullScreenPlayerOverlay(
                             Modifier.border(
                                 1.dp,
                                 Brush.linearGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f), primaryColor.copy(alpha = 0.30f))),
-                                RoundedCornerShape(8.dp)
+                                RoundedCornerShape(34.dp)
                             )
                         } else Modifier
                     )
@@ -1264,6 +1334,7 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
     }
 
     val validArt = metadata.coverArt?.takeIf { !it.isRecycled }
+    val isLiquidGlass = visualStyle == LompeedVisualStyle.APPLE
     val lyricsMenuContentColor =
         if (surfaceColor.luminance() > 0.5f) Color(0xFF202027) else Color.White
 
@@ -1296,7 +1367,18 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                 .width(panelWidth)
                 .height(panelHeight)
                 .clip(RoundedCornerShape(panelCorner))
-                .background(bgColor)
+                .then(
+                    if (isLiquidGlass) {
+                        Modifier.prismalDynamicGlassSurface(
+                            shape = RoundedCornerShape(panelCorner),
+                            cornerRadius = panelCorner,
+                            surfaceColor = bgColor,
+                            primaryColor = primaryColor,
+                            isLightMode = bgColor.luminance() > 0.5f,
+                            depth = 1.05f
+                        )
+                    } else Modifier.background(bgColor)
+                )
                 .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow))
         ) {
             if (!isLyricsExpanded) {
@@ -1540,8 +1622,16 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                             }
                             // Avoid one independent animator per visible lyric row.
                             // The active line still receives its own focused transition below.
-                            val animatedAlpha = rawAlpha
-                            val animatedScale = if (isCurrent || !hasSynchronizedLyrics) 1f else 0.97f
+                            val animatedAlpha by animateFloatAsState(
+                                targetValue = rawAlpha,
+                                animationSpec = tween(600, easing = FastOutSlowInEasing),
+                                label = "lyrics-line-alpha"
+                            )
+                            val animatedScale by animateFloatAsState(
+                                targetValue = if (isCurrent || !hasSynchronizedLyrics) 1f else 0.94f,
+                                animationSpec = tween(600, easing = FastOutSlowInEasing),
+                                label = "lyrics-line-scale"
+                            )
 
                             Box(
                                 modifier = Modifier
@@ -1591,12 +1681,13 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                         transitionSpec = { tween(600, easing = FastOutSlowInEasing) },
                                         label = "lyrics-motion-blur-radius"
                                     ) { state -> if (state == EnterExitState.Visible) 0f else if (blurLyricsEnabled) 7.0f else 0f }
-                                    // Keep only a light static falloff on distant lines.
-                                    // Avoid animating a blur layer for every row at each lyric change.
-                                    val restingBlur =
-                                        if (hasSynchronizedLyrics && !isCurrent && blurLyricsEnabled) {
-                                            (0.35f + distance.coerceAtMost(4) * 0.18f).coerceAtMost(1.1f)
-                                        } else 0f
+                                    val restingBlur by animateFloatAsState(
+                                        targetValue = if (hasSynchronizedLyrics && !isCurrent && blurLyricsEnabled) {
+                                            1.6f + distance.coerceAtMost(4) * 0.35f
+                                        } else 0f,
+                                        animationSpec = tween(600, easing = FastOutSlowInEasing),
+                                        label = "lyrics-resting-blur"
+                                    )
                                     val totalBlur = motionBlur + restingBlur
 
                                     Column(
@@ -1628,7 +1719,11 @@ fun FullScreenLyricsOverlayWithMiniPlayer(
                                                     fillProgress
                                                 )
                                             }
-                                            targetColor
+                                            animateColorAsState(
+                                                targetValue = targetColor,
+                                                animationSpec = tween(80, easing = LinearOutSlowInEasing),
+                                                label = "lyric-word-fill-$idx-$wordIndex"
+                                            ).value
                                         }
                                         val wordAnnotated = buildAnnotatedString {
                                             line.words.forEachIndexed { wordIndex, word ->
