@@ -295,18 +295,22 @@ fun Modifier.liquidGlassSurface(
     isLightMode: Boolean,
     depth: Float = 1f
 ): Modifier {
-    val elevation = (2f + depth.coerceIn(0f, 1.5f) * 2f).dp
-    val fill = if (isLightMode) {
-        Color.White.copy(alpha = 0.94f)
-    } else {
-        surfaceColor.copy(alpha = 0.96f)
-    }
-    val rim = if (isLightMode) Color(0x1F000000) else Color.White.copy(alpha = 0.12f)
+    val topTint = if (isLightMode) Color.White.copy(alpha = 0.66f) else Color(0xFFB9D9F5).copy(alpha = 0.20f)
+    val midTint = if (isLightMode) Color(0xFFEAF3FC).copy(alpha = 0.56f) else Color(0xFF243B56).copy(alpha = 0.54f)
+    val baseTint = if (isLightMode) Color(0xFFDCE8F4).copy(alpha = 0.72f) else Color(0xFF101B2A).copy(alpha = 0.78f)
+    val rim = Brush.linearGradient(
+        listOf(
+            Color.White.copy(alpha = if (isLightMode) 0.88f else 0.56f),
+            Color.White.copy(alpha = 0.10f),
+            primaryColor.copy(alpha = 0.34f),
+            Color.White.copy(alpha = 0.42f)
+        )
+    )
     return this
-        .shadow(elevation, shape)
+        .shadow((8f + depth.coerceIn(0f, 1.5f) * 10f).dp, shape)
         .clip(shape)
-        .background(fill, shape)
-        .border(0.8.dp, rim, shape)
+        .background(Brush.verticalGradient(listOf(topTint, midTint, surfaceColor.copy(alpha = 0.24f), baseTint)))
+        .border(1.15.dp, rim, shape)
 }
 
 private data class NavDestination(
@@ -344,8 +348,10 @@ fun ExpressiveNavigationBar(
             destinations, selectedTab, primaryColor, textColor, surfaceColor,
             motionScale, motionDurationMs, onTabSelected
         )
-        LompeedVisualStyle.APPLE -> AppleMusicNavigationDock(
-            destinations, selectedTab, primaryColor, textColor, surfaceColor, onTabSelected
+        LompeedVisualStyle.APPLE -> LiquidGlassNavigationDock(
+            destinations, selectedTab, primaryColor, textColor, surfaceColor,
+            isLightMode, glassBend, glassDepth, glassDispersion, rimShine,
+            glassZoom, blurIntensity, motionScale, motionDurationMs, onTabSelected
         )
         LompeedVisualStyle.MINIMALISM -> MinimalNavigationDock(
             destinations, selectedTab, primaryColor, textColor, onTabSelected
