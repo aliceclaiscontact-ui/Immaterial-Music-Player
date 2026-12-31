@@ -622,7 +622,7 @@ fun SettingsAndThemeEditor(
                                             listOf(Color(0xFF241B35), Color(0xFF514078), Color(0xFF8B79C7))
                                         )
                                         LompeedVisualStyle.APPLE -> Brush.linearGradient(
-                                            listOf(Color(0xFF160E09), Color(0xFF632B15), Color(0xFFC97836))
+                                            listOf(Color(0xFF14253C), Color(0xFF527B9D), Color(0xFFB4D7E9))
                                         )
                                         LompeedVisualStyle.MINIMALISM -> Brush.linearGradient(
                                             listOf(Color(0xFF171717), Color(0xFF303030))
@@ -633,7 +633,7 @@ fun SettingsAndThemeEditor(
                                     }
                                     val previewAccent = when (style) {
                                         LompeedVisualStyle.EXPRESSIVE -> Color(0xFFC8B7FF)
-                                        LompeedVisualStyle.APPLE -> Color(0xFFFFE5CE)
+                                        LompeedVisualStyle.APPLE -> Color(0xFFDDF5FF)
                                         LompeedVisualStyle.MINIMALISM -> Color(0xFFE8E8E8)
                                         LompeedVisualStyle.IOS_15 -> Color(0xFF6EA8FF)
                                     }
