@@ -1551,11 +1551,11 @@ fun MMPApp(
             extraLarge = RoundedCornerShape(36.dp)
         )
         LompeedVisualStyle.APPLE -> Shapes(
-            extraSmall = RoundedCornerShape(6.dp),
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(18.dp),
-            large = RoundedCornerShape(24.dp),
-            extraLarge = RoundedCornerShape(28.dp)
+            extraSmall = RoundedCornerShape(12.dp),
+            small = RoundedCornerShape(18.dp),
+            medium = RoundedCornerShape(24.dp),
+            large = RoundedCornerShape(30.dp),
+            extraLarge = RoundedCornerShape(38.dp)
         )
         LompeedVisualStyle.MINIMALISM -> Shapes(
             extraSmall = RoundedCornerShape(4.dp),
@@ -2040,13 +2040,13 @@ fun MMPApp(
                         primaryColor = primaryColor,
                         secondaryColor = secondaryColor,
                         bgColor = when (themeConfig.visualStyle) {
-                        LompeedVisualStyle.APPLE -> Color(0xFF100C0A)
-                        LompeedVisualStyle.IOS_15 -> Color(0xFF111827)
-                        else -> bgColor
-                    },
+                            LompeedVisualStyle.APPLE,
+                            LompeedVisualStyle.IOS_15 -> Color(0xFF111827)
+                            else -> bgColor
+                        },
                         textColor = if (themeConfig.visualStyle == LompeedVisualStyle.APPLE || themeConfig.visualStyle == LompeedVisualStyle.IOS_15) Color.White else textColor,
                         surfaceColor = when (themeConfig.visualStyle) {
-                            LompeedVisualStyle.APPLE -> Color(0xAA2B201B)
+                            LompeedVisualStyle.APPLE -> Color(0x80324456)
                             LompeedVisualStyle.IOS_15 -> Color(0xCC20243A)
                             else -> surfaceColor
                         },
