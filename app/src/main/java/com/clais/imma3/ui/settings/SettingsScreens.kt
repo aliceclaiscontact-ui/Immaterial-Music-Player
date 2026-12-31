@@ -285,7 +285,9 @@ fun SettingsAndThemeEditor(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
-             else {
+                                    if (themeConfig.visualStyle == LompeedVisualStyle.APPLE) {
+                                        Modifier.liquidGlassSurface(cardShape, surfaceColor, primaryColor, textColor.luminance() < 0.5f, 0.55f)
+                                    } else {
                                         Modifier.clip(cardShape).background(surfaceColor)
                                             .border(if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) 1.5.dp else 1.dp, if (selectedStreamState == StreamingProvider.YOUTUBE_MUSIC) primaryColor else textColor.copy(0.12f), cardShape)
                                     }
